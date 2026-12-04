@@ -22,6 +22,8 @@
         <a href="#calculator" data-tool-jump="mrt" data-i18n="nav_calc">MRT Calculator</a>
         <a href="#settlement" data-tool-jump="settlement" data-i18n="nav_settlement">Settlement (Annex B)</a>
         <a href="#bakeout" data-tool-jump="bakeout" data-i18n="nav_bakeout">H2 Bake-Out</a>
+        <a href="#nozzle" data-tool-jump="nozzle" data-i18n="nav_nozzle">Nozzle Annex 2C</a>
+        <a href="#pwht" data-tool-jump="pwht" data-i18n="nav_pwht">Local PWHT</a>
         <a href="#worth-remembering" data-i18n="nav_tips">Worth Remembering</a>
         <a href="#writing" data-i18n="nav_notes">Technical Notes</a>
         <a href="#about" data-i18n="nav_about">About</a>
@@ -50,6 +52,8 @@
             <a href="#calculator" data-tool-jump="mrt" class="btn btn-primary" data-i18n="hero_cta_calc">Open API 653 MRT Calculator</a>
             <a href="#settlement" data-tool-jump="settlement" class="btn btn-secondary" data-i18n="hero_cta_settlement">Open Annex B Settlement Calculator</a>
             <a href="#bakeout" data-tool-jump="bakeout" class="btn btn-secondary" data-i18n="hero_cta_bakeout">Open H2 Bake-Out Calculator</a>
+            <a href="#nozzle" data-tool-jump="nozzle" class="btn btn-secondary" data-i18n="hero_cta_nozzle">Open Nozzle Annex 2C Calculator</a>
+            <a href="#pwht" data-tool-jump="pwht" class="btn btn-secondary" data-i18n="hero_cta_pwht">Open Local PWHT Calculator</a>
             <a href="https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/" target="_blank" rel="noopener noreferrer" class="btn btn-outline" data-i18n="hero_cta_li">LinkedIn Profile</a>
           </div>
         </div>
@@ -77,6 +81,8 @@
     <section id="calculator" class="section">
       <div class="container">
         <span id="bakeout"></span>
+        <span id="nozzle"></span>
+        <span id="pwht"></span>
         <div id="settlement" class="tool-switcher" role="tablist" aria-label="Engineering Calculators">
           <button type="button" id="toolTabMrt" class="tool-tab active" role="tab" aria-selected="true" data-tool="mrt">
             <span class="tool-tab-title" data-i18n="tool_tab_mrt_t">1. API 653 Tank Bottom MRT</span>
@@ -89,6 +95,14 @@
           <button type="button" id="toolTabBakeout" class="tool-tab" role="tab" aria-selected="false" data-tool="bakeout">
             <span class="tool-tab-title" data-i18n="tool_tab_bo_t">3. Hydrogen Bake-Out (AWS D10.10)</span>
             <span class="tool-tab-sub" data-i18n="tool_tab_bo_s">NACE SP0296 Para. 4.3 · API 945 · AWS D10.10 Sec. 6.1.3 / Table 6.5</span>
+          </button>
+          <button type="button" id="toolTabNozzle" class="tool-tab" role="tab" aria-selected="false" data-tool="nozzle">
+            <span class="tool-tab-title" data-i18n="tool_tab_noz_t">4. Nozzle L_msd &amp; Annex 2C</span>
+            <span class="tool-tab-sub" data-i18n="tool_tab_noz_s">Para. 5.4.2.2 · Fig. 4.13 · Para. 2C.3.4 / 2C.5.7 · MAWP</span>
+          </button>
+          <button type="button" id="toolTabPwht" class="tool-tab" role="tab" aria-selected="false" data-tool="pwht">
+            <span class="tool-tab-title" data-i18n="tool_tab_pw_t">5. Local PWHT &amp; Gradient</span>
+            <span class="tool-tab-sub" data-i18n="tool_tab_pw_s">NACE SP0472 · API 945 · AWS D10.10 · NB-23 · UCS-56-1</span>
           </button>
         </div>
 
@@ -944,6 +958,659 @@
             </aside>
           </div>
         </div>
+
+        <!-- PANEL 4: NOZZLE L_MSD & ANNEX 2C CALCULATOR -->
+        <div id="nozzleToolPanel" class="hidden" role="tabpanel" aria-labelledby="toolTabNozzle">
+          <div class="section-header">
+            <div>
+              <span class="section-tag" data-i18n="noz_tag">API 579-1 (2021) Nozzle Integrity</span>
+              <h2 data-i18n="noz_title">Nozzle L_msd &amp; Annex 2C Area Replacement Calculator</h2>
+              <p class="section-sub" data-i18n="noz_sub">
+                Evaluates near-nozzle discontinuity spacing L_msd (Para. 5.4.2.2 Eq. 5.10), Figure 4.13 reinforcement box (Para. 4.4.3.3), vessel Eqs. (2C.91)-(2C.138) + iterative MAWP (Para. 2C.3.4), and piping branch Para. 2C.5.7.
+              </p>
+            </div>
+            <div class="presets-bar">
+              <span class="presets-label" data-i18n="presets_label">Generic Presets:</span>
+              <button type="button" class="btn-preset n-preset" data-npreset="remote_part4" data-i18n="noz_pre_1">Remote Part 4 (d_weld &gt;= L_msd)</button>
+              <button type="button" class="btn-preset n-preset" data-npreset="inside_zone_pad" data-i18n="noz_pre_2">Inside Box + Padded Pass</button>
+              <button type="button" class="btn-preset n-preset" data-npreset="bad_pad_weld" data-i18n="noz_pre_3">Padded Area Pass / Weld Fail</button>
+              <button type="button" class="btn-preset n-preset" data-npreset="piping_oblique" data-i18n="noz_pre_4">Piping 60 deg Oblique Fail</button>
+            </div>
+          </div>
+
+          <div class="tool-meta-bar">
+            <div class="sub-tabs" role="tablist" aria-label="Nozzle Annex 2C Modules">
+              <button type="button" class="sub-tab active" data-nmod="proximity" data-i18n="nmod_prox">1. Proximity &amp; Fig. 4.13 Zone</button>
+              <button type="button" class="sub-tab" data-nmod="vessel" data-i18n="nmod_vessel">2. Vessel Nozzle (Para. 2C.3.4 + MAWP)</button>
+              <button type="button" class="sub-tab" data-nmod="piping" data-i18n="nmod_piping">3. Piping Branch (Para. 2C.5.7)</button>
+            </div>
+          </div>
+
+          <div class="calc-layout">
+            <form id="nozzleForm" class="calc-inputs" autocomplete="off">
+              <div class="card">
+                <div class="card-title-row">
+                  <h3 data-i18n="noz_grp_units">Unit System (SI / USC Parity)</h3>
+                  <span class="clause-pill" dir="ltr">API 579-1 Para. 4.4.3.3 · Annex 2C</span>
+                </div>
+                <div class="field">
+                  <label data-i18n="lbl_units">Unit System</label>
+                  <div class="segmented" role="group" aria-label="Nozzle Units">
+                    <button type="button" class="seg-btn active" data-nunit="SI" dir="ltr">SI (mm, mm^2, MPa)</button>
+                    <button type="button" class="seg-btn" data-nunit="USC" dir="ltr">USC (in., in.^2, ksi)</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Nozzle Module 1: Proximity -->
+              <div class="card" id="nozModProximity">
+                <div class="card-title-row">
+                  <h3 data-i18n="noz_prox_hdr">1. Near-Nozzle Proximity &amp; Reinforcement Zone Gate</h3>
+                  <span class="clause-pill" dir="ltr">Para. 5.4.2.2 Eq. (5.10) · Fig. 4.13</span>
+                </div>
+                <div class="formula-banner" dir="ltr">t_c = t_nom - LOSS - FCA | L_msd = 1.8 sqrt(D t_c) | L_v = max[d_i, d_i/2 + t_n + t_c] | L_no = min[2.5t_c, 2.5t_n + t_e]</div>
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="noz_p_d_shell" title="Inside diameter of shell D (Nomenclature 2C.8)"><span data-i18n="noz_lbl_d_shell">Shell Inside Diameter D (Nomenclature 2C.8)</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_p_d_shell" step="any" min="0.1" value="1500" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_p_t_nom" title="Nominal or measured shell thickness t_nom (Eq. 5.3)"><span data-i18n="noz_lbl_t_nom">Nominal / Measured Shell t_nom (Eq. 5.3)</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_p_t_nom" step="any" min="0.1" value="22" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_p_loss" title="Uniform metal loss away from damage area LOSS (Eq. 5.3)"><span data-i18n="noz_lbl_loss">Uniform Metal Loss LOSS (Eq. 5.3)</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_p_loss" step="any" min="0" value="0" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_p_fca" title="Future corrosion allowance FCA (Eq. 5.3)"><span data-i18n="noz_lbl_fca">Future Corrosion Allowance FCA (Eq. 5.3)</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_p_fca" step="any" min="0" value="2" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_p_od" title="Outside diameter of nozzle d_o (Nomenclature 2C.8)"><span data-i18n="noz_lbl_od">Nozzle Outside Diameter d_o</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_p_od" step="any" min="0.1" value="219.1" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_p_tn" title="Corroded nozzle wall thickness t_n"><span data-i18n="noz_lbl_tn">Corroded Nozzle Wall t_n</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_p_tn" step="any" min="0.1" value="12.7" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_p_te" title="Nominal thickness of reinforcing pad t_e (0 if unpadded)"><span data-i18n="noz_lbl_te">Reinforcing Pad Thickness t_e (0 if unpadded)</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_p_te" step="any" min="0" value="16" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_p_dweld" title="Distance from flaw edge to nearest nozzle weld"><span data-i18n="noz_lbl_dweld">Flaw Edge Distance to Nearest Weld d_weld</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_p_dweld" step="any" min="0" value="45" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_p_inbox" data-i18n="noz_lbl_inbox">Figure 4.13 L_v / L_no / L_ni Zone Box Check</label>
+                    <select id="noz_p_inbox">
+                      <option value="true" data-i18n="noz_inbox_true">Inside Fig. 4.13 box -&gt; Para. 4.4.3.3(a)(1) Annex 2C</option>
+                      <option value="false" data-i18n="noz_inbox_false">Outside Fig. 4.13 box -&gt; Para. 4.4.3.3(a)(2) CTP min[L, Lv]</option>
+                      <option value="auto" data-i18n="noz_inbox_auto">Auto geometric check from radial / vertical offsets</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="noz_p_surface" data-i18n="noz_lbl_surface">Flaw Side (Outside vs. Inside Shell, Auto mode)</label>
+                    <select id="noz_p_surface">
+                      <option value="ext" data-i18n="noz_surf_ext">Outside Surface (compare to L_no)</option>
+                      <option value="int" data-i18n="noz_surf_int">Inside Surface (compare to L_ni)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="noz_p_radial"><span data-i18n="noz_lbl_radial">Optional Flaw Distance from Nozzle CL (Auto mode)</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_p_radial" step="any" min="0" placeholder="Auto" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_p_vert"><span data-i18n="noz_lbl_vert">Optional Vertical Offset Along Nozzle (Auto mode)</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_p_vert" step="any" min="0" placeholder="Auto" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Nozzle Module 2: Vessel Area + Weld Strength + MAWP -->
+              <div class="card hidden" id="nozModVessel">
+                <div class="card-title-row">
+                  <h3 data-i18n="noz_vessel_hdr">2. Vessel Nozzle Area Replacement, Weld Strength &amp; MAWP</h3>
+                  <span class="clause-pill" dir="ltr">Para. 2C.3.4.2 &amp; 2C.3.4.3(b)-(d)</span>
+                </div>
+                <div class="formula-banner" dir="ltr">A1 + A2 + A3 + A41 + A42 + A43 + A5 &gt;= Jr Ar | Paths 1-1, 2-2, 3-3 (Fig. 2C.6 / 2C.7) | Iterative MAWP</div>
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="noz_v_type" data-i18n="noz_lbl_vtype">Nozzle Attachment Type (Fig. 2C.6 / Fig. 2C.7)</label>
+                    <select id="noz_v_type">
+                      <option value="set_in" data-i18n="noz_type_setin">Set-In Nozzle (inserted through wall, Fig. 2C.6)</option>
+                      <option value="set_on" data-i18n="noz_type_seton">Set-On Nozzle (abuts vessel wall, Fig. 2C.7)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_shell_type" data-i18n="noz_lbl_stype">Shell Geometry Type (Para. 2C.3.3)</label>
+                    <select id="noz_v_shell_type">
+                      <option value="cylindrical" data-i18n="noz_stype_cyl">Cylindrical Shell (Opening Limit 2C.3.4.2(a)(2))</option>
+                      <option value="spherical" data-i18n="noz_stype_sph">Spherical Shell / Formed Head (No size limit)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_d_shell" title="Inside shell diameter D (Nomenclature 2C.8)"><span data-i18n="noz_lbl_d_shell">Shell Inside Diameter D (Nomenclature 2C.8)</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_v_d_shell" step="any" min="0.1" value="1500" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_d_c" title="Diameter of circular opening or chord length d_c (Nomenclature 2C.8)"><span data-i18n="noz_lbl_dc">Corroded Circular Opening / Chord d_c (2C.8)</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_v_d_c" step="any" min="0.1" value="200" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_t" title="Thickness of shell adjusted for mill tolerance, LOSS, and FCA (Nomenclature 2C.8)"><span data-i18n="noz_lbl_t">Corroded Shell Thickness t (LOSS &amp; FCA adjusted)</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_v_t" step="any" min="0.1" value="22" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_t_r" title="Required vessel shell thickness t_r computed with E=1.0 (Nomenclature 2C.8)"><span data-i18n="noz_lbl_tr">Required Shell Thickness t_r (computed with E = 1.0)</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_v_t_r" step="any" min="0.01" value="15" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_t_n" title="Corroded nozzle wall thickness t_n"><span data-i18n="noz_lbl_tn">Corroded Nozzle Wall t_n</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_v_t_n" step="any" min="0.1" value="12" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_t_rn" title="Required thickness of a seamless nozzle wall t_rn (Nomenclature 2C.8)"><span data-i18n="noz_lbl_trn">Required Seamless Nozzle Thickness t_rn</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_v_t_rn" step="any" min="0" value="5" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_h" title="Inside nozzle projection height h (Nomenclature 2C.8 / Fig. 2C.5)"><span data-i18n="noz_lbl_h">Inward Nozzle Projection h (Fig. 2C.5)</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_v_h" step="any" min="0" value="0" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_t_i" title="Thickness of internal nozzle projection t_i (Eq. 2C.94, defaults to t_n)"><span data-i18n="noz_lbl_ti">Corroded Internal Projection Thickness t_i (Eq. 2C.94, opt.)</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_v_t_i" step="any" min="0" placeholder="Auto (t_n)" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_t_e" title="Nominal/corroded thickness of reinforcing pad t_e (0 if unpadded)"><span data-i18n="noz_lbl_te">Reinforcing Pad Thickness t_e (0 if unpadded)</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_v_t_e" step="any" min="0" value="14" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_d_p" title="Outside diameter of reinforcing pad D_p (Nomenclature 2C.8)"><span data-i18n="noz_lbl_dp">Reinforcing Pad OD D_p</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_v_d_p" step="any" min="0" value="380" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_w_n" title="Weld leg size w_n of nozzle-to-vessel or nozzle-to-pad weld (Nomenclature 2C.8)"><span data-i18n="noz_lbl_wn">Nozzle-to-Pad / Vessel Outer Fillet Leg w_n</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_v_w_n" step="any" min="0" value="10" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_w_p" title="Weld leg size w_p of reinforcing pad-to-vessel attachment weld (Nomenclature 2C.8)"><span data-i18n="noz_lbl_wp">Pad-to-Shell Outer Fillet Leg w_p</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_v_w_p" step="any" min="0" value="10" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_w_h" title="Weld leg size w_h on inside surface (Nomenclature 2C.8)"><span data-i18n="noz_lbl_wh">Inside Surface Nozzle-to-Vessel Weld Leg w_h</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_v_w_h" step="any" min="0" value="0" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_w_ng" title="Depth of nozzle-to-shell groove weld w_ng; full pen = t (set-in) or t_n (set-on)"><span data-i18n="noz_lbl_wng">Nozzle-to-Shell Groove Depth w_ng (opt., Auto full pen)</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_v_w_ng" step="any" min="0" placeholder="Auto" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_w_pg" title="Depth of nozzle-to-pad groove weld w_pg; full pen = t_e"><span data-i18n="noz_lbl_wpg">Nozzle-to-Pad Groove Depth w_pg (opt., Auto t_e)</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_v_w_pg" step="any" min="0" placeholder="Auto" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_sv" title="Allowable stress for vessel shell S_v (Nomenclature 2C.8)"><span data-i18n="noz_lbl_sv">Shell Allowable Stress S_v</span> <span class="unit-n-stress" dir="ltr">(MPa)</span></label>
+                    <input type="number" id="noz_v_sv" step="any" min="0.1" value="138" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_sn" title="Allowable stress for nozzle S_n (Nomenclature 2C.8)"><span data-i18n="noz_lbl_sn">Nozzle Allowable Stress S_n</span> <span class="unit-n-stress" dir="ltr">(MPa)</span></label>
+                    <input type="number" id="noz_v_sn" step="any" min="0.1" value="138" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_sp" title="Allowable stress for reinforcing pad S_p (Eqs. 2C.109-110; S_r in 2C.8)"><span data-i18n="noz_lbl_sp">Pad Allowable Stress S_p (S_r in 2C.8)</span> <span class="unit-n-stress" dir="ltr">(MPa)</span></label>
+                    <input type="number" id="noz_v_sp" step="any" min="0.1" value="138" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_swp" title="Allowable stress for shell-to-pad fillet weld S_wp (2C.8)"><span data-i18n="noz_lbl_swp">Shell-to-Pad Fillet Weld Stress S_wp (opt.)</span> <span class="unit-n-stress" dir="ltr">(MPa)</span></label>
+                    <input type="number" id="noz_v_swp" step="any" min="0.1" placeholder="Auto min(Sv,Sp)" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_swn" title="Allowable stress for nozzle-to-pad or vessel fillet weld S_wn (2C.8)"><span data-i18n="noz_lbl_swn">Nozzle-to-Pad/Shell Weld Stress S_wn (opt.)</span> <span class="unit-n-stress" dir="ltr">(MPa)</span></label>
+                    <input type="number" id="noz_v_swn" step="any" min="0.1" placeholder="Auto min" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_swng" title="Allowable stress for nozzle-to-vessel groove weld S_wng (2C.8)"><span data-i18n="noz_lbl_swng">Nozzle-to-Shell Groove Weld Stress S_wng (opt.)</span> <span class="unit-n-stress" dir="ltr">(MPa)</span></label>
+                    <input type="number" id="noz_v_swng" step="any" min="0.1" placeholder="Auto min(Sv,Sn)" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_swpg" title="Allowable stress for nozzle-to-pad groove weld S_wpg (2C.8)"><span data-i18n="noz_lbl_swpg">Nozzle-to-Pad Groove Weld Stress S_wpg (opt.)</span> <span class="unit-n-stress" dir="ltr">(MPa)</span></label>
+                    <input type="number" id="noz_v_swpg" step="any" min="0.1" placeholder="Auto min" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_swh" title="Allowable stress for inside nozzle-to-vessel weld S_wh (2C.8)"><span data-i18n="noz_lbl_swh">Inside Nozzle-to-Shell Weld Stress S_wh (opt.)</span> <span class="unit-n-stress" dir="ltr">(MPa)</span></label>
+                    <input type="number" id="noz_v_swh" step="any" min="0.1" placeholder="Auto min(Sv,Sn)" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_f" data-i18n="noz_lbl_f">Plane Correction Factor F (1.0 radial)</label>
+                    <input type="number" id="noz_v_f" step="any" min="0.1" value="1.0" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_e1" title="1.0 in solid plate or Cat B butt joint (Nomenclature 2C.8)" data-i18n="noz_lbl_e1">Weld Joint Factor E_1 (1.0 solid plate / Cat B)</label>
+                    <input type="number" id="noz_v_e1" step="any" min="0.1" max="1.0" value="1.0" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_jr" title="1.0 for internal pressure, 0.5 for external pressure (Nomenclature 2C.8)" data-i18n="noz_lbl_jr">Reinforcement Factor J_r (1.0 int, 0.5 ext)</label>
+                    <input type="number" id="noz_v_jr" step="any" min="0.1" value="1.0" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_v_check_weld" data-i18n="noz_lbl_checkweld">Include Weld Load-Path Check in MAWP (Para. 2C.3.4.3)?</label>
+                    <select id="noz_v_check_weld">
+                      <option value="yes" data-i18n="noz_yes">Yes (Mandatory if padded or welds corroded)</option>
+                      <option value="no" data-i18n="noz_no">No (Unpadded integral uncorroded exemption UW-15(b)(1))</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Nozzle Module 3: Piping Branch -->
+              <div class="card hidden" id="nozModPiping">
+                <div class="card-title-row">
+                  <h3 data-i18n="noz_piping_hdr">3. Piping Branch Connection Area Replacement (ASME B31.3)</h3>
+                  <span class="clause-pill" dir="ltr">Para. 2C.5.7 · Fig. 2C.9 · Eqs. (2C.158)-(2C.169)</span>
+                </div>
+                <div class="formula-banner" dir="ltr">Ar = t_h d_1 (2 - sin beta) | A2 = (2 d_2 - d_1)(T_h - t_h) | A3 = 2 L_4 (T_b - t_b) / sin beta</div>
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="noz_b_d1" title="Effective length removed from run pipe d_1 (2C.8)"><span data-i18n="noz_lbl_b_d1">Effective Removed Length d_1</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_b_d1" step="any" min="0.1" value="100" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_b_th_corr"><span data-i18n="noz_lbl_b_thc">Corroded Header Thickness T_h</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_b_th_corr" step="any" min="0.1" value="14" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_b_th_req"><span data-i18n="noz_lbl_b_thr">Required Header Thickness t_h</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_b_th_req" step="any" min="0.01" value="10" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_b_tb_corr"><span data-i18n="noz_lbl_b_tbc">Corroded Branch Thickness T_b</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_b_tb_corr" step="any" min="0.1" value="11" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_b_tb_req"><span data-i18n="noz_lbl_b_tbr">Required Branch Thickness t_b</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_b_tb_req" step="any" min="0" value="5" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_b_db"><span data-i18n="noz_lbl_b_db">Branch Outside Diameter D_b</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_b_db" step="any" min="0.1" value="114.3" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_b_tr"><span data-i18n="noz_lbl_b_tr">Reinforcing Pad Thickness T_r (0 if unpadded)</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_b_tr" step="any" min="0" value="10" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_b_dp"><span data-i18n="noz_lbl_b_dp">Pad Outside Diameter D_p</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_b_dp" step="any" min="0" value="220" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_b_wn"><span data-i18n="noz_lbl_b_wn">Branch Attachment Weld Leg w_n</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_b_wn" step="any" min="0" value="8" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_b_wp"><span data-i18n="noz_lbl_b_wp">Pad Attachment Weld Leg w_p</span> <span class="unit-n-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="noz_b_wp" step="any" min="0" value="8" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_b_beta" data-i18n="noz_lbl_b_beta">Branch Intersection Angle beta (deg, 45 to 90)</label>
+                    <input type="number" id="noz_b_beta" step="any" min="45" max="90" value="90" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_b_s"><span data-i18n="noz_lbl_b_s">Run / Branch Pipe Allowable Stress S</span> <span class="unit-n-stress" dir="ltr">(MPa)</span></label>
+                    <input type="number" id="noz_b_s" step="any" min="0.1" value="138" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_b_sw"><span data-i18n="noz_lbl_b_sw">Weld Metal Allowable Stress S_w</span> <span class="unit-n-stress" dir="ltr">(MPa)</span></label>
+                    <input type="number" id="noz_b_sw" step="any" min="0.1" value="138" />
+                  </div>
+                  <div class="field">
+                    <label for="noz_b_sr"><span data-i18n="noz_lbl_b_sr">Reinforcing Pad Allowable Stress S_r</span> <span class="unit-n-stress" dir="ltr">(MPa)</span></label>
+                    <input type="number" id="noz_b_sr" step="any" min="0.1" value="138" />
+                  </div>
+                </div>
+              </div>
+            </form>
+
+            <!-- Nozzle Results Column -->
+            <aside class="calc-results" aria-live="polite">
+              <div class="card result-card">
+                <div class="result-top">
+                  <div>
+                    <span class="result-kicker" id="nozResMeta" dir="ltr">API 579-1 Annex 2C · SI</span>
+                    <h3 data-i18n="res_title">Evaluation Result</h3>
+                  </div>
+                  <span id="nozVerdictBadge" class="badge badge-pass">PASS</span>
+                </div>
+
+                <div class="result-actions">
+                  <button type="button" id="nozCopyBtn" class="btn btn-sm btn-outline" data-i18n="btn_copy">Copy Summary</button>
+                  <button type="button" id="nozPrintBtn" class="btn btn-sm btn-outline" data-i18n="btn_print">Print Report</button>
+                </div>
+
+                <div id="nozMissingAlert" class="alert-box hidden"></div>
+
+                <div id="nozResultsBody">
+                  <div class="kpi-grid">
+                    <div class="kpi-box kpi-primary">
+                      <span class="kpi-label" id="nozKpi1Lbl">-</span>
+                      <strong class="kpi-value" id="nozKpi1Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="nozKpi1Sub" dir="ltr">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="nozKpi2Lbl">-</span>
+                      <strong class="kpi-value" id="nozKpi2Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="nozKpi2Sub" dir="ltr">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="nozKpi3Lbl">-</span>
+                      <strong class="kpi-value" id="nozKpi3Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="nozKpi3Sub" dir="ltr">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="nozKpi4Lbl">-</span>
+                      <strong class="kpi-value" id="nozKpi4Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="nozKpi4Sub" dir="ltr">-</span>
+                    </div>
+                  </div>
+
+                  <div class="detail-list" id="nozDetailList"></div>
+
+                  <div id="nozSvgWrap" class="svg-box">
+                    <svg id="nozSvg" viewBox="0 0 860 250" width="100%" role="img" aria-label="API 579-1 nozzle reinforcement schematic"></svg>
+                    <div class="svg-caption" id="nozSvgCap" data-i18n="noz_svg_prox_cap">Schematic of L_msd (Eq. 5.10) vs. Figure 4.13 L_v / L_no / L_ni geometric box.</div>
+                  </div>
+
+                  <div class="notes-box">
+                    <h4 data-i18n="noz_notes_hdr">Code Basis &amp; Annex 2C Engineering Notes</h4>
+                    <ul id="nozResNotesList"></ul>
+                  </div>
+                </div>
+
+                <div class="disclaimer-box" data-i18n="noz_disclaimer">
+                  Educational and engineering screening tool only per API 579-1/ASME FFS-1 (2021). Verify final acceptance with the responsible FFS engineer.
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- PANEL 5: LOCAL PWHT & THERMAL GRADIENT CALCULATOR -->
+        <div id="pwhtToolPanel" class="hidden" role="tabpanel" aria-labelledby="toolTabPwht">
+          <div class="section-header">
+            <div>
+              <span class="section-tag" data-i18n="pw_tag">3-Tier PWHT Hierarchy + Clad Field Practice</span>
+              <h2 data-i18n="pw_title">Local PWHT &amp; Thermal Gradient Calculator</h2>
+              <p class="section-sub" data-i18n="pw_sub">
+                Service-driven vs. code-minimum PWHT per NACE SP0472, API RP 945, API RP 934-H-2022 Para. 8.2, AWS D10.10-2021, WRC 452, NBIC Part 3 (NB-23 Sec. 2.5.2.c.4), and ASME VIII Div. 1 Table UCS-56-1.
+              </p>
+            </div>
+            <div class="presets-bar">
+              <span class="presets-label" data-i18n="presets_label">Generic Presets:</span>
+              <button type="button" class="btn-preset pw-preset" data-pwpreset="sour_h2s" data-i18n="pw_pre_1">Wet H2S Sour (Pass)</button>
+              <button type="button" class="btn-preset pw-preset" data-pwpreset="clad_316l" data-i18n="pw_pre_2">316L-Clad Amine (55 C/hr)</button>
+              <button type="button" class="btn-preset pw-preset" data-pwpreset="amine_low" data-i18n="pw_pre_3">Amine &lt; 593 C (Fail)</button>
+              <button type="button" class="btn-preset pw-preset" data-pwpreset="bad_grad" data-i18n="pw_pre_4">Gradient &lt; 0.5 SB (Fail)</button>
+            </div>
+          </div>
+
+          <div class="tool-meta-bar">
+            <div class="sub-tabs" role="tablist" aria-label="Local PWHT Modules">
+              <button type="button" class="sub-tab active" data-pmod="params" data-i18n="pwmod_params">1. Service Temp, Hold &amp; QA Gates</button>
+              <button type="button" class="sub-tab" data-pmod="bands" data-i18n="pwmod_bands">2. AWS D10.10 Bands &amp; Axial Gradient</button>
+              <button type="button" class="sub-tab" data-pmod="cycle" data-i18n="pwmod_cycle">3. Heating/Cooling Rates &amp; Cutoff</button>
+            </div>
+            <button type="button" id="pwSyncBtn" class="btn btn-sm btn-outline" data-i18n="pw_btn_sync">Sync Thickness, Service, Temp &amp; Hold to Sub-Tabs 2 &amp; 3</button>
+          </div>
+
+          <div class="calc-layout">
+            <form id="pwhtForm" class="calc-inputs" autocomplete="off">
+              <div class="card">
+                <div class="card-title-row">
+                  <h3 data-i18n="pw_grp_units">Unit System &amp; 3-Tier Synchronization</h3>
+                  <span class="clause-pill" dir="ltr">NACE SP0472 · AWS D10.10 · NB-23</span>
+                </div>
+                <div class="field">
+                  <label data-i18n="lbl_units">Unit System</label>
+                  <div class="segmented" role="group" aria-label="PWHT Units">
+                    <button type="button" class="seg-btn active" data-punit="SI" dir="ltr">SI (mm, °C)</button>
+                    <button type="button" class="seg-btn" data-punit="USC" dir="ltr">USC (in., °F)</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- PWHT Sub-tab 1: Params -->
+              <div class="card" id="pwModParams">
+                <div class="card-title-row">
+                  <h3 data-i18n="pw_params_hdr">1. Service-Driven vs. Code-Minimum PWHT Parameters</h3>
+                  <span class="clause-pill" dir="ltr">NACE SP0472 · API 945 · UCS-56-1</span>
+                </div>
+                <div class="formula-banner" dir="ltr">NACE SP0472: &gt;= 620 °C x 1 hr, &lt;= 200 HBW / 248 HV10 | API 945: 593 to 649 °C | 316L Clad: 620 to 640 °C + QA</div>
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="pw_wall_t"><span data-i18n="pw_lbl_wall">Nominal / Governing Wall Thickness t</span> <span class="unit-pw-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="pw_wall_t" step="any" min="0.1" value="38" />
+                  </div>
+                  <div class="field">
+                    <label for="pw_srv" data-i18n="pw_lbl_srv">Service &amp; Material Specification</label>
+                    <select id="pw_srv">
+                      <option value="wet_h2s_sour" data-i18n="pw_srv_h2s">Wet H2S / Sour Service (NACE SP0472-2020 &gt;= 620 C)</option>
+                      <option value="amine" data-i18n="pw_srv_amine">Amine Service (API RP 945-2022: 593 to 649 C)</option>
+                      <option value="general_cs_p1" data-i18n="pw_srv_cs">General Carbon Steel P-No. 1 (ASME VIII-1 UCS-56-1)</option>
+                      <option value="clad_cs_316l" data-i18n="pw_srv_clad">Internally 316L-Clad CS (620 to 640 C + Clad QA)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="pw_soak_t"><span data-i18n="pw_lbl_soak">Specified Soak Temperature</span> <span class="unit-pw-temp" dir="ltr">(°C)</span></label>
+                    <input type="number" id="pw_soak_t" step="any" value="625" />
+                  </div>
+                  <div class="field">
+                    <label for="pw_hold" data-i18n="pw_lbl_hold">Specified Soak Hold Time (hr)</label>
+                    <input type="number" id="pw_hold" step="any" min="0.1" value="1.5" />
+                  </div>
+                  <div class="field">
+                    <label for="pw_hbw" data-i18n="pw_lbl_hbw">Weld Deposit Hardness (HBW, max 200 sour)</label>
+                    <input type="number" id="pw_hbw" step="any" min="1" value="188" />
+                  </div>
+                  <div class="field">
+                    <label for="pw_hv10" data-i18n="pw_lbl_hv10">HAZ Hardness (HV10, max 248 sour)</label>
+                    <input type="number" id="pw_hv10" step="any" min="1" value="235" />
+                  </div>
+                </div>
+                <div class="grid-2 hidden" id="pwCladFields">
+                  <div class="field">
+                    <label for="pw_fn" data-i18n="pw_lbl_fn">316L Ferrite Number FN (3 to 10 required)</label>
+                    <input type="number" id="pw_fn" step="any" min="0" value="6.0" />
+                  </div>
+                  <div class="field">
+                    <label for="pw_pmi" data-i18n="pw_lbl_pmi">100% PMI Verified Pre-PWHT?</label>
+                    <select id="pw_pmi">
+                      <option value="yes" data-i18n="pw_yes">Yes (Verified / Planned)</option>
+                      <option value="no" data-i18n="pw_no">No (Hold Point Fail / Caution)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="pw_cu" data-i18n="pw_lbl_cu">Copper Sulfate Free-Iron Test Passed?</label>
+                    <select id="pw_cu">
+                      <option value="yes" data-i18n="pw_yes">Yes (Verified / Planned)</option>
+                      <option value="no" data-i18n="pw_no">No (Hold Point Fail / Caution)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="pw_pick" data-i18n="pw_lbl_pick">Post-PWHT Pickling &amp; Passivation Planned (ASTM A380)?</label>
+                    <select id="pw_pick">
+                      <option value="yes" data-i18n="pw_yes">Yes (Verified / Planned)</option>
+                      <option value="no" data-i18n="pw_no">No (Hold Point Fail / Caution)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- PWHT Sub-tab 2: Bands -->
+              <div class="card hidden" id="pwModBands">
+                <div class="card-title-row">
+                  <h3 data-i18n="pw_bands_hdr">2. AWS D10.10 / WRC 452 / NB-23 Bands &amp; Gradient Control</h3>
+                  <span class="clause-pill" dir="ltr">NB-23 Sec. 2.5.2.c.4 · AWS D10.10 Sec. 6.3-6.4</span>
+                </div>
+                <div class="formula-banner" dir="ltr">SB = W + 2 min(t, 50.8 mm) | HB = SB + Hi sqrt(Rt) | HB edge &gt;= 0.5 x SB edge (&gt; 427 °C) | Insul 25 / 50 mm</div>
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="pw_bd_r"><span data-i18n="pw_lbl_r">Cylinder / Pipe Inside Radius R</span> <span class="unit-pw-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="pw_bd_r" step="any" min="0.1" value="1200" />
+                  </div>
+                  <div class="field">
+                    <label for="pw_bd_t"><span data-i18n="pw_lbl_wall">Nominal / Governing Wall Thickness t</span> <span class="unit-pw-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="pw_bd_t" step="any" min="0.1" value="38" />
+                  </div>
+                  <div class="field">
+                    <label for="pw_bd_w"><span data-i18n="pw_lbl_w">Weld Width W</span> <span class="unit-pw-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="pw_bd_w" step="any" min="0" value="30" />
+                  </div>
+                  <div class="field">
+                    <label for="pw_bd_hi" data-i18n="pw_lbl_hi">AWS D10.10 Gradient Factor Hi</label>
+                    <select id="pw_bd_hi">
+                      <option value="5" data-i18n="pw_hi_5">Hi = 5 (Conservative through-thickness envelope)</option>
+                      <option value="3" data-i18n="pw_hi_3">Hi = 3 (Minimum AWS D10.10 factor)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="pw_bd_soak"><span data-i18n="pw_lbl_soak">Specified Soak Temperature</span> <span class="unit-pw-temp" dir="ltr">(°C)</span></label>
+                    <input type="number" id="pw_bd_soak" step="any" value="625" />
+                  </div>
+                  <div class="field">
+                    <label for="pw_bd_hbedge"><span data-i18n="pw_lbl_hbedge">Measured / Target HB Edge Temperature (&gt;= 0.5 x SB Edge)</span> <span class="unit-pw-temp" dir="ltr">(°C)</span></label>
+                    <input type="number" id="pw_bd_hbedge" step="any" value="325" />
+                  </div>
+                  <div class="field">
+                    <label for="pw_bd_zone" data-i18n="pw_lbl_zone">Heating Zone Configuration</label>
+                    <select id="pw_bd_zone">
+                      <option value="circumferential_band" data-i18n="pw_zone_circ">Full 360 deg Circumferential Band</option>
+                      <option value="local_patch" data-i18n="pw_zone_patch">Local Patch / Nozzle Window (4 SB + 2 HB TCs min)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- PWHT Sub-tab 3: Cycle -->
+              <div class="card hidden" id="pwModCycle">
+                <div class="card-title-row">
+                  <h3 data-i18n="pw_cycle_hdr">3. UCS-56(d) / Field Practice Rates &amp; Cool-Down Cutoff</h3>
+                  <span class="clause-pill" dir="ltr">UCS-56(d) · API 934-H Para. 8.2 · Field Practice</span>
+                </div>
+                <div class="formula-banner" dir="ltr">UCS-56(d): 222/t °C/hr [max 222, min 55] | Clad Field Practice: 50 to 60 °C/hr | Cutoff: 425 °C (Code) / 150 °C (Field)</div>
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="pw_cy_t"><span data-i18n="pw_lbl_wall">Nominal / Governing Wall Thickness t</span> <span class="unit-pw-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="pw_cy_t" step="any" min="0.1" value="38" />
+                  </div>
+                  <div class="field">
+                    <label for="pw_cy_srv" data-i18n="pw_lbl_srv">Service &amp; Material Specification</label>
+                    <select id="pw_cy_srv">
+                      <option value="wet_h2s_sour" data-i18n="pw_srv_h2s">Wet H2S / Sour Service (NACE SP0472-2020 &gt;= 620 C)</option>
+                      <option value="amine" data-i18n="pw_srv_amine">Amine Service (API RP 945-2022: 593 to 649 C)</option>
+                      <option value="general_cs_p1" data-i18n="pw_srv_cs">General Carbon Steel P-No. 1 (ASME VIII-1 UCS-56-1)</option>
+                      <option value="clad_cs_316l" data-i18n="pw_srv_clad">Internally 316L-Clad CS (620 to 640 C + Clad QA)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="pw_cy_soak"><span data-i18n="pw_lbl_soak">Specified Soak Temperature</span> <span class="unit-pw-temp" dir="ltr">(°C)</span></label>
+                    <input type="number" id="pw_cy_soak" step="any" value="625" />
+                  </div>
+                  <div class="field">
+                    <label for="pw_cy_hold" data-i18n="pw_lbl_hold">Specified Soak Hold Time (hr)</label>
+                    <input type="number" id="pw_cy_hold" step="any" min="0.1" value="1.5" />
+                  </div>
+                  <div class="field">
+                    <label for="pw_cy_hrate"><span data-i18n="pw_lbl_hrate">Heating Rate Above 425 C (Clad Field Practice 50 to 60 C/hr)</span> <span class="unit-pw-rate" dir="ltr">(°C/hr)</span></label>
+                    <input type="number" id="pw_cy_hrate" step="any" min="1" value="140" />
+                  </div>
+                  <div class="field">
+                    <label for="pw_cy_crate"><span data-i18n="pw_lbl_crate">Cooling Rate Above 425 C / to 150 C</span> <span class="unit-pw-rate" dir="ltr">(°C/hr)</span></label>
+                    <input type="number" id="pw_cy_crate" step="any" min="1" value="100" />
+                  </div>
+                  <div class="field">
+                    <label for="pw_cy_amb"><span data-i18n="pw_lbl_amb">Ambient Starting Temperature</span> <span class="unit-pw-temp" dir="ltr">(°C)</span></label>
+                    <input type="number" id="pw_cy_amb" step="any" value="20" />
+                  </div>
+                  <div class="field">
+                    <label for="pw_cy_idod"><span data-i18n="pw_lbl_idod">ID / OD Thermal Differential (&lt;= 10 C / 18 F)</span> <span class="unit-pw-temp" dir="ltr">(°C)</span></label>
+                    <input type="number" id="pw_cy_idod" step="any" min="0" value="8" />
+                  </div>
+                  <div class="field">
+                    <label for="pw_cy_zvar"><span data-i18n="pw_lbl_zvar">Soak Band Zone-to-Zone Variation (&lt; 15 C / 27 F)</span> <span class="unit-pw-temp" dir="ltr">(°C)</span></label>
+                    <input type="number" id="pw_cy_zvar" step="any" min="0" value="11" />
+                  </div>
+                </div>
+              </div>
+            </form>
+
+            <!-- PWHT Results Column -->
+            <aside class="calc-results" aria-live="polite">
+              <div class="card result-card">
+                <div class="result-top">
+                  <div>
+                    <span class="result-kicker" id="pwResMeta" dir="ltr">NACE SP0472 · AWS D10.10 · SI</span>
+                    <h3 data-i18n="res_title">Evaluation Result</h3>
+                  </div>
+                  <span id="pwVerdictBadge" class="badge badge-pass">PASS</span>
+                </div>
+
+                <div class="result-actions">
+                  <button type="button" id="pwCopyBtn" class="btn btn-sm btn-outline" data-i18n="btn_copy">Copy Summary</button>
+                  <button type="button" id="pwPrintBtn" class="btn btn-sm btn-outline" data-i18n="btn_print">Print Report</button>
+                </div>
+
+                <div id="pwMissingAlert" class="alert-box hidden"></div>
+
+                <div id="pwResultsBody">
+                  <div class="kpi-grid">
+                    <div class="kpi-box kpi-primary">
+                      <span class="kpi-label" id="pwKpi1Lbl">-</span>
+                      <strong class="kpi-value" id="pwKpi1Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="pwKpi1Sub" dir="ltr">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="pwKpi2Lbl">-</span>
+                      <strong class="kpi-value" id="pwKpi2Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="pwKpi2Sub" dir="ltr">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="pwKpi3Lbl">-</span>
+                      <strong class="kpi-value" id="pwKpi3Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="pwKpi3Sub" dir="ltr">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="pwKpi4Lbl">-</span>
+                      <strong class="kpi-value" id="pwKpi4Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="pwKpi4Sub" dir="ltr">-</span>
+                    </div>
+                  </div>
+
+                  <div class="detail-list" id="pwDetailList"></div>
+
+                  <div id="pwBandSvgWrap" class="svg-box hidden">
+                    <svg id="pwBandSvg" viewBox="0 0 860 280" width="100%" role="img" aria-label="Local PWHT band width schematic"></svg>
+                    <div class="svg-caption" data-i18n="pw_svg_band_cap">AWS D10.10-2021 / WRC 452 / NB-23 Sec. 2.5.2.c.4 band widths, 649 C insulation switch, and TC layout.</div>
+                  </div>
+
+                  <div id="pwCycleSvgWrap" class="svg-box hidden">
+                    <svg id="pwCycleSvg" viewBox="0 0 860 220" width="100%" role="img" aria-label="Local PWHT thermal cycle schematic"></svg>
+                    <div class="svg-caption" data-i18n="pw_svg_cycle_cap">Controlled thermal cycle above 425 C (UCS-56(d)) down to 150 C field cutoff and 24-72 hr delayed NDE.</div>
+                  </div>
+
+                  <div class="notes-box">
+                    <h4 data-i18n="pw_notes_hdr">3-Tier Code Basis, Gradient Checks &amp; Field Execution</h4>
+                    <ul id="pwResNotesList"></ul>
+                  </div>
+                </div>
+
+                <div class="disclaimer-box" data-i18n="pw_disclaimer">
+                  Educational and engineering screening tool only. Does not replace a qualified welding engineer, authorized API 510/570 inspector, or approved PWHT procedure.
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1092,6 +1759,24 @@
           </article>
 
           <article class="series-card">
+            <span class="status-badge" data-i18n="ser_noz_badge">Available Tool</span>
+            <h3 data-i18n="ser_noz_t">API 579-1 Nozzle L_msd &amp; Annex 2C Area Replacement</h3>
+            <p data-i18n="ser_noz_b">Near-nozzle L_msd &amp; Figure 4.13 classifier (Para. 4.4.3.3), vessel nozzle Eqs. (2C.91)-(2C.138) + weld load paths + iterative MAWP (Para. 2C.3.4), and piping branch Para. 2C.5.7.</p>
+            <div class="card-links">
+              <a href="#nozzle" data-tool-jump="nozzle" class="card-link" data-i18n="link_open_tool">Open Calculator</a>
+            </div>
+          </article>
+
+          <article class="series-card">
+            <span class="status-badge" data-i18n="ser_pw_badge">Available Tool</span>
+            <h3 data-i18n="ser_pw_t">Local PWHT &amp; Thermal Gradient Screening (3-Tier Hierarchy)</h3>
+            <p data-i18n="ser_pw_b">NACE SP0472 sour hardness &amp; temp, API RP 945 amine window, 316L-clad Field Practice (50 to 60 C/hr CTE control alongside API RP 934-H-2022 Para. 8.2), AWS D10.10 bands, and NB-23 axial gradient.</p>
+            <div class="card-links">
+              <a href="#pwht" data-tool-jump="pwht" class="card-link" data-i18n="link_open_tool">Open Calculator</a>
+            </div>
+          </article>
+
+          <article class="series-card">
             <span class="status-badge status-upcoming" data-i18n="ser2_badge">In preparation / Draft</span>
             <h3 data-i18n="ser2_t">API 579-1 Level 3 FE-Based FAD (Method C)</h3>
             <p data-i18n="ser2_b">Elastic-plastic vs. elastic J-integral extraction, reference load scaling, crack-tip mesh design, and §9G.3.8 contour convergence checks for complex geometries.</p>
@@ -1180,6 +1865,8 @@
         <a href="#calculator" data-tool-jump="mrt" data-i18n="nav_calc">MRT Calculator</a>
         <a href="#settlement" data-tool-jump="settlement" data-i18n="nav_settlement">Settlement (Annex B)</a>
         <a href="#bakeout" data-tool-jump="bakeout" data-i18n="nav_bakeout">H2 Bake-Out</a>
+        <a href="#nozzle" data-tool-jump="nozzle" data-i18n="nav_nozzle">Nozzle Annex 2C</a>
+        <a href="#pwht" data-tool-jump="pwht" data-i18n="nav_pwht">Local PWHT</a>
       </div>
       <div class="footer-links">
         <a href="tel:+201009641795" dir="ltr">+20 100 964 1795</a>
@@ -1194,10 +1881,14 @@
   <script src="mrt_engine.js"></script>
   <script src="settlement_engine.js"></script>
   <script src="bakeout_engine.js"></script>
+  <script src="nozzle_engine.js"></script>
+  <script src="pwht_engine.js"></script>
   <script src="publications_data.js"></script>
   <script src="app.js"></script>
   <script src="settlement_app.js"></script>
   <script src="bakeout_app.js"></script>
+  <script src="nozzle_app.js"></script>
+  <script src="pwht_app.js"></script>
   <script src="publications_app.js"></script>
 </body>
 </html>

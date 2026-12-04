@@ -1,21 +1,31 @@
-# Mahmoud Kohla: Asset Integrity and FFS Portal (v2 with Annex B Settlement, H2 Bake-Out & LinkedIn Auto-Sync)
+# Mahmoud Kohla: Asset Integrity and FFS Portal (v2 with 5 Interactive Calculators & LinkedIn Auto-Sync)
 
-Static bilingual (`EN / العربية`) engineering website featuring the **API 653 Tank Bottom MRT Calculator**, the **API 653 Annex B Tank Bottom Settlement Calculator**, the **Hydrogen Bake-Out & AWS D10.10 Local Heating Calculator (v2)**, and an auto-synced **LinkedIn Articles & Posts** publication feed.
+Static bilingual (`EN / العربية`) engineering website featuring:
+1. **API 653 Tank Bottom MRT Calculator** (`#calculator`)
+2. **API 653 Annex B Tank Bottom Settlement Calculator** (`#settlement`)
+3. **Hydrogen Bake-Out & AWS D10.10 Local Heating Calculator v2** (`#bakeout`)
+4. **API 579-1 (2021) Nozzle L_msd & Annex 2C Area Replacement Calculator** (`#nozzle`)
+5. **Local PWHT & Thermal Gradient Calculator** (`#pwht`)
+6. Auto-synced **LinkedIn Articles & Posts** publication feed (`#writing`)
 
 Zero build step required: pure HTML5, CSS3, and ES6 JavaScript.
 
 ## Files
 
-- `index.html`: Responsive, RTL/LTR-ready single-page portal with MRT (`#calculator`), Annex B Settlement (`#settlement`), Hydrogen Bake-Out (`#bakeout`), and `#writing` LinkedIn Publications feed
-- `styles.css`: Engineering slate/steel palette, WCAG-compliant contrast, print styles, mobile and RTL layout
+- `index.html`: Responsive, RTL/LTR-ready single-page portal with all 5 calculators (`#calculator`, `#settlement`, `#bakeout`, `#nozzle`, `#pwht`) and `#writing` LinkedIn Publications feed
+- `styles.css`: Engineering slate/steel palette, responsive 5-pill `.tool-switcher`, WCAG-compliant contrast, print styles, mobile and RTL layout
 - `mrt_engine.js`: Exact 1-to-1 JavaScript port of `tank_bottom_mrt.py` (Browser and Node.js)
 - `settlement_engine.js`: Exact 1-to-1 JavaScript port of `tank_bottom_settlement.py` (Browser and Node.js)
 - `bakeout_engine.js`: Exact 1-to-1 JavaScript port of `hydrogen_bakeout.py` (Browser and Node.js)
+- `nozzle_engine.js`: Exact 1-to-1 JavaScript port of `api579_nozzle_area.py` (Browser and Node.js)
+- `pwht_engine.js`: Exact 1-to-1 JavaScript port of `local_pwht.py` (Browser and Node.js)
 - `publications_data.js` & `publications.json`: Auto-generated from `LinkedIn Agent/posts/published_registry.json` (`status == "published"` only)
 - `assets/publications/`: Clean public infographics copied during sync
-- `app.js`: Bilingual (`EN / العربية`) portal controller, shared I18N dictionary, and MRT UI controller
+- `app.js`: Bilingual (`EN / العربية`) portal controller, shared I18N dictionary, hash router, and MRT UI controller
 - `settlement_app.js`: Bilingual Annex B Settlement UI controller (B.2.1, B.3.2.1, B.3.3, B.3.4, and 9.11.1.1 d))
 - `bakeout_app.js`: Bilingual Hydrogen Bake-Out UI controller (NACE SP0296 Para. 4.3, API RP 945, AWS D10.10 Sec. 6.1.3 / Table 6.5, WRC 452, ASME PCC-2 Art. 210-5.2)
+- `nozzle_app.js`: Bilingual API 579-1 Nozzle L_msd & Annex 2C UI controller (Para. 5.4.2.2, Fig. 4.13, Para. 4.4.3.3, Para. 2C.3.4 Eqs. 2C.91-2C.138, Iterative MAWP, Para. 2C.5.7)
+- `pwht_app.js`: Bilingual Local PWHT & Thermal Gradient UI controller (3-Tier Code Hierarchy + 316L-Clad Field Practice 50 to 60 C/hr alongside API RP 934-H-2022 Para. 8.2, AWS D10.10-2021, NB-23 Sec. 2.5.2.c.4)
 - `publications_app.js`: Dynamic filterable renderer (`All / Articles / Posts`) for `window.KOHLA_PUBLICATIONS` and `publications.json`
 
 ## Sync LinkedIn Publications & Verify Locally
@@ -32,4 +42,4 @@ Or open locally:
 python -m http.server 8080 --directory site_v2_settlement
 ```
 
-Then open `http://localhost:8080` in your browser (`#settlement` for Annex B Settlement, `#bakeout` for Hydrogen Bake-Out, `#writing` for LinkedIn Publications).
+Then open `http://localhost:8080` in your browser (`#calculator`, `#settlement`, `#bakeout`, `#nozzle`, `#pwht`, or `#writing`).
