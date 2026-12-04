@@ -22,6 +22,7 @@
         <a href="#calculator" data-tool-jump="mrt" data-i18n="nav_calc">MRT Calculator</a>
         <a href="#settlement" data-tool-jump="settlement" data-i18n="nav_settlement">Settlement (Annex B)</a>
         <a href="#bakeout" data-tool-jump="bakeout" data-i18n="nav_bakeout">H2 Bake-Out</a>
+        <a href="#lmsd" data-tool-jump="lmsd" data-i18n="nav_lmsd">L_msd Flowchart</a>
         <a href="#nozzle" data-tool-jump="nozzle" data-i18n="nav_nozzle">Nozzle Annex 2C</a>
         <a href="#pwht" data-tool-jump="pwht" data-i18n="nav_pwht">Local PWHT</a>
         <a href="#worth-remembering" data-i18n="nav_tips">Worth Remembering</a>
@@ -52,6 +53,7 @@
             <a href="#calculator" data-tool-jump="mrt" class="btn btn-primary" data-i18n="hero_cta_calc">Open API 653 MRT Calculator</a>
             <a href="#settlement" data-tool-jump="settlement" class="btn btn-secondary" data-i18n="hero_cta_settlement">Open Annex B Settlement Calculator</a>
             <a href="#bakeout" data-tool-jump="bakeout" class="btn btn-secondary" data-i18n="hero_cta_bakeout">Open H2 Bake-Out Calculator</a>
+            <a href="#lmsd" data-tool-jump="lmsd" class="btn btn-secondary" data-i18n="hero_cta_lmsd">Open L_msd Flowchart</a>
             <a href="#nozzle" data-tool-jump="nozzle" class="btn btn-secondary" data-i18n="hero_cta_nozzle">Open Nozzle Annex 2C Calculator</a>
             <a href="#pwht" data-tool-jump="pwht" class="btn btn-secondary" data-i18n="hero_cta_pwht">Open Local PWHT Calculator</a>
             <a href="https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/" target="_blank" rel="noopener noreferrer" class="btn btn-outline" data-i18n="hero_cta_li">LinkedIn Profile</a>
@@ -81,6 +83,7 @@
     <section id="calculator" class="section">
       <div class="container">
         <span id="bakeout"></span>
+        <span id="lmsd"></span>
         <span id="nozzle"></span>
         <span id="pwht"></span>
         <div id="settlement" class="tool-switcher" role="tablist" aria-label="Engineering Calculators">
@@ -96,12 +99,16 @@
             <span class="tool-tab-title" data-i18n="tool_tab_bo_t">3. Hydrogen Bake-Out (AWS D10.10)</span>
             <span class="tool-tab-sub" data-i18n="tool_tab_bo_s">NACE SP0296 Para. 4.3 · API 945 · AWS D10.10 Sec. 6.1.3 / Table 6.5</span>
           </button>
+          <button type="button" id="toolTabLmsd" class="tool-tab" role="tab" aria-selected="false" data-tool="lmsd">
+            <span class="tool-tab-title" data-i18n="tool_tab_lm_t">4. Nozzle L_msd &amp; Fig. 4.13 Flowchart</span>
+            <span class="tool-tab-sub" data-i18n="tool_tab_lm_s">Para. 5.4.2.2 Eq. (5.10) · Fig. 4.13 · Para. 4.4.3.3(a)(1)-(2)</span>
+          </button>
           <button type="button" id="toolTabNozzle" class="tool-tab" role="tab" aria-selected="false" data-tool="nozzle">
-            <span class="tool-tab-title" data-i18n="tool_tab_noz_t">4. Nozzle L_msd &amp; Annex 2C</span>
-            <span class="tool-tab-sub" data-i18n="tool_tab_noz_s">Para. 5.4.2.2 · Fig. 4.13 · Para. 2C.3.4 / 2C.5.7 · MAWP</span>
+            <span class="tool-tab-title" data-i18n="tool_tab_noz_t">5. Nozzle Annex 2C Area &amp; MAWP</span>
+            <span class="tool-tab-sub" data-i18n="tool_tab_noz_s">Para. 2C.3.4 / 2C.5.7 · Fig. 2C.6-2C.7 · Weld Paths · MAWP</span>
           </button>
           <button type="button" id="toolTabPwht" class="tool-tab" role="tab" aria-selected="false" data-tool="pwht">
-            <span class="tool-tab-title" data-i18n="tool_tab_pw_t">5. Local PWHT &amp; Gradient</span>
+            <span class="tool-tab-title" data-i18n="tool_tab_pw_t">6. Local PWHT &amp; Gradient</span>
             <span class="tool-tab-sub" data-i18n="tool_tab_pw_s">NACE SP0472 · API 945 · AWS D10.10 · NB-23 · UCS-56-1</span>
           </button>
         </div>
@@ -959,7 +966,176 @@
           </div>
         </div>
 
-        <!-- PANEL 4: NOZZLE L_MSD & ANNEX 2C CALCULATOR -->
+        <!-- PANEL 4: DEDICATED L_MSD & FIGURE 4.13 DECISION FLOWCHART -->
+        <div id="lmsdToolPanel" class="hidden" role="tabpanel" aria-labelledby="toolTabLmsd">
+          <div class="section-header">
+            <div>
+              <span class="section-tag" data-i18n="lm_tag">API 579-1 (2021) Near-Nozzle Decision Gate</span>
+              <h2 data-i18n="lm_title">Nozzle L_msd &amp; Figure 4.13 Decision Flowchart</h2>
+              <p class="section-sub" data-i18n="lm_sub">
+                Interactive 2-Gate API 579-1 decision flowchart: Eq. (5.3) tc, Eq. (5.10) L_msd = 1.8 sqrt(D tc), Figure 4.13 reinforcement zone (Lv, Lno, Lni), Para. 4.4.3.3(a)(1) Annex 2C trigger, and Para. 4.4.3.3(a)(2) clamped CTP length min[L, Lv].
+              </p>
+            </div>
+            <div class="presets-bar">
+              <span class="presets-label" data-i18n="presets_label">Generic Presets:</span>
+              <button type="button" class="btn-preset lm-preset" data-lmpreset="remote_a" data-i18n="lm_pre_a">Outcome A: Remote (s &gt;= L_msd)</button>
+              <button type="button" class="btn-preset lm-preset" data-lmpreset="inside_b" data-i18n="lm_pre_b">Outcome B: Inside Box (Annex 2C)</button>
+              <button type="button" class="btn-preset lm-preset" data-lmpreset="clamped_c" data-i18n="lm_pre_c">Outcome C: Clamped CTP min[L, Lv]</button>
+              <button type="button" class="btn-preset lm-preset" data-lmpreset="auto_vert" data-i18n="lm_pre_d">Auto Vertical Offset (Lno / Lni)</button>
+            </div>
+          </div>
+
+          <div class="calc-layout">
+            <form id="lmsdForm" class="calc-inputs" autocomplete="off">
+              <div class="card">
+                <div class="card-title-row">
+                  <h3 data-i18n="lm_grp_units">Unit System &amp; Shell / Flaw Inputs</h3>
+                  <span class="clause-pill" dir="ltr">Para. 5.4.2.2 · Fig. 4.13 · Para. 4.4.3.3</span>
+                </div>
+                <div class="field">
+                  <label data-i18n="lbl_units">Unit System</label>
+                  <div class="segmented" role="group" aria-label="L_msd Flowchart Units">
+                    <button type="button" class="seg-btn active" data-lmunit="SI" dir="ltr">SI (mm)</button>
+                    <button type="button" class="seg-btn" data-lmunit="USC" dir="ltr">USC (in.)</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title-row">
+                  <h3 data-i18n="lm_grp_inputs">Nozzle &amp; Discontinuity Spacing Geometry</h3>
+                  <span class="clause-pill" dir="ltr">Eq. (5.3) · Eq. (5.10) · Fig. 4.13</span>
+                </div>
+                <div class="formula-banner" dir="ltr">t_c = t_nom - LOSS - FCA | L_msd = 1.8 sqrt(D t_c) | Lv = max[d_i, d_i/2 + t_n + t_c] | L_avg = min[L, Lv]</div>
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="lm_d_shell"><span data-i18n="lm_lbl_d_shell">Shell Inside Diameter D</span> <span class="unit-lm-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="lm_d_shell" step="any" min="0.1" value="1500" />
+                  </div>
+                  <div class="field">
+                    <label for="lm_t_nom"><span data-i18n="lm_lbl_t_nom">Nominal / Measured Shell t_nom (Eq. 5.3)</span> <span class="unit-lm-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="lm_t_nom" step="any" min="0.1" value="22" />
+                  </div>
+                  <div class="field">
+                    <label for="lm_loss"><span data-i18n="lm_lbl_loss">Uniform Metal Loss LOSS (Eq. 5.3)</span> <span class="unit-lm-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="lm_loss" step="any" min="0" value="0" />
+                  </div>
+                  <div class="field">
+                    <label for="lm_fca"><span data-i18n="lm_lbl_fca">Future Corrosion Allowance FCA (Eq. 5.3)</span> <span class="unit-lm-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="lm_fca" step="any" min="0" value="2" />
+                  </div>
+                  <div class="field">
+                    <label for="lm_od"><span data-i18n="lm_lbl_od">Nozzle Outside Diameter d_o</span> <span class="unit-lm-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="lm_od" step="any" min="0.1" value="219.1" />
+                  </div>
+                  <div class="field">
+                    <label for="lm_tn"><span data-i18n="lm_lbl_tn">Corroded Nozzle Wall t_n</span> <span class="unit-lm-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="lm_tn" step="any" min="0.1" value="12.7" />
+                  </div>
+                  <div class="field">
+                    <label for="lm_te"><span data-i18n="lm_lbl_te">Reinforcing Pad Thickness t_e (0 if unpadded)</span> <span class="unit-lm-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="lm_te" step="any" min="0" value="16" />
+                  </div>
+                  <div class="field">
+                    <label for="lm_s"><span data-i18n="lm_lbl_s">Flaw Distance to Nearest Nozzle Weld s</span> <span class="unit-lm-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="lm_s" step="any" min="0" value="140" />
+                  </div>
+                  <div class="field">
+                    <label for="lm_zone_mode" data-i18n="lm_lbl_mode">Gate 2 Figure 4.13 Zone Evaluation Mode</label>
+                    <select id="lm_zone_mode">
+                      <option value="auto" data-i18n="lm_mode_auto">Auto geometric check (s or radial/vertical offsets)</option>
+                      <option value="inside" data-i18n="lm_mode_in">Manual: Inside Figure 4.13 Box -&gt; Para. 4.4.3.3(a)(1)</option>
+                      <option value="outside" data-i18n="lm_mode_out">Manual: Outside Figure 4.13 Box -&gt; Para. 4.4.3.3(a)(2)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="lm_l_part4"><span data-i18n="lm_lbl_lpart4">Part 4 Flaw Averaging Length L (for Outcome C min[L, Lv])</span> <span class="unit-lm-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="lm_l_part4" step="any" min="0.1" value="260" />
+                  </div>
+                  <div class="field">
+                    <label for="lm_radial"><span data-i18n="lm_lbl_radial">Optional Radial Distance from Nozzle CL (Auto mode)</span> <span class="unit-lm-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="lm_radial" step="any" min="0" placeholder="Auto" />
+                  </div>
+                  <div class="field">
+                    <label for="lm_vert"><span data-i18n="lm_lbl_vert">Optional Vertical Offset Along Nozzle (Auto mode)</span> <span class="unit-lm-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="lm_vert" step="any" min="0" placeholder="Auto" />
+                  </div>
+                  <div class="field">
+                    <label for="lm_surface" data-i18n="lm_lbl_surface">Flaw Surface Side (Auto mode vertical limit)</label>
+                    <select id="lm_surface">
+                      <option value="ext" data-i18n="lm_surf_ext">Outside Surface (compare to L_no)</option>
+                      <option value="int" data-i18n="lm_surf_int">Inside Surface (compare to L_ni)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </form>
+
+            <!-- L_msd Flowchart Results Column -->
+            <aside class="calc-results" aria-live="polite">
+              <div class="card result-card">
+                <div class="result-top">
+                  <div>
+                    <span class="result-kicker" id="lmResMeta" dir="ltr">Para. 5.4.2.2 Eq. (5.10) &amp; Fig. 4.13 · SI</span>
+                    <h3 data-i18n="res_title">Evaluation Result</h3>
+                  </div>
+                  <span id="lmVerdictBadge" class="badge badge-warn">OUTCOME C</span>
+                </div>
+
+                <div class="result-actions">
+                  <button type="button" id="lmJumpNozzleBtn" class="btn btn-sm btn-primary hidden" data-i18n="lm_btn_jump_noz">Open Annex 2C Calculator (#nozzle) -&gt;</button>
+                  <button type="button" id="lmCopyBtn" class="btn btn-sm btn-outline" data-i18n="btn_copy">Copy Summary</button>
+                  <button type="button" id="lmPrintBtn" class="btn btn-sm btn-outline" data-i18n="btn_print">Print Report</button>
+                </div>
+
+                <div id="lmMissingAlert" class="alert-box hidden"></div>
+
+                <div id="lmResultsBody">
+                  <div class="kpi-grid">
+                    <div class="kpi-box kpi-primary">
+                      <span class="kpi-label" id="lmKpi1Lbl">-</span>
+                      <strong class="kpi-value" id="lmKpi1Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="lmKpi1Sub" dir="ltr">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="lmKpi2Lbl">-</span>
+                      <strong class="kpi-value" id="lmKpi2Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="lmKpi2Sub" dir="ltr">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="lmKpi3Lbl">-</span>
+                      <strong class="kpi-value" id="lmKpi3Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="lmKpi3Sub" dir="ltr">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="lmKpi4Lbl">-</span>
+                      <strong class="kpi-value" id="lmKpi4Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="lmKpi4Sub" dir="ltr">-</span>
+                    </div>
+                  </div>
+
+                  <div class="detail-list" id="lmDetailList"></div>
+
+                  <div class="svg-box">
+                    <svg id="lmFlowSvg" viewBox="0 0 860 475" width="100%" role="img" aria-label="API 579-1 L_msd and Figure 4.13 live decision flowchart"></svg>
+                    <div class="svg-caption" data-i18n="lm_svg_cap">Live 2-gate API 579-1 decision flowchart highlighting the active assessment route.</div>
+                  </div>
+
+                  <div class="notes-box">
+                    <h4 data-i18n="lm_notes_hdr">Decision Action, CTP Placement &amp; Repad Rule</h4>
+                    <ul id="lmResNotesList"></ul>
+                  </div>
+                </div>
+
+                <div class="disclaimer-box" data-i18n="lm_disclaimer">
+                  Educational and engineering screening tool per API 579-1/ASME FFS-1 (2021). Verify final Level 1-3 acceptance with the responsible FFS engineer.
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- PANEL 5: NOZZLE L_MSD & ANNEX 2C CALCULATOR -->
         <div id="nozzleToolPanel" class="hidden" role="tabpanel" aria-labelledby="toolTabNozzle">
           <div class="section-header">
             <div>
@@ -1759,6 +1935,15 @@
           </article>
 
           <article class="series-card">
+            <span class="status-badge" data-i18n="ser_lmsd_badge">Available Tool</span>
+            <h3 data-i18n="ser_lmsd_t">API 579-1 Nozzle L_msd &amp; Figure 4.13 Decision Flowchart</h3>
+            <p data-i18n="ser_lmsd_b">Dedicated 2-gate visual flowchart: Gate 1 s &gt;= L_msd = 1.8 sqrt(D tc) (Eq. 5.10) vs. Gate 2 Fig. 4.13 geometric box (Lv, Lno, Lni), routing directly to Part 4, Annex 2C, or clamped CTP averaging min[L, Lv].</p>
+            <div class="card-links">
+              <a href="#lmsd" data-tool-jump="lmsd" class="card-link" data-i18n="link_open_tool">Open Calculator</a>
+            </div>
+          </article>
+
+          <article class="series-card">
             <span class="status-badge" data-i18n="ser_noz_badge">Available Tool</span>
             <h3 data-i18n="ser_noz_t">API 579-1 Nozzle L_msd &amp; Annex 2C Area Replacement</h3>
             <p data-i18n="ser_noz_b">Near-nozzle L_msd &amp; Figure 4.13 classifier (Para. 4.4.3.3), vessel nozzle Eqs. (2C.91)-(2C.138) + weld load paths + iterative MAWP (Para. 2C.3.4), and piping branch Para. 2C.5.7.</p>
@@ -1865,6 +2050,7 @@
         <a href="#calculator" data-tool-jump="mrt" data-i18n="nav_calc">MRT Calculator</a>
         <a href="#settlement" data-tool-jump="settlement" data-i18n="nav_settlement">Settlement (Annex B)</a>
         <a href="#bakeout" data-tool-jump="bakeout" data-i18n="nav_bakeout">H2 Bake-Out</a>
+        <a href="#lmsd" data-tool-jump="lmsd" data-i18n="nav_lmsd">L_msd Flowchart</a>
         <a href="#nozzle" data-tool-jump="nozzle" data-i18n="nav_nozzle">Nozzle Annex 2C</a>
         <a href="#pwht" data-tool-jump="pwht" data-i18n="nav_pwht">Local PWHT</a>
       </div>
@@ -1881,12 +2067,14 @@
   <script src="mrt_engine.js"></script>
   <script src="settlement_engine.js"></script>
   <script src="bakeout_engine.js"></script>
+  <script src="lmsd_engine.js"></script>
   <script src="nozzle_engine.js"></script>
   <script src="pwht_engine.js"></script>
   <script src="publications_data.js"></script>
   <script src="app.js"></script>
   <script src="settlement_app.js"></script>
   <script src="bakeout_app.js"></script>
+  <script src="lmsd_app.js"></script>
   <script src="nozzle_app.js"></script>
   <script src="pwht_app.js"></script>
   <script src="publications_app.js"></script>
