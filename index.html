@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mahmoud Kohla | Asset Integrity &amp; Fitness-for-Service (FFS)</title>
-  <meta name="description" content="Asset Integrity &amp; Fitness-for-Service (API 579-1, API 653, API 510, API 570) engineering portal and interactive API 653 Tank Bottom MRT Calculator." />
+  <meta name="description" content="Asset Integrity &amp; Fitness-for-Service (API 579-1, API 653, API 510, API 570) engineering portal with interactive API 653 Tank Bottom MRT and Annex B Settlement Calculators." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -19,9 +19,11 @@
       </a>
 
       <nav class="nav-links" aria-label="Primary Navigation">
-        <a href="#calculator" data-i18n="nav_calc">Calculator</a>
+        <a href="#calculator" data-tool-jump="mrt" data-i18n="nav_calc">MRT Calculator</a>
+        <a href="#settlement" data-tool-jump="settlement" data-i18n="nav_settlement">Settlement (Annex B)</a>
+        <a href="#bakeout" data-tool-jump="bakeout" data-i18n="nav_bakeout">H2 Bake-Out</a>
         <a href="#worth-remembering" data-i18n="nav_tips">Worth Remembering</a>
-        <a href="#technical-notes" data-i18n="nav_notes">Technical Notes</a>
+        <a href="#writing" data-i18n="nav_notes">Technical Notes</a>
         <a href="#about" data-i18n="nav_about">About</a>
       </nav>
 
@@ -45,7 +47,9 @@
             Practical, code-faithful Fitness-for-Service and tank integrity tools designed for inspection engineers, reliability teams, and turnaround decision-making.
           </p>
           <div class="hero-cta">
-            <a href="#calculator" class="btn btn-primary" data-i18n="hero_cta_calc">Open API 653 MRT Calculator</a>
+            <a href="#calculator" data-tool-jump="mrt" class="btn btn-primary" data-i18n="hero_cta_calc">Open API 653 MRT Calculator</a>
+            <a href="#settlement" data-tool-jump="settlement" class="btn btn-secondary" data-i18n="hero_cta_settlement">Open Annex B Settlement Calculator</a>
+            <a href="#bakeout" data-tool-jump="bakeout" class="btn btn-secondary" data-i18n="hero_cta_bakeout">Open H2 Bake-Out Calculator</a>
             <a href="https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/" target="_blank" rel="noopener noreferrer" class="btn btn-outline" data-i18n="hero_cta_li">LinkedIn Profile</a>
           </div>
         </div>
@@ -57,339 +61,888 @@
             </div>
             <div class="hero-stat">
               <span class="stat-num" dir="ltr">API 653</span>
-              <span class="stat-lbl" data-i18n="hero_stat_ed">Ed. 5 Add. 3 &amp; 4 (July 2025) + Add. 1 (2018)</span>
+              <span class="stat-lbl" data-i18n="hero_stat_ed">Ed. 5 Add. 1-4 (Thickness &amp; Annex B Settlement)</span>
             </div>
           </div>
           <div class="hero-formula-box" dir="ltr">
             <code>MRT = min(RT<sub>bc</sub>, RT<sub>ip</sub>) − O<sub>r</sub> · (StP<sub>r</sub> + UP<sub>r</sub>)</code>
-            <code dir="ltr">MRT = min(RT<sub>bc</sub>, RT<sub>ip</sub>) + t<sub>patch</sub> − O<sub>r</sub> · (StP<sub>r</sub> + UP<sub>r</sub>)</code>
-            <span class="formula-ref">API 653 §4.4.5.1 · Table 4.4 · §4.4.5.4 · §4.4.6 · §6.4.2</span>
+            <code>B<sub>B</sub> = 0.031R (mm) · 0.37R (in./ft) | S<sub>max</sub> = 11L<sup>2</sup>Y / (2EH)</code>
+            <span class="formula-ref">API 653 §4.4.5 · §4.4.6 · §6.4.2 · §9.11.1.1 d) · Annex B</span>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Calculator -->
+    <!-- Calculators Section -->
     <section id="calculator" class="section">
       <div class="container">
-        <div class="section-header">
-          <div>
-            <span class="section-tag" data-i18n="calc_tag">Interactive Screening Tool</span>
-            <h2 data-i18n="calc_title">API 653 Tank Bottom MRT Calculator</h2>
-            <p class="section-sub" data-i18n="calc_sub">
-              Evaluates Minimum Remaining Thickness (MRT) at next inspection across Bottom Plate, Critical Zone, and Annular Plate with full SI/USC and Edition (2018 vs. July 2025) parity.
-            </p>
+        <span id="bakeout"></span>
+        <div id="settlement" class="tool-switcher" role="tablist" aria-label="Engineering Calculators">
+          <button type="button" id="toolTabMrt" class="tool-tab active" role="tab" aria-selected="true" data-tool="mrt">
+            <span class="tool-tab-title" data-i18n="tool_tab_mrt_t">1. API 653 Tank Bottom MRT</span>
+            <span class="tool-tab-sub" data-i18n="tool_tab_mrt_s">§4.4.5.1 · Table 4.4 · §4.4.5.4 · §4.4.6 · §6.4.2</span>
+          </button>
+          <button type="button" id="toolTabSettlement" class="tool-tab" role="tab" aria-selected="false" data-tool="settlement">
+            <span class="tool-tab-title" data-i18n="tool_tab_set_t">2. API 653 Annex B Settlement</span>
+            <span class="tool-tab-sub" data-i18n="tool_tab_set_s">B.2.1 · B.3.2.1 Cosine · B.3.3 Bulge · B.3.4 Edge · 9.11.1.1 d)</span>
+          </button>
+          <button type="button" id="toolTabBakeout" class="tool-tab" role="tab" aria-selected="false" data-tool="bakeout">
+            <span class="tool-tab-title" data-i18n="tool_tab_bo_t">3. Hydrogen Bake-Out (AWS D10.10)</span>
+            <span class="tool-tab-sub" data-i18n="tool_tab_bo_s">NACE SP0296 Para. 4.3 · API 945 · AWS D10.10 Sec. 6.1.3 / Table 6.5</span>
+          </button>
+        </div>
+
+        <!-- PANEL 1: MRT CALCULATOR -->
+        <div id="mrtToolPanel" role="tabpanel" aria-labelledby="toolTabMrt">
+          <div class="section-header">
+            <div>
+              <span class="section-tag" data-i18n="calc_tag">Interactive Screening Tool</span>
+              <h2 data-i18n="calc_title">API 653 Tank Bottom MRT Calculator</h2>
+              <p class="section-sub" data-i18n="calc_sub">
+                Evaluates Minimum Remaining Thickness (MRT) at next inspection across Bottom Plate, Critical Zone, and Annular Plate with full SI/USC and Edition (2018 vs. July 2025) parity.
+              </p>
+            </div>
+            <div class="presets-bar">
+              <a href="https://github.com/mahmoudkohlaendurance-cmd/tank-bottom-mrt-calculator" target="_blank" rel="noopener noreferrer" class="repo-pill" dir="ltr">GitHub: tank-bottom-mrt-calculator</a>
+              <span class="presets-label" data-i18n="presets_label">Generic Presets:</span>
+              <button type="button" class="btn-preset" data-preset="floor_fail" data-i18n="preset_1">Floor - Fail</button>
+              <button type="button" class="btn-preset" data-preset="critical_compare" data-i18n="preset_2">Critical zone (2018 text)</button>
+              <button type="button" class="btn-preset" data-preset="annular_sg_low" data-i18n="preset_3">Annular Ring (SG &lt; 1.0)</button>
+            </div>
           </div>
-          <div class="presets-bar">
-            <span class="presets-label" data-i18n="presets_label">Generic Presets:</span>
-            <button type="button" class="btn-preset" data-preset="floor_fail" data-i18n="preset_1">Floor - Fail</button>
-            <button type="button" class="btn-preset" data-preset="critical_compare" data-i18n="preset_2">Critical zone (2018 text)</button>
-            <button type="button" class="btn-preset" data-preset="annular_sg_low" data-i18n="preset_3">Annular Ring (SG &lt; 1.0)</button>
+
+          <div class="calc-layout">
+            <!-- Inputs Column -->
+            <form id="mrtForm" class="calc-inputs" autocomplete="off">
+              <!-- Group 1: Basis & Zone -->
+              <div class="card">
+                <div class="card-title-row">
+                  <h3 data-i18n="grp_basis">1. Code Basis, Units &amp; Zone</h3>
+                  <span class="clause-pill" dir="ltr">§4.4.5 / §4.4.6</span>
+                </div>
+
+                <div class="field">
+                  <label for="edition" data-i18n="lbl_edition">API 653 Edition Wording (§4.4.5.4)</label>
+                  <select id="edition" name="edition">
+                    <option value="2023" data-i18n="opt_ed_2023">API 653 Ed. 5, Add. 3 &amp; Add. 4 (July 2025)</option>
+                    <option value="2018" data-i18n="opt_ed_2018">API 653 Ed. 5, Add. 1 (2018)</option>
+                  </select>
+                  <p class="field-hint" id="editionHint"></p>
+                </div>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label data-i18n="lbl_units">Unit System</label>
+                    <div class="segmented" role="group" aria-label="Units">
+                      <button type="button" class="seg-btn active" data-unit="mm" dir="ltr">SI (mm, m, MPa)</button>
+                      <button type="button" class="seg-btn" data-unit="in" dir="ltr">USC (in., ft, psi)</button>
+                    </div>
+                  </div>
+
+                  <div class="field">
+                    <label for="zone_type" data-i18n="lbl_zone">Zone Type</label>
+                    <select id="zone_type" name="zone_type">
+                      <option value="Bottom plate" data-i18n="opt_zone_bottom">Bottom plate (Table 4.4)</option>
+                      <option value="Critical zone" data-i18n="opt_zone_cz">Critical zone (§4.4.5.4)</option>
+                      <option value="Annular plate" data-i18n="opt_zone_ann">Annular plate (§4.4.6)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Group 2: Thickness & Inspection -->
+              <div class="card">
+                <div class="card-title-row">
+                  <h3 data-i18n="grp_thk">2. Thickness, Age &amp; Interval</h3>
+                  <span class="clause-pill" dir="ltr">§4.4.5.1 · Table 4.4 · §6.4.2</span>
+                </div>
+
+                <div class="grid-3">
+                  <div class="field">
+                    <label for="t0"><span data-i18n="lbl_t0">Nominal t<sub>0</sub></span> <span class="unit-thk" dir="ltr">(mm)</span></label>
+                    <input type="number" id="t0" name="t0" step="any" min="0" value="8.0" />
+                  </div>
+                  <div class="field">
+                    <label for="RTip"><span data-i18n="lbl_rtip">Min RT<sub>ip</sub> (Product)</span> <span class="unit-thk" dir="ltr">(mm)</span></label>
+                    <input type="number" id="RTip" name="RTip" step="any" min="0" value="6.0" />
+                  </div>
+                  <div class="field">
+                    <label for="RTbc"><span data-i18n="lbl_rtbc">Min RT<sub>bc</sub> (Soil)</span> <span class="unit-thk" dir="ltr">(mm)</span></label>
+                    <input type="number" id="RTbc" name="RTbc" step="any" min="0" value="4.0" />
+                  </div>
+                </div>
+
+                <div class="grid-3">
+                  <div class="field">
+                    <label for="age" data-i18n="lbl_age">Bottom Age (yr)</label>
+                    <input type="number" id="age" name="age" step="any" min="0.01" value="20" />
+                  </div>
+                  <div class="field">
+                    <label for="Or" data-i18n="lbl_or">Next Interval O<sub>r</sub> (yr)</label>
+                    <input type="number" id="Or" name="Or" step="any" min="0.01" value="10" />
+                  </div>
+                  <div class="field">
+                    <label for="interval_type" data-i18n="lbl_int_type">Interval Type (§6.4.2)</label>
+                    <select id="interval_type" name="interval_type">
+                      <option value="Subsequent" data-i18n="opt_int_sub">Subsequent</option>
+                      <option value="Initial" data-i18n="opt_int_init">Initial (§6.4.2.1.1)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="table44" data-i18n="lbl_t44">Table 4.4 Leak Detection / Containment / Lining</label>
+                  <select id="table44" name="table44">
+                    <option value="No detection/containment" data-i18n="opt_t44_none">No detection/containment - 2.54 mm (0.10 in.)</option>
+                    <option value="With detection/containment" data-i18n="opt_t44_detect">With detection/containment - 1.27 mm (0.05 in.)</option>
+                    <option value="Reinforced lining (API 652)" data-i18n="opt_t44_lining">Reinforced lining thicker than 1.27 mm (0.05 in.): remaining thickness 1.27 mm (0.05 in.)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Group 3: Mitigation, MFL & Repairs -->
+              <div class="card">
+                <div class="card-title-row">
+                  <h3 data-i18n="grp_mit">3. Coating, CP, MFL &amp; Repairs</h3>
+                  <span class="clause-pill" dir="ltr">Note 1 · §6.4.2</span>
+                </div>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="coating_life" data-i18n="lbl_coat">Internal Coating Life (yr)</label>
+                    <input type="number" id="coating_life" name="coating_life" step="any" min="0" value="0" />
+                    <small class="field-hint" data-i18n="hint_coat">If Coating Life ≥ O<sub>r</sub>, StP<sub>r</sub> = 0</small>
+                  </div>
+
+                  <div class="field checks-stack">
+                    <label class="check-row">
+                      <input type="checkbox" id="cp" name="cp" />
+                      <span data-i18n="lbl_cp">Effective Cathodic Protection (UP<sub>r</sub> = 0)</span>
+                    </label>
+                    <label class="check-row">
+                      <input type="checkbox" id="rpb" name="rpb" />
+                      <span data-i18n="lbl_rpb">Release Prevention Barrier (30 yr cap vs 20 yr)</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="subpanel">
+                  <label class="check-row">
+                    <input type="checkbox" id="mfl_scanned" name="mfl_scanned" checked />
+                    <span data-i18n="lbl_mfl_chk">Floor scanned by MFL (4.4.5.1 Note 1)</span>
+                  </label>
+                  <div class="field inline-sub" id="mflFieldWrap">
+                    <label for="mfl"><span data-i18n="lbl_mfl">MFL Reporting Threshold</span> <span class="unit-thk" dir="ltr">(mm)</span></label>
+                    <input type="number" id="mfl" name="mfl" step="any" min="0" value="4.8" />
+                  </div>
+                </div>
+
+                <div class="subpanel">
+                  <label class="check-row">
+                    <input type="checkbox" id="repaired" name="repaired" />
+                    <span data-i18n="lbl_rep_chk">Welded Patch Plate Repair Applied</span>
+                  </label>
+                  <div class="grid-2 inline-sub hidden" id="repairFieldsWrap">
+                    <div class="field">
+                      <label for="patch"><span data-i18n="lbl_patch">Patch Plate Thickness</span> <span class="unit-thk" dir="ltr">(mm)</span></label>
+                      <input type="number" id="patch" name="patch" step="any" min="0" value="6.0" />
+                    </div>
+                    <div class="field">
+                      <label for="repaired_rate"><span data-i18n="lbl_rep_rate">Repaired-Area Rate</span> <span class="unit-rate" dir="ltr">(mm/yr)</span></label>
+                      <input type="number" id="repaired_rate" name="repaired_rate" step="any" min="0" value="0.20" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Group 4: Critical Zone Parameters -->
+              <div class="card hidden" id="czGroup">
+                <div class="card-title-row">
+                  <h3 data-i18n="grp_cz">4. Critical Zone &amp; Shell Parameters</h3>
+                  <span class="clause-pill" dir="ltr">§4.4.5.4 · §3.11</span>
+                </div>
+
+                <div class="grid-3">
+                  <div class="field">
+                    <label for="tmin_shell"><span data-i18n="lbl_tmin_shell">Lower Shell t<sub>min</sub> (§4.3.3.1)</span> <span class="unit-thk" dir="ltr">(mm)</span></label>
+                    <input type="number" id="tmin_shell" name="tmin_shell" step="any" min="0" value="12.0" />
+                  </div>
+                  <div class="field" id="t650Wrap">
+                    <label for="t650"><span data-i18n="lbl_t650">API 650 t<sub>650</sub> excl. CA</span> <span class="unit-thk" dir="ltr">(mm)</span></label>
+                    <input type="number" id="t650" name="t650" step="any" min="0" value="6.0" />
+                  </div>
+                  <div class="field hidden" id="caOrigWrap">
+                    <label for="ca_orig"><span data-i18n="lbl_ca_orig">Original CA</span> <span class="unit-thk" dir="ltr">(mm)</span></label>
+                    <input type="number" id="ca_orig" name="ca_orig" step="any" min="0" value="0.0" />
+                  </div>
+                </div>
+
+                <label class="check-row hidden" id="isolatedWrap">
+                  <input type="checkbox" id="isolated_ok" name="isolated_ok" />
+                  <span data-i18n="lbl_isolated">Engineer judged isolated pitting does not affect integrity (§4.4.5.4, 2023)</span>
+                </label>
+              </div>
+
+              <!-- Group 5: Annular Plate Parameters -->
+              <div class="card hidden" id="annularGroup">
+                <div class="card-title-row">
+                  <h3 data-i18n="grp_ann">5. Annular Plate Parameters</h3>
+                  <span class="clause-pill" dir="ltr">§4.4.6 · Table 4.5 / API 650 Table 5.1a (SI) or 5.1b (USC)</span>
+                </div>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="sg" data-i18n="lbl_sg">Product Specific Gravity (SG)</label>
+                    <input type="number" id="sg" name="sg" step="any" min="0.01" value="0.85" />
+                  </div>
+                  <div class="field">
+                    <label for="ca_annular"><span data-i18n="lbl_ca_ann">Specified Annular CA</span> <span class="unit-thk" dir="ltr">(mm)</span></label>
+                    <input type="number" id="ca_annular" name="ca_annular" step="any" min="0" value="0.0" />
+                  </div>
+                </div>
+
+                <div id="annularSgLow">
+                  <div class="grid-3">
+                    <div class="field">
+                      <label for="D"><span data-i18n="lbl_D">Tank Diameter D</span> <span class="unit-len" dir="ltr">(m)</span></label>
+                      <input type="number" id="D" name="D" step="any" min="0.01" value="30" />
+                    </div>
+                    <div class="field">
+                      <label for="H"><span data-i18n="lbl_H">Design Liquid Level H</span> <span class="unit-len" dir="ltr">(m)</span></label>
+                      <input type="number" id="H" name="H" step="any" min="0.01" value="12" />
+                    </div>
+                    <div class="field">
+                      <label for="t_shell"><span data-i18n="lbl_tshell">Course 1 Shell t<sub>shell</sub></span> <span class="unit-thk" dir="ltr">(mm)</span></label>
+                      <input type="number" id="t_shell" name="t_shell" step="any" min="0.01" value="16" />
+                    </div>
+                  </div>
+                  <label class="check-row">
+                    <input type="checkbox" id="interpolate" name="interpolate" />
+                    <span data-i18n="lbl_interp">Interpolate Table 4.5 on shell stress</span>
+                  </label>
+                </div>
+
+                <div id="annularSgHigh" class="hidden">
+                  <div class="field">
+                    <label for="t51"><span data-i18n="lbl_t51">API 650 Table 5.1a (SI) or 5.1b (USC), SG ≥ 1.0</span> <span class="unit-thk" dir="ltr">(mm)</span></label>
+                    <input type="number" id="t51" name="t51" step="any" min="0" value="6.0" />
+                  </div>
+                </div>
+              </div>
+            </form>
+
+            <!-- Results Column -->
+            <aside class="calc-results" aria-live="polite">
+              <div class="card result-card">
+                <div class="result-top">
+                  <div>
+                    <span class="result-kicker" id="resZoneMeta" dir="ltr">Bottom plate · Ed. 2023</span>
+                    <h3 data-i18n="res_title">Evaluation Result</h3>
+                  </div>
+                  <span id="verdictBadge" class="badge badge-pass">PASS</span>
+                </div>
+
+                <div class="result-actions">
+                  <button type="button" id="copyBtn" class="btn btn-sm btn-outline" data-i18n="btn_copy">Copy Summary</button>
+                  <button type="button" id="printBtn" class="btn btn-sm btn-outline" data-i18n="btn_print">Print Report</button>
+                </div>
+
+                <div id="missingAlert" class="alert-box hidden"></div>
+                <div id="t650Warn" class="alert-box hidden"></div>
+
+                <div id="resultsBody">
+                  <div class="kpi-grid">
+                    <div class="kpi-box kpi-primary">
+                      <span class="kpi-label" data-i18n="res_mrt">Projected MRT at Next Inspection</span>
+                      <strong class="kpi-value" id="resMrtMain" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="resMrtSub" dir="ltr">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" data-i18n="res_limit">Governing Minimum Limit</span>
+                      <strong class="kpi-value" id="resLimMain" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="resLimSub" dir="ltr">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" data-i18n="res_margin">Thickness Margin (MRT − Limit)</span>
+                      <strong class="kpi-value" id="resMarginMain" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="resMarginSub" dir="ltr">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" data-i18n="res_life">Est. Remaining Life (O<sub>r,max</sub>)</span>
+                      <strong class="kpi-value" id="resLife" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="resGov" dir="ltr">-</span>
+                    </div>
+                  </div>
+
+                  <div class="detail-list">
+                    <div class="detail-row">
+                      <span data-i18n="res_stpr">Internal Rate StP<sub>r</sub></span>
+                      <strong id="resStpr" dir="ltr">-</strong>
+                    </div>
+                    <div class="detail-row">
+                      <span data-i18n="res_upr">Soil-Side Rate UP<sub>r</sub></span>
+                      <strong id="resUpr" dir="ltr">-</strong>
+                    </div>
+                    <div class="detail-row">
+                      <span data-i18n="res_upr_basis">UP<sub>r</sub> Basis</span>
+                      <span id="resUprBasis" class="detail-note" dir="ltr">-</span>
+                    </div>
+                    <div class="detail-row">
+                      <span data-i18n="res_interval">Interval check (§6.4.2.2.1 subsequent, §6.4.2.1.1 initial)</span>
+                      <span id="resInterval" class="interval-pill" dir="ltr">-</span>
+                    </div>
+                    <div class="detail-row" id="rowStress">
+                      <span data-i18n="res_stress">Shell Stress (Table 4.5 Note b)</span>
+                      <strong id="resStress" dir="ltr">-</strong>
+                    </div>
+                  </div>
+
+                  <div class="limits-breakdown">
+                    <h4 data-i18n="res_limits_hdr">Checked Limits Breakdown</h4>
+                    <div id="limitsTable" class="limits-rows"></div>
+                  </div>
+
+                  <div class="notes-box">
+                    <h4 data-i18n="res_notes_hdr">API 653 Engineering Notes &amp; Scope</h4>
+                    <ul id="resNotesList"></ul>
+                  </div>
+                </div>
+
+                <div class="disclaimer-box" data-i18n="disclaimer">
+                  Educational / screening aid only. Does not replace a qualified API 653 inspector or the governing code edition. Settlement (Annex B), critical-zone patch limits (9.11.1.1 / 9.11.1.2), leak detection verification, and CP surveys are outside this screening check.
+                </div>
+              </div>
+            </aside>
           </div>
         </div>
 
-        <div class="calc-layout">
-          <!-- Inputs Column -->
-          <form id="mrtForm" class="calc-inputs" autocomplete="off">
-            <!-- Group 1: Basis & Zone -->
-            <div class="card">
-              <div class="card-title-row">
-                <h3 data-i18n="grp_basis">1. Code Basis, Units &amp; Zone</h3>
-                <span class="clause-pill" dir="ltr">§4.4.5 / §4.4.6</span>
-              </div>
+        <!-- PANEL 2: ANNEX B SETTLEMENT CALCULATOR -->
+        <div id="settlementToolPanel" class="hidden" role="tabpanel" aria-labelledby="toolTabSettlement">
+          <div class="section-header">
+            <div>
+              <span class="section-tag" data-i18n="set_tag">Interactive Annex B Screening Tool</span>
+              <h2 data-i18n="set_title">API 653 Annex B Tank Bottom Settlement Calculator</h2>
+              <p class="section-sub" data-i18n="set_sub">
+                Evaluates foundation and bottom settlement per API 653 Annex B (Ed. 5, Add. 1-4): Survey Layout (B.2.1), Out-of-Plane Cosine Fit (B.3.2.1), Local Bulges &amp; Depressions (B.3.3 / 9.11.1.1 d)), and Edge Settlement (B.3.4).
+              </p>
+            </div>
+            <div class="presets-bar">
+              <a href="https://github.com/mahmoudkohlaendurance-cmd/tank-bottom-settlement-calculator" target="_blank" rel="noopener noreferrer" class="repo-pill" dir="ltr">GitHub: tank-bottom-settlement-calculator</a>
+              <span class="presets-label" data-i18n="presets_label">Generic Presets:</span>
+              <button type="button" class="btn-preset s-preset" data-spreset="bulge_thin" data-i18n="spreset_bulge_thin">Bulge - Thin Margin</button>
+              <button type="button" class="btn-preset s-preset" data-spreset="bulge_fail" data-i18n="spreset_bulge_fail">Bulge - Fail (9.11.1.1 d))</button>
+              <button type="button" class="btn-preset s-preset" data-spreset="edge_ndt" data-i18n="spreset_edge_ndt">Edge - 75% NDT Trigger</button>
+              <button type="button" class="btn-preset s-preset" data-spreset="cosine_bump" data-i18n="spreset_cosine_bump">Cosine - Localized Bump</button>
+              <button type="button" class="btn-preset s-preset" data-spreset="survey_ok" data-i18n="spreset_survey_ok">Survey Layout</button>
+            </div>
+          </div>
 
-              <div class="field">
-                <label for="edition" data-i18n="lbl_edition">API 653 Edition Wording (§4.4.5.4)</label>
-                <select id="edition" name="edition">
-                  <option value="2023" data-i18n="opt_ed_2023">API 653 Ed. 5, Add. 3 &amp; Add. 4 (July 2025)</option>
-                  <option value="2018" data-i18n="opt_ed_2018">API 653 Ed. 5, Add. 1 (2018)</option>
-                </select>
-                <p class="field-hint" id="editionHint"></p>
-              </div>
+          <div class="tool-meta-bar">
+            <div class="sub-tabs" role="tablist" aria-label="Annex B Checks">
+              <button type="button" class="sub-tab active" data-smod="bulge" data-i18n="smod_bulge">1. Local Bulge / Depression (B.3.3)</button>
+              <button type="button" class="sub-tab" data-smod="edge" data-i18n="smod_edge">2. Edge Settlement (B.3.4)</button>
+              <button type="button" class="sub-tab" data-smod="cosine" data-i18n="smod_cosine">3. Shell Out-of-Plane (B.3.2.1)</button>
+              <button type="button" class="sub-tab" data-smod="survey" data-i18n="smod_survey">4. Survey Layout (B.2.1)</button>
+            </div>
+          </div>
 
-              <div class="grid-2">
+          <div class="calc-layout">
+            <!-- Settlement Inputs Column -->
+            <form id="settlementForm" class="calc-inputs" autocomplete="off">
+              <div class="card">
+                <div class="card-title-row">
+                  <h3 data-i18n="s_grp_units">Unit System &amp; Scope</h3>
+                  <span class="clause-pill" dir="ltr">API 653 Annex B</span>
+                </div>
                 <div class="field">
                   <label data-i18n="lbl_units">Unit System</label>
-                  <div class="segmented" role="group" aria-label="Units">
-                    <button type="button" class="seg-btn active" data-unit="mm" dir="ltr">SI (mm, m, MPa)</button>
-                    <button type="button" class="seg-btn" data-unit="in" dir="ltr">USC (in., ft, psi)</button>
+                  <div class="segmented" role="group" aria-label="Settlement Units">
+                    <button type="button" class="seg-btn active" data-sunit="SI" dir="ltr">SI (mm, m, MPa)</button>
+                    <button type="button" class="seg-btn" data-sunit="USC" dir="ltr">USC (in., ft, psi)</button>
                   </div>
                 </div>
-
-                <div class="field">
-                  <label for="zone_type" data-i18n="lbl_zone">Zone Type</label>
-                  <select id="zone_type" name="zone_type">
-                    <option value="Bottom plate" data-i18n="opt_zone_bottom">Bottom plate (Table 4.4)</option>
-                    <option value="Critical zone" data-i18n="opt_zone_cz">Critical zone (§4.4.5.4)</option>
-                    <option value="Annular plate" data-i18n="opt_zone_ann">Annular plate (§4.4.6)</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-
-            <!-- Group 2: Thickness & Inspection -->
-            <div class="card">
-              <div class="card-title-row">
-                <h3 data-i18n="grp_thk">2. Thickness, Age &amp; Interval</h3>
-                <span class="clause-pill" dir="ltr">§4.4.5.1 · Table 4.4 · §6.4.2</span>
               </div>
 
-              <div class="grid-3">
-                <div class="field">
-                  <label for="t0"><span data-i18n="lbl_t0">Nominal t<sub>0</sub></span> <span class="unit-thk" dir="ltr">(mm)</span></label>
-                  <input type="number" id="t0" name="t0" step="any" min="0" value="8.0" />
+              <!-- Module 1: B.3.3 Local Bulge / Depression -->
+              <div class="card" id="sModBulge">
+                <div class="card-title-row">
+                  <h3 data-i18n="s_bulge_hdr">1. Localized Internal Bottom Bulge or Depression</h3>
+                  <span class="clause-pill" dir="ltr">B.3.3 · 9.11.1.1 d)</span>
                 </div>
-                <div class="field">
-                  <label for="RTip"><span data-i18n="lbl_rtip">Min RT<sub>ip</sub> (Product)</span> <span class="unit-thk" dir="ltr">(mm)</span></label>
-                  <input type="number" id="RTip" name="RTip" step="any" min="0" value="6.0" />
-                </div>
-                <div class="field">
-                  <label for="RTbc"><span data-i18n="lbl_rtbc">Min RT<sub>bc</sub> (Soil)</span> <span class="unit-thk" dir="ltr">(mm)</span></label>
-                  <input type="number" id="RTbc" name="RTbc" step="any" min="0" value="4.0" />
-                </div>
-              </div>
+                <div class="formula-banner" id="sBulgeFormula" dir="ltr">SI: B_B = 0.031 × R (B_B and R in mm)</div>
 
-              <div class="grid-3">
-                <div class="field">
-                  <label for="age" data-i18n="lbl_age">Bottom Age (yr)</label>
-                  <input type="number" id="age" name="age" step="any" min="0.01" value="20" />
-                </div>
-                <div class="field">
-                  <label for="Or" data-i18n="lbl_or">Next Interval O<sub>r</sub> (yr)</label>
-                  <input type="number" id="Or" name="Or" step="any" min="0.01" value="10" />
-                </div>
-                <div class="field">
-                  <label for="interval_type" data-i18n="lbl_int_type">Interval Type (§6.4.2)</label>
-                  <select id="interval_type" name="interval_type">
-                    <option value="Subsequent" data-i18n="opt_int_sub">Subsequent</option>
-                    <option value="Initial" data-i18n="opt_int_init">Initial (§6.4.2.1.1)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="field">
-                <label for="table44" data-i18n="lbl_t44">Table 4.4 Leak Detection / Containment / Lining</label>
-                <select id="table44" name="table44">
-                  <option value="No detection/containment" data-i18n="opt_t44_none">No detection/containment - 2.54 mm (0.10 in.)</option>
-                  <option value="With detection/containment" data-i18n="opt_t44_detect">With detection/containment - 1.27 mm (0.05 in.)</option>
-                  <option value="Reinforced lining (API 652)" data-i18n="opt_t44_lining">Reinforced lining thicker than 1.27 mm (0.05 in.): remaining thickness 1.27 mm (0.05 in.)</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- Group 3: Mitigation, MFL & Repairs -->
-            <div class="card">
-              <div class="card-title-row">
-                <h3 data-i18n="grp_mit">3. Coating, CP, MFL &amp; Repairs</h3>
-                <span class="clause-pill" dir="ltr">Note 1 · §6.4.2</span>
-              </div>
-
-              <div class="grid-2">
-                <div class="field">
-                  <label for="coating_life" data-i18n="lbl_coat">Internal Coating Life (yr)</label>
-                  <input type="number" id="coating_life" name="coating_life" step="any" min="0" value="0" />
-                  <small class="field-hint" data-i18n="hint_coat">If Coating Life ≥ O<sub>r</sub>, StP<sub>r</sub> = 0</small>
-                </div>
-
-                <div class="field checks-stack">
-                  <label class="check-row">
-                    <input type="checkbox" id="cp" name="cp" />
-                    <span data-i18n="lbl_cp">Effective Cathodic Protection (UP<sub>r</sub> = 0)</span>
-                  </label>
-                  <label class="check-row">
-                    <input type="checkbox" id="rpb" name="rpb" />
-                    <span data-i18n="lbl_rpb">Release Prevention Barrier (30 yr cap vs 20 yr)</span>
-                  </label>
-                </div>
-              </div>
-
-              <div class="subpanel">
-                <label class="check-row">
-                  <input type="checkbox" id="mfl_scanned" name="mfl_scanned" checked />
-                  <span data-i18n="lbl_mfl_chk">Floor scanned by MFL (4.4.5.1 Note 1)</span>
-                </label>
-                <div class="field inline-sub" id="mflFieldWrap">
-                  <label for="mfl"><span data-i18n="lbl_mfl">MFL Reporting Threshold</span> <span class="unit-thk" dir="ltr">(mm)</span></label>
-                  <input type="number" id="mfl" name="mfl" step="any" min="0" value="4.8" />
-                </div>
-              </div>
-
-              <div class="subpanel">
-                <label class="check-row">
-                  <input type="checkbox" id="repaired" name="repaired" />
-                  <span data-i18n="lbl_rep_chk">Welded Patch Plate Repair Applied</span>
-                </label>
-                <div class="grid-2 inline-sub hidden" id="repairFieldsWrap">
+                <div class="grid-2">
                   <div class="field">
-                    <label for="patch"><span data-i18n="lbl_patch">Patch Plate Thickness</span> <span class="unit-thk" dir="ltr">(mm)</span></label>
-                    <input type="number" id="patch" name="patch" step="any" min="0" value="6.0" />
+                    <label for="s_b_meas"><span data-i18n="s_lbl_b_meas">Measured Bulge Height or Depth B</span> <span class="unit-s-small" dir="ltr">(mm)</span></label>
+                    <input type="number" id="s_b_meas" step="any" min="0" value="28" />
                   </div>
                   <div class="field">
-                    <label for="repaired_rate"><span data-i18n="lbl_rep_rate">Repaired-Area Rate</span> <span class="unit-rate" dir="ltr">(mm/yr)</span></label>
-                    <input type="number" id="repaired_rate" name="repaired_rate" step="any" min="0" value="0.20" />
+                    <label for="s_b_rad"><span data-i18n="s_lbl_b_rad">Inscribed Circle Radius R</span> <span class="unit-s-rad" dir="ltr">(mm)</span></label>
+                    <input type="number" id="s_b_rad" step="any" min="0.01" value="1000" />
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="s_b_loc" data-i18n="s_lbl_b_loc">Location on Floor</label>
+                    <select id="s_b_loc">
+                      <option value="remote" data-i18n="s_opt_loc_remote">Remote from shell (B.2.5.2)</option>
+                      <option value="near_shell" data-i18n="s_opt_loc_near">Near shell / annular zone (B.2.4.2)</option>
+                    </select>
+                  </div>
+                  <div class="field checks-stack">
+                    <label class="check-row">
+                      <input type="checkbox" id="s_b_lap" checked />
+                      <span data-i18n="s_lbl_b_lap">Single-pass lap-welded bottom (B.2.5.2)</span>
+                    </label>
                   </div>
                 </div>
               </div>
-            </div>
 
-            <!-- Group 4: Critical Zone Parameters -->
-            <div class="card hidden" id="czGroup">
-              <div class="card-title-row">
-                <h3 data-i18n="grp_cz">4. Critical Zone &amp; Shell Parameters</h3>
-                <span class="clause-pill" dir="ltr">§4.4.5.4 · §3.11</span>
-              </div>
-
-              <div class="grid-3">
-                <div class="field">
-                  <label for="tmin_shell"><span data-i18n="lbl_tmin_shell">Lower Shell t<sub>min</sub> (§4.3.3.1)</span> <span class="unit-thk" dir="ltr">(mm)</span></label>
-                  <input type="number" id="tmin_shell" name="tmin_shell" step="any" min="0" value="12.0" />
+              <!-- Module 2: B.3.4 Edge Settlement -->
+              <div class="card hidden" id="sModEdge">
+                <div class="card-title-row">
+                  <h3 data-i18n="s_edge_hdr">2. Edge Settlement &amp; Weld-Examination Trigger</h3>
+                  <span class="clause-pill" dir="ltr">B.3.4 · Fig. B.11/B.12</span>
                 </div>
-                <div class="field" id="t650Wrap">
-                  <label for="t650"><span data-i18n="lbl_t650">API 650 t<sub>650</sub> excl. CA</span> <span class="unit-thk" dir="ltr">(mm)</span></label>
-                  <input type="number" id="t650" name="t650" step="any" min="0" value="6.0" />
-                </div>
-                <div class="field hidden" id="caOrigWrap">
-                  <label for="ca_orig"><span data-i18n="lbl_ca_orig">Original CA</span> <span class="unit-thk" dir="ltr">(mm)</span></label>
-                  <input type="number" id="ca_orig" name="ca_orig" step="any" min="0" value="0.0" />
-                </div>
-              </div>
+                <div class="formula-banner" dir="ltr">B_alpha = Be − (Be − Bew) × sin(alpha) | NDT &gt;= 75% | B.3.4.7 &gt; 0.5 × Be</div>
 
-              <label class="check-row hidden" id="isolatedWrap">
-                <input type="checkbox" id="isolated_ok" name="isolated_ok" />
-                <span data-i18n="lbl_isolated">Engineer judged isolated pitting does not affect integrity (§4.4.5.4, 2023)</span>
-              </label>
-            </div>
-
-            <!-- Group 5: Annular Plate Parameters -->
-            <div class="card hidden" id="annularGroup">
-              <div class="card-title-row">
-                <h3 data-i18n="grp_ann">5. Annular Plate Parameters</h3>
-                <span class="clause-pill" dir="ltr">§4.4.6 · Table 4.5 / API 650 Table 5.1a (SI) or 5.1b (USC)</span>
-              </div>
-
-              <div class="grid-2">
-                <div class="field">
-                  <label for="sg" data-i18n="lbl_sg">Product Specific Gravity (SG)</label>
-                  <input type="number" id="sg" name="sg" step="any" min="0.01" value="0.85" />
-                </div>
-                <div class="field">
-                  <label for="ca_annular"><span data-i18n="lbl_ca_ann">Specified Annular CA</span> <span class="unit-thk" dir="ltr">(mm)</span></label>
-                  <input type="number" id="ca_annular" name="ca_annular" step="any" min="0" value="0.0" />
-                </div>
-              </div>
-
-              <div id="annularSgLow">
-                <div class="grid-3">
+                <div class="grid-2">
                   <div class="field">
-                    <label for="D"><span data-i18n="lbl_D">Tank Diameter D</span> <span class="unit-len" dir="ltr">(m)</span></label>
-                    <input type="number" id="D" name="D" step="any" min="0.01" value="30" />
+                    <label for="s_e_meas"><span data-i18n="s_lbl_e_meas">Measured Edge Settlement B</span> <span class="unit-s-small" dir="ltr">(mm)</span></label>
+                    <input type="number" id="s_e_meas" step="any" min="0" value="68" />
                   </div>
                   <div class="field">
-                    <label for="H"><span data-i18n="lbl_H">Design Liquid Level H</span> <span class="unit-len" dir="ltr">(m)</span></label>
-                    <input type="number" id="H" name="H" step="any" min="0.01" value="12" />
+                    <label for="s_e_bew"><span data-i18n="s_lbl_e_bew">Allowable B_ew from Fig. B.11</span> <span class="unit-s-small" dir="ltr">(mm)</span></label>
+                    <input type="number" id="s_e_bew" step="any" min="0.01" value="80" />
                   </div>
                   <div class="field">
-                    <label for="t_shell"><span data-i18n="lbl_tshell">Course 1 Shell t<sub>shell</sub></span> <span class="unit-thk" dir="ltr">(mm)</span></label>
-                    <input type="number" id="t_shell" name="t_shell" step="any" min="0.01" value="16" />
+                    <label for="s_e_be"><span data-i18n="s_lbl_e_be">Allowable B_e from Fig. B.12 (optional)</span> <span class="unit-s-small" dir="ltr">(mm)</span></label>
+                    <input type="number" id="s_e_be" step="any" min="0.01" value="120" />
+                  </div>
+                  <div class="field">
+                    <label for="s_e_alpha" data-i18n="s_lbl_e_alpha">Lap Weld Angle alpha (deg, 0 to 90; 90 = parallel)</label>
+                    <input type="number" id="s_e_alpha" step="any" min="0" max="90" value="90" />
                   </div>
                 </div>
-                <label class="check-row">
-                  <input type="checkbox" id="interpolate" name="interpolate" />
-                  <span data-i18n="lbl_interp">Interpolate Table 4.5 on shell stress</span>
-                </label>
+                <p class="field-hint" data-i18n="s_edge_hint">Read B_ew (Fig. B.11) and B_e (Fig. B.12) directly from API 653 Annex B curves; leave B_e blank for conservative B_ew screening.</p>
               </div>
 
-              <div id="annularSgHigh" class="hidden">
+              <!-- Module 3: B.3.2.1 Cosine Fit -->
+              <div class="card hidden" id="sModCosine">
+                <div class="card-title-row">
+                  <h3 data-i18n="s_cos_hdr">3. Out-of-Plane Shell Settlement (Optimal Cosine Fit)</h3>
+                  <span class="clause-pill" dir="ltr">B.2.2.4 · B.3.2.1</span>
+                </div>
+                <div class="formula-banner" dir="ltr">S_max = (11 × L^2 × Y) / (2 × E × H) | S_i = U_i − 0.5 × (U_{i−1} + U_{i+1})</div>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="s_c_d"><span data-i18n="s_lbl_c_d">Tank Diameter D</span> <span class="unit-s-big" dir="ltr">(m)</span></label>
+                    <input type="number" id="s_c_d" step="any" min="0.01" value="24" />
+                  </div>
+                  <div class="field">
+                    <label for="s_c_h"><span data-i18n="s_lbl_c_h">Tank Height H</span> <span class="unit-s-big" dir="ltr">(m)</span></label>
+                    <input type="number" id="s_c_h" step="any" min="0.01" value="12" />
+                  </div>
+                  <div class="field">
+                    <label for="s_c_y"><span data-i18n="s_lbl_c_y">Shell Yield Strength Y</span> <span class="unit-s-stress" dir="ltr">(MPa)</span></label>
+                    <input type="number" id="s_c_y" step="any" min="0.01" value="250" />
+                  </div>
+                  <div class="field">
+                    <label for="s_c_e"><span data-i18n="s_lbl_c_e">Young's Modulus E</span> <span class="unit-s-stress" dir="ltr">(MPa)</span></label>
+                    <input type="number" id="s_c_e" step="any" min="0.01" value="200000" />
+                  </div>
+                </div>
+
                 <div class="field">
-                  <label for="t51"><span data-i18n="lbl_t51">API 650 Table 5.1a (SI) or 5.1b (USC), SG ≥ 1.0</span> <span class="unit-thk" dir="ltr">(mm)</span></label>
-                  <input type="number" id="t51" name="t51" step="any" min="0" value="6.0" />
+                  <label for="s_c_elev"><span data-i18n="s_lbl_c_elev">Equally Spaced Shell Elevations (&gt;= 8 comma/space-separated)</span> <span class="unit-s-small" dir="ltr">(mm)</span></label>
+                  <textarea id="s_c_elev" rows="3" dir="ltr">0, 4, 10, 14, 16, 14, 10, 4</textarea>
                 </div>
               </div>
+
+              <!-- Module 4: B.2.1 Survey Layout -->
+              <div class="card hidden" id="sModSurvey">
+                <div class="card-title-row">
+                  <h3 data-i18n="s_surv_hdr">4. Settlement Survey Layout Compliance</h3>
+                  <span class="clause-pill" dir="ltr">B.2.1 · Fig. B.1/B.2</span>
+                </div>
+                <div class="formula-banner" id="sSurveyFormula" dir="ltr">SI: Min 8 shell points, spacing &lt;= 10 m; internal bottom &gt;= 4 diameters, spacing &lt;= 3 m</div>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="s_s_d"><span data-i18n="s_lbl_s_d">Tank Diameter D</span> <span class="unit-s-big" dir="ltr">(m)</span></label>
+                    <input type="number" id="s_s_d" step="any" min="0.01" value="36" />
+                  </div>
+                  <div class="field">
+                    <label for="s_s_n" data-i18n="s_lbl_s_n">Number of Shell Points N</label>
+                    <input type="number" id="s_s_n" step="1" min="1" value="12" />
+                  </div>
+                  <div class="field">
+                    <label for="s_s_int"><span data-i18n="s_lbl_s_int">Internal Diameter-Line Spacing (optional)</span> <span class="unit-s-big" dir="ltr">(m)</span></label>
+                    <input type="number" id="s_s_int" step="any" min="0.01" value="3" />
+                  </div>
+                  <div class="field">
+                    <label for="s_s_dia" data-i18n="s_lbl_s_dia">Number of Internal Diameters (optional)</label>
+                    <input type="number" id="s_s_dia" step="1" min="0" value="4" />
+                  </div>
+                </div>
+              </div>
+            </form>
+
+            <!-- Settlement Results Column -->
+            <aside class="calc-results" aria-live="polite">
+              <div class="card result-card">
+                <div class="result-top">
+                  <div>
+                    <span class="result-kicker" id="sResMeta" dir="ltr">B.3.3 · SI</span>
+                    <h3 data-i18n="res_title">Evaluation Result</h3>
+                  </div>
+                  <span id="sVerdictBadge" class="badge badge-pass">PASS</span>
+                </div>
+
+                <div class="result-actions">
+                  <button type="button" id="sCopyBtn" class="btn btn-sm btn-outline" data-i18n="btn_copy">Copy Summary</button>
+                  <button type="button" id="sPrintBtn" class="btn btn-sm btn-outline" data-i18n="btn_print">Print Report</button>
+                </div>
+
+                <div id="sMissingAlert" class="alert-box hidden"></div>
+
+                <div id="sResultsBody">
+                  <div class="kpi-grid">
+                    <div class="kpi-box kpi-primary">
+                      <span class="kpi-label" id="sKpi1Lbl">-</span>
+                      <strong class="kpi-value" id="sKpi1Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="sKpi1Sub" dir="ltr">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="sKpi2Lbl">-</span>
+                      <strong class="kpi-value" id="sKpi2Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="sKpi2Sub" dir="ltr">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="sKpi3Lbl">-</span>
+                      <strong class="kpi-value" id="sKpi3Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="sKpi3Sub" dir="ltr">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="sKpi4Lbl">-</span>
+                      <strong class="kpi-value" id="sKpi4Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="sKpi4Sub" dir="ltr">-</span>
+                    </div>
+                  </div>
+
+                  <div class="detail-list" id="sDetailList"></div>
+
+                  <div id="sStationWrap" class="hidden">
+                    <div class="limits-breakdown">
+                      <h4 data-i18n="s_station_hdr">Station Out-of-Plane Deflection Breakdown</h4>
+                    </div>
+                    <div class="station-table-wrap" dir="ltr">
+                      <table class="station-table">
+                        <thead>
+                          <tr>
+                            <th data-i18n="s_col_st">Station</th>
+                            <th data-i18n="s_col_elev">Elev U_i</th>
+                            <th data-i18n="s_col_fit">Fit u_fit</th>
+                            <th data-i18n="s_col_si">Residual S_i</th>
+                          </tr>
+                        </thead>
+                        <tbody id="sStationBody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div class="notes-box">
+                    <h4 data-i18n="s_notes_hdr">Annex B Engineering Notes &amp; Actions</h4>
+                    <ul id="sResNotesList"></ul>
+                  </div>
+                </div>
+
+                <div class="disclaimer-box" data-i18n="s_disclaimer">
+                  Educational and screening tool only. Built from API 653 Fifth Edition (Addenda 1 through 4). Figures B.11 and B.12 curves must be read by the user from API 653. Does not replace a qualified API 653 inspector, a storage tank engineer, or the governing standard.
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- PANEL 3: HYDROGEN BAKE-OUT CALCULATOR (v2) -->
+        <div id="bakeoutToolPanel" class="hidden" role="tabpanel" aria-labelledby="toolTabBakeout">
+          <div class="section-header">
+            <div>
+              <span class="section-tag" data-i18n="b_tag">Interactive Pre-Weld Heating Tool</span>
+              <h2 data-i18n="b_title">Hydrogen Bake-Out &amp; AWS D10.10 Local Heating Calculator (v2)</h2>
+              <p class="section-sub" data-i18n="b_sub">
+                Service-driven Method Statement screening (NACE SP0296-2016 Para. 4.3, API RP 945-2022 Sec. 6.4.3, NACE SP0472-2020 Sec. 3.5, AWS D10.10-2021 Sec. 6.1.3 / Table 6.5, WRC 452 Sec. 5.2, ASME PCC-2-2022 Art. 210-5.2).
+              </p>
             </div>
-          </form>
-
-          <!-- Results Column -->
-          <aside class="calc-results" aria-live="polite">
-            <div class="card result-card">
-              <div class="result-top">
-                <div>
-                  <span class="result-kicker" id="resZoneMeta" dir="ltr">Bottom plate · Ed. 2023</span>
-                  <h3 data-i18n="res_title">Evaluation Result</h3>
-                </div>
-                <span id="verdictBadge" class="badge badge-pass">PASS</span>
-              </div>
-
-              <div class="result-actions">
-                <button type="button" id="copyBtn" class="btn btn-sm btn-outline" data-i18n="btn_copy">Copy Summary</button>
-                <button type="button" id="printBtn" class="btn btn-sm btn-outline" data-i18n="btn_print">Print Report</button>
-              </div>
-
-              <div id="missingAlert" class="alert-box hidden"></div>
-              <div id="t650Warn" class="alert-box hidden"></div>
-
-              <div id="resultsBody">
-                <div class="kpi-grid">
-                  <div class="kpi-box kpi-primary">
-                    <span class="kpi-label" data-i18n="res_mrt">Projected MRT at Next Inspection</span>
-                    <strong class="kpi-value" id="resMrtMain" dir="ltr">-</strong>
-                    <span class="kpi-sub" id="resMrtSub" dir="ltr">-</span>
-                  </div>
-                  <div class="kpi-box">
-                    <span class="kpi-label" data-i18n="res_limit">Governing Minimum Limit</span>
-                    <strong class="kpi-value" id="resLimMain" dir="ltr">-</strong>
-                    <span class="kpi-sub" id="resLimSub" dir="ltr">-</span>
-                  </div>
-                  <div class="kpi-box">
-                    <span class="kpi-label" data-i18n="res_margin">Thickness Margin (MRT − Limit)</span>
-                    <strong class="kpi-value" id="resMarginMain" dir="ltr">-</strong>
-                    <span class="kpi-sub" id="resMarginSub" dir="ltr">-</span>
-                  </div>
-                  <div class="kpi-box">
-                    <span class="kpi-label" data-i18n="res_life">Est. Remaining Life (O<sub>r,max</sub>)</span>
-                    <strong class="kpi-value" id="resLife" dir="ltr">-</strong>
-                    <span class="kpi-sub" id="resGov" dir="ltr">-</span>
-                  </div>
-                </div>
-
-                <div class="detail-list">
-                  <div class="detail-row">
-                    <span data-i18n="res_stpr">Internal Rate StP<sub>r</sub></span>
-                    <strong id="resStpr" dir="ltr">-</strong>
-                  </div>
-                  <div class="detail-row">
-                    <span data-i18n="res_upr">Soil-Side Rate UP<sub>r</sub></span>
-                    <strong id="resUpr" dir="ltr">-</strong>
-                  </div>
-                  <div class="detail-row">
-                    <span data-i18n="res_upr_basis">UP<sub>r</sub> Basis</span>
-                    <span id="resUprBasis" class="detail-note" dir="ltr">-</span>
-                  </div>
-                  <div class="detail-row">
-                    <span data-i18n="res_interval">Interval check (§6.4.2.2.1 subsequent, §6.4.2.1.1 initial)</span>
-                    <span id="resInterval" class="interval-pill" dir="ltr">-</span>
-                  </div>
-                  <div class="detail-row" id="rowStress">
-                    <span data-i18n="res_stress">Shell Stress (Table 4.5 Note b)</span>
-                    <strong id="resStress" dir="ltr">-</strong>
-                  </div>
-                </div>
-
-                <div class="limits-breakdown">
-                  <h4 data-i18n="res_limits_hdr">Checked Limits Breakdown</h4>
-                  <div id="limitsTable" class="limits-rows"></div>
-                </div>
-
-                <div class="notes-box">
-                  <h4 data-i18n="res_notes_hdr">API 653 Engineering Notes &amp; Scope</h4>
-                  <ul id="resNotesList"></ul>
-                </div>
-              </div>
-
-              <div class="disclaimer-box" data-i18n="disclaimer">
-                Educational / screening aid only. Does not replace a qualified API 653 inspector or the governing code edition. Settlement (Annex B), critical-zone patch limits (9.11.1.1 / 9.11.1.2), leak detection verification, and CP surveys are outside this screening check.
-              </div>
+            <div class="presets-bar">
+              <span class="presets-label" data-i18n="presets_label">Generic Presets:</span>
+              <button type="button" class="btn-preset b-preset" data-bpreset="cs_standard" data-i18n="bpreset_cs">CS Amine / Wet H2S (315 °C x 6 hr)</button>
+              <button type="button" class="btn-preset b-preset" data-bpreset="clad_cs" data-i18n="bpreset_clad">Clad CS (Field Practice 60 °C/hr, OD)</button>
+              <button type="button" class="btn-preset b-preset" data-bpreset="cr_mo" data-i18n="bpreset_crmo">Cr-Mo Reactor (&gt; 235 HB)</button>
+              <button type="button" class="btn-preset b-preset" data-bpreset="over_400" data-i18n="bpreset_over400">Over-Limit Check (410 °C Fail)</button>
             </div>
-          </aside>
+          </div>
+
+          <div class="tool-meta-bar">
+            <div class="sub-tabs" role="tablist" aria-label="Hydrogen Bake-Out Modules">
+              <button type="button" class="sub-tab active" data-bmod="params" data-i18n="bmod_params">1. Bake-Out Temp &amp; Hold (6 hr)</button>
+              <button type="button" class="sub-tab" data-bmod="bands" data-i18n="bmod_bands">2. Bands &amp; TCs (AWS D10.10 Sec. 6.5)</button>
+              <button type="button" class="sub-tab" data-bmod="cycle" data-i18n="bmod_cycle">3. Rates, Preheat &amp; Guardrails</button>
+            </div>
+            <button type="button" id="bSyncBtn" class="btn btn-sm btn-outline" data-i18n="b_btn_sync">Sync Thickness, Target &amp; Hold to Sub-Tabs 2 &amp; 3</button>
+          </div>
+
+          <div class="calc-layout">
+            <!-- Bakeout Inputs Column -->
+            <form id="bakeoutForm" class="calc-inputs" autocomplete="off">
+              <div class="card">
+                <div class="card-title-row">
+                  <h3 data-i18n="b_grp_units">Unit System &amp; Synchronization</h3>
+                  <span class="clause-pill" dir="ltr">NACE SP0296 Para. 4.3 · AWS D10.10</span>
+                </div>
+                <div class="field">
+                  <label data-i18n="lbl_units">Unit System</label>
+                  <div class="segmented" role="group" aria-label="Bakeout Units">
+                    <button type="button" class="seg-btn active" data-bunit="SI" dir="ltr">SI (mm, °C)</button>
+                    <button type="button" class="seg-btn" data-bunit="USC" dir="ltr">USC (in., °F)</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sub-tab 1: Params -->
+              <div class="card" id="bModParams">
+                <div class="card-title-row">
+                  <h3 data-i18n="b_params_hdr">1. Service-Driven Bake-Out Temperature &amp; Hold</h3>
+                  <span class="clause-pill" dir="ltr">API 945 Sec. 6.4.3 · NACE SP0296 Para. 4.3</span>
+                </div>
+                <div class="formula-banner" dir="ltr">Baseline: 315 °C to 350 °C (&lt; 400 °C guardrail) x 6.0 hr (360 min) | Service-driven (not thickness PWHT)</div>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="b_wall_t"><span data-i18n="b_lbl_wall">Wall Thickness t</span> <span class="unit-b-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="b_wall_t" step="any" min="0.1" value="38" />
+                  </div>
+                  <div class="field">
+                    <label for="b_mat" data-i18n="b_lbl_mat">Material Group</label>
+                    <select id="b_mat">
+                      <option value="carbon_steel" data-i18n="b_mat_cs">Carbon Steel (P-No. 1)</option>
+                      <option value="cr_mo" data-i18n="b_mat_crmo">Low-Alloy Cr-Mo (P-No. 3/4/5A)</option>
+                      <option value="clad_cs" data-i18n="b_mat_clad">Austenitic SS Clad / Overlay CS</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="b_srv" data-i18n="b_lbl_srv">Service / Damage Mechanism</label>
+                    <select id="b_srv">
+                      <option value="amine" data-i18n="b_srv_amine">Amine Service (API RP 945 Sec. 6.4.3)</option>
+                      <option value="wet_h2s" data-i18n="b_srv_weth2s">Wet H2S: HIC / SOHIC / SSC (NACE SP0472 Sec. 3.5)</option>
+                      <option value="high_temp_h2" data-i18n="b_srv_hth2">High-Temp H2 (API 571 Sec. 3.3.6)</option>
+                      <option value="sour_water" data-i18n="b_srv_sour">Sour Water / NH4HS</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="b_targ"><span data-i18n="b_lbl_targ">Target Bake-Out Temp (315 to 350 °C, &lt; 400 °C)</span> <span class="unit-b-temp" dir="ltr">(°C)</span></label>
+                    <input type="number" id="b_targ" step="any" value="315" />
+                  </div>
+                  <div class="field">
+                    <label for="b_hold" data-i18n="b_lbl_hold">Hold Time (hr, 6.0 hr per NACE SP0296 Para. 4.3)</label>
+                    <input type="number" id="b_hold" step="any" min="0.1" value="6.0" />
+                  </div>
+                  <div class="field">
+                    <label for="b_meas" data-i18n="b_lbl_meas">Steel H2 Concentration Measured?</label>
+                    <select id="b_meas">
+                      <option value="no" data-i18n="b_meas_no">No (Use conservative 6.0 hr benchmark)</option>
+                      <option value="yes" data-i18n="b_meas_yes">Yes (Site H2 measurement available)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="b_cap"><span data-i18n="b_lbl_cap">Prior PWHT / Tempering Temp Cap (optional)</span> <span class="unit-b-temp" dir="ltr">(°C)</span></label>
+                    <input type="number" id="b_cap" step="any" placeholder="620" />
+                  </div>
+                  <div class="field">
+                    <label for="b_eq" data-i18n="b_lbl_eq">Equipment Screening Category</label>
+                    <select id="b_eq">
+                      <option value="general_vessel" data-i18n="b_eq_gen">General Pressure Vessel / Piping</option>
+                      <option value="crmo_reactor" data-i18n="b_eq_crmo">Cr-Mo Hydroprocessing Reactor (&gt; 235 HB)</option>
+                      <option value="wet_h2s_cs" data-i18n="b_eq_wetcs">Wet H2S Carbon Steel (&gt; 200 HB)</option>
+                      <option value="rich_amine" data-i18n="b_eq_amine">Rich Amine Vessel / Contactor</option>
+                      <option value="high_strength_sphere" data-i18n="b_eq_sphere">High-Strength Sphere (&gt; 90 ksi)</option>
+                      <option value="sa516_plate_pipe" data-i18n="b_eq_sa516">Welded SA-516 Plate Piping</option>
+                      <option value="a106_seamless_pipe" data-i18n="b_eq_a106">Seamless ASTM A-106 Pipe</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="b_lin" data-i18n="b_lbl_lin">Internal Lining / Cladding Present?</label>
+                    <select id="b_lin">
+                      <option value="no" data-i18n="b_lin_no">No (Bare ferritic wall)</option>
+                      <option value="yes" data-i18n="b_lin_yes">Yes (Assess lining H2 trap; strip &gt;= 150 mm / 6 in.)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="b_prep" data-i18n="b_lbl_prep">Gouging / Charging Severity (Timing)</label>
+                    <select id="b_prep">
+                      <option value="severe" data-i18n="b_prep_before">Conservative default: Bake-out BEFORE joint prep / aggressive grinding</option>
+                      <option value="standard" data-i18n="b_prep_after">Mild charging / non-aggressive grinding only (AFTER joint prep)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sub-tab 2: Bands -->
+              <div class="card hidden" id="bModBands">
+                <div class="card-title-row">
+                  <h3 data-i18n="b_bands_hdr">2. Local Heating Bands, R-Value &amp; Thermocouples</h3>
+                  <span class="clause-pill" dir="ltr">AWS D10.10-2021 Sec. 6.1.3 / Table 6.5</span>
+                </div>
+                <div class="formula-banner" dir="ltr">SB = W + 2 max(t, 50.8 mm) [wider than PWHT] | HB = SB + Hi sqrt(Rt) | GCB = HB + 4 sqrt(Rt) [R = 2-4 F·ft²·hr/BTU]</div>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="b_bd_r"><span data-i18n="b_lbl_r">Cylinder / Pipe Inside Radius R</span> <span class="unit-b-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="b_bd_r" step="any" min="0.1" value="900" />
+                  </div>
+                  <div class="field">
+                    <label for="b_bd_t"><span data-i18n="b_lbl_wall">Wall Thickness t</span> <span class="unit-b-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="b_bd_t" step="any" min="0.1" value="38" />
+                  </div>
+                  <div class="field">
+                    <label for="b_bd_w"><span data-i18n="b_lbl_w">Weld / Repair Zone Width W</span> <span class="unit-b-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="b_bd_w" step="any" min="0" value="25" />
+                  </div>
+                  <div class="field">
+                    <label for="b_bd_depth"><span data-i18n="b_lbl_depth">Repair Excavation Depth (API 510 Preheat)</span> <span class="unit-b-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="b_bd_depth" step="any" min="0" value="20" />
+                  </div>
+                  <div class="field">
+                    <label for="b_bd_hi" data-i18n="b_lbl_hi">AWS D10.10 Gradient Factor Hi</label>
+                    <select id="b_bd_hi">
+                      <option value="5" data-i18n="b_hi_5">Hi = 5 (Conservative through-thickness envelope)</option>
+                      <option value="3" data-i18n="b_hi_3">Hi = 3 (Standard AWS D10.10 factor)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="b_bd_zone" data-i18n="b_lbl_zone">Heating Zone Configuration</label>
+                    <select id="b_bd_zone">
+                      <option value="circumferential_band" data-i18n="b_zone_circ">Full 360 deg Circumferential Band</option>
+                      <option value="local_patch" data-i18n="b_zone_patch">Local Repair Zone (4 SB + 2 HB TCs min)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Sub-tab 3: Cycle -->
+              <div class="card hidden" id="bModCycle">
+                <div class="card-title-row">
+                  <h3 data-i18n="b_cycle_hdr">3. Field Ramp Rates, Preheat &amp; Delayed NDE</h3>
+                  <span class="clause-pill" dir="ltr">Field Practice · ASME PCC-2 Art. 210-5.2</span>
+                </div>
+                <div class="formula-banner" dir="ltr">Bare CS/Cr-Mo: 150 °C/hr heat, 100 °C/hr cool | Clad CS (Field Practice): 50 to 60 °C/hr | Delayed NDE: 24 hr to 72 hr</div>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="b_cy_mat" data-i18n="b_lbl_mat">Material Group</label>
+                    <select id="b_cy_mat">
+                      <option value="carbon_steel" data-i18n="b_mat_cs">Carbon Steel (P-No. 1)</option>
+                      <option value="cr_mo" data-i18n="b_mat_crmo">Low-Alloy Cr-Mo (P-No. 3/4/5A)</option>
+                      <option value="clad_cs" data-i18n="b_mat_clad">Austenitic SS Clad / Overlay CS</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="b_cy_targ"><span data-i18n="b_lbl_targ">Target Bake-Out Temp (315 to 350 °C, &lt; 400 °C)</span> <span class="unit-b-temp" dir="ltr">(°C)</span></label>
+                    <input type="number" id="b_cy_targ" step="any" value="315" />
+                  </div>
+                  <div class="field">
+                    <label for="b_cy_soak" data-i18n="b_lbl_hold">Hold Time (hr, 6.0 hr per NACE SP0296 Para. 4.3)</label>
+                    <input type="number" id="b_cy_soak" step="any" min="0.1" value="6.0" />
+                  </div>
+                  <div class="field">
+                    <label for="b_cy_hrate"><span data-i18n="b_lbl_hrate">Heating Rate (CS 150 / Clad Field Practice 50-60 °C/hr)</span> <span class="unit-b-rate" dir="ltr">(°C/hr)</span></label>
+                    <input type="number" id="b_cy_hrate" step="any" min="1" value="150" />
+                  </div>
+                  <div class="field">
+                    <label for="b_cy_crate"><span data-i18n="b_lbl_crate">Cooling Rate (CS 100 / Clad Field Practice 50-60 °C/hr)</span> <span class="unit-b-rate" dir="ltr">(°C/hr)</span></label>
+                    <input type="number" id="b_cy_crate" step="any" min="1" value="100" />
+                  </div>
+                  <div class="field">
+                    <label for="b_cy_amb"><span data-i18n="b_lbl_amb">Starting Ambient Temp</span> <span class="unit-b-temp" dir="ltr">(°C)</span></label>
+                    <input type="number" id="b_cy_amb" step="any" value="20" />
+                  </div>
+                  <div class="field">
+                    <label for="b_cy_pre"><span data-i18n="b_lbl_pre">Welding Preheat Temp (API 510 Sec. 8.5.2.c)</span> <span class="unit-b-temp" dir="ltr">(°C)</span></label>
+                    <input type="number" id="b_cy_pre" step="any" value="150" />
+                  </div>
+                </div>
+              </div>
+            </form>
+
+            <!-- Bakeout Results Column -->
+            <aside class="calc-results" aria-live="polite">
+              <div class="card result-card">
+                <div class="result-top">
+                  <div>
+                    <span class="result-kicker" id="bResMeta" dir="ltr">NACE SP0296 Para. 4.3 · SI</span>
+                    <h3 data-i18n="res_title">Evaluation Result</h3>
+                  </div>
+                  <span id="bVerdictBadge" class="badge badge-pass">PASS</span>
+                </div>
+
+                <div class="result-actions">
+                  <button type="button" id="bCopyBtn" class="btn btn-sm btn-outline" data-i18n="btn_copy">Copy Summary</button>
+                  <button type="button" id="bPrintBtn" class="btn btn-sm btn-outline" data-i18n="btn_print">Print Report</button>
+                </div>
+
+                <div id="bMissingAlert" class="alert-box hidden"></div>
+
+                <div id="bResultsBody">
+                  <div class="kpi-grid">
+                    <div class="kpi-box kpi-primary">
+                      <span class="kpi-label" id="bKpi1Lbl">-</span>
+                      <strong class="kpi-value" id="bKpi1Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="bKpi1Sub" dir="ltr">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="bKpi2Lbl">-</span>
+                      <strong class="kpi-value" id="bKpi2Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="bKpi2Sub" dir="ltr">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="bKpi3Lbl">-</span>
+                      <strong class="kpi-value" id="bKpi3Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="bKpi3Sub" dir="ltr">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="bKpi4Lbl">-</span>
+                      <strong class="kpi-value" id="bKpi4Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="bKpi4Sub" dir="ltr">-</span>
+                    </div>
+                  </div>
+
+                  <div class="detail-list" id="bDetailList"></div>
+
+                  <div id="bBandSvgWrap" class="svg-box hidden">
+                    <svg id="bBandSvg" viewBox="0 0 860 300" width="100%" role="img" aria-label="AWS D10.10 local heating band schematic"></svg>
+                    <div class="svg-caption" data-i18n="b_svg_band_cap">Illustrative AWS D10.10-2021 Sec. 6.1.3 / Table 6.5 / WRC 452 Sec. 5.2 layout.</div>
+                  </div>
+
+                  <div id="bCycleSvgWrap" class="svg-box hidden">
+                    <svg id="bCycleSvg" viewBox="0 0 860 220" width="100%" role="img" aria-label="Bake-out thermal cycle sequence diagram"></svg>
+                    <div class="svg-caption" data-i18n="b_svg_cycle_cap">Field execution sequence and 24 hr to 72 hr delayed NDE.</div>
+                  </div>
+
+                  <div class="notes-box">
+                    <h4 data-i18n="b_notes_hdr">Code Basis &amp; Field Execution Guardrails</h4>
+                    <ul id="bResNotesList"></ul>
+                  </div>
+                </div>
+
+                <div class="disclaimer-box" data-i18n="b_disclaimer">
+                  Educational and engineering screening tool only. Built from public code methodology. Does not replace a qualified welding engineer, authorized inspector, or governing WPS.
+                </div>
+              </div>
+            </aside>
+          </div>
         </div>
       </div>
     </section>
@@ -427,9 +980,9 @@
           </article>
 
           <article class="tip-card">
-            <span class="clause-pill" dir="ltr">API 653 Annex B.3.3</span>
+            <span class="clause-pill" dir="ltr">API 653 Annex B.3.3 &amp; §9.11.1.1 d)</span>
             <h3 data-i18n="tip4_t">Bulge &amp; Depression Formula Units</h3>
-            <p data-i18n="tip4_b">In API 653 Annex B.3.3, the local bulge/depression limit is B<sub>B</sub> = 0.37R with B<sub>B</sub> in inches and R in feet, or B<sub>B</sub> = 0.031R when both are in millimetres. Never mix metres with 0.031R.</p>
+            <p data-i18n="tip4_b">In API 653 Annex B.3.3, the local bulge/depression limit is B<sub>B</sub> = 0.37R with B<sub>B</sub> in inches and R in feet, or B<sub>B</sub> = 0.031R when both are in millimetres. Never mix metres with 0.031R. Exceeding Annex B prohibits welded-on patches under §9.11.1.1 d).</p>
           </article>
 
           <article class="tip-card">
@@ -447,17 +1000,65 @@
       </div>
     </section>
 
-    <!-- Technical Notes -->
-    <section id="technical-notes" class="section">
+    <!-- Technical Notes & LinkedIn Publications -->
+    <section id="writing" class="section">
       <div class="container">
+        <span id="technical-notes"></span>
         <div class="section-header">
           <div>
-            <span class="section-tag" data-i18n="notes_tag">Knowledge Base</span>
-            <h2 data-i18n="notes_title">Technical Notes &amp; Series</h2>
+            <span class="section-tag" data-i18n="notes_tag">Knowledge Base &amp; Publications</span>
+            <h2 data-i18n="notes_title">Technical Notes &amp; LinkedIn Publications</h2>
             <p class="section-sub" data-i18n="notes_sub">
-              Focused code walkthroughs and verification methodologies, strictly code-based and anonymized.
+              Verified published LinkedIn articles, engineering posts, and open-source tools, strictly code-based and anonymized.
             </p>
           </div>
+        </div>
+
+        <div class="pub-toolbar">
+          <div class="pub-filters" role="tablist" aria-label="Publication Type Filter">
+            <button type="button" class="pub-filter-btn active" role="tab" aria-selected="true" data-pub-filter="all">
+              <span data-i18n="pub_filter_all">All</span>
+              <span class="pub-count" id="pubCountAll">(0)</span>
+            </button>
+            <button type="button" class="pub-filter-btn" role="tab" aria-selected="false" data-pub-filter="article">
+              <span data-i18n="pub_filter_articles">Articles</span>
+              <span class="pub-count" id="pubCountArticles">(0)</span>
+            </button>
+            <button type="button" class="pub-filter-btn" role="tab" aria-selected="false" data-pub-filter="post">
+              <span data-i18n="pub_filter_posts">Posts</span>
+              <span class="pub-count" id="pubCountPosts">(0)</span>
+            </button>
+          </div>
+          <a href="https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/recent-activity/all/" target="_blank" rel="noopener noreferrer" class="repo-pill" data-i18n="pub_all_activity">All LinkedIn Activity</a>
+        </div>
+
+        <div id="publicationsGrid" class="cards-3" aria-live="polite">
+          <!-- Static fallback cards replaced dynamically by publications_app.js -->
+          <article class="series-card pub-card">
+            <span class="status-badge" data-i18n="ser4_badge">Published on LinkedIn</span>
+            <h3 data-i18n="ser4_t">Evaluating Storage Tank Bottom Thickness Under API 653: Three Field Cases (Part 1)</h3>
+            <p data-i18n="ser4_b">Walkthrough of the MRT equation, Table 4.4, the critical-zone term of 3 mm (0.118 in.), and annular Table 4.5 / API 650 Table 5.1a and 5.1b checks using anonymized field patterns.</p>
+            <div class="card-links">
+              <a href="https://www.linkedin.com/pulse/evaluating-storage-tank-bottom-thickness-under-api-653-mahmoud-kohla-hhfjf/" target="_blank" rel="noopener noreferrer" class="card-link" data-i18n="link_read_li">Read on LinkedIn</a>
+              <a href="https://github.com/mahmoudkohlaendurance-cmd/tank-bottom-mrt-calculator" target="_blank" rel="noopener noreferrer" class="card-link" data-i18n="link_github_repo">GitHub Repository</a>
+            </div>
+          </article>
+
+          <article class="series-card pub-card">
+            <span class="status-badge" data-i18n="ser5_badge">Published on LinkedIn</span>
+            <h3 data-i18n="ser5_t">When Thickness Is Not Enough: How API 653 Annex B Settlement Rules Decide Tank Bottom Repairs (Part 2)</h3>
+            <p data-i18n="ser5_b">Part 2 companion note on Annex B.3.3 bulge and depression units, edge settlement NDT triggers, and how settlement limits govern welded patch eligibility under §9.11.1.1 d).</p>
+            <div class="card-links">
+              <a href="https://www.linkedin.com/pulse/when-thickness-enough-how-api-653-annex-b-settlement-rules-kohla-xrfsf/" target="_blank" rel="noopener noreferrer" class="card-link" data-i18n="link_read_li">Read on LinkedIn</a>
+              <a href="#settlement" data-tool-jump="settlement" class="card-link" data-i18n="link_open_tool">Open Calculator</a>
+              <a href="https://github.com/mahmoudkohlaendurance-cmd/tank-bottom-settlement-calculator" target="_blank" rel="noopener noreferrer" class="card-link" data-i18n="link_github_repo">GitHub Repository</a>
+            </div>
+          </article>
+        </div>
+
+        <div class="pub-subsection-hdr">
+          <h3 data-i18n="pub_tools_hdr">Open-Source Calculators &amp; Upcoming Notes</h3>
+          <span data-i18n="pub_tools_sub">Python-to-JS verified screening tools and upcoming FFS engineering series</span>
         </div>
 
         <div class="cards-3">
@@ -465,6 +1066,29 @@
             <span class="status-badge" data-i18n="ser1_badge">Available Tool</span>
             <h3 data-i18n="ser1_t">API 653 Tank Bottom Thickness Screening</h3>
             <p data-i18n="ser1_b">Unifies Table 4.4, Critical Zone §4.4.5.4 (2018 vs. July 2025 Add. 4), MFL Note 1, and Table 4.5 / API 650 Table 5.1a (SI) or 5.1b (USC) annular checks with deterministic Python-to-JS parity.</p>
+            <div class="card-links">
+              <a href="#calculator" data-tool-jump="mrt" class="card-link" data-i18n="link_open_tool">Open Calculator</a>
+              <a href="https://github.com/mahmoudkohlaendurance-cmd/tank-bottom-mrt-calculator" target="_blank" rel="noopener noreferrer" class="card-link" data-i18n="link_github_repo">GitHub Repository</a>
+            </div>
+          </article>
+
+          <article class="series-card">
+            <span class="status-badge" data-i18n="ser_set_badge">Available Tool</span>
+            <h3 data-i18n="ser_set_t">API 653 Annex B Tank Settlement Screening</h3>
+            <p data-i18n="ser_set_b">Covers survey layout (B.2.1), out-of-plane shell cosine curve fit (B.2.2.4 / B.3.2.1), local floor bulges and depressions (B.3.3 / 9.11.1.1 d)), and edge settlement NDT and hydrotest triggers (B.3.4).</p>
+            <div class="card-links">
+              <a href="#settlement" data-tool-jump="settlement" class="card-link" data-i18n="link_open_tool">Open Calculator</a>
+              <a href="https://github.com/mahmoudkohlaendurance-cmd/tank-bottom-settlement-calculator" target="_blank" rel="noopener noreferrer" class="card-link" data-i18n="link_github_repo">GitHub Repository</a>
+            </div>
+          </article>
+
+          <article class="series-card">
+            <span class="status-badge" data-i18n="ser_bo_badge">Available Tool</span>
+            <h3 data-i18n="ser_bo_t">Hydrogen Bake-Out &amp; AWS D10.10 Local Heating Screening</h3>
+            <p data-i18n="ser_bo_b">Service-driven 315 °C to 350 °C (&lt; 400 °C guardrail) x 6.0 hr hold (NACE SP0296-2016 Para. 4.3), wider Soak Band (AWS D10.10-2021 Sec. 6.1.3 / Table 6.5), Field Practice 50 to 60 °C/hr clad CTE rate, BEFORE joint prep, and 24 hr to 72 hr delayed NDE.</p>
+            <div class="card-links">
+              <a href="#bakeout" data-tool-jump="bakeout" class="card-link" data-i18n="link_open_tool">Open Calculator</a>
+            </div>
           </article>
 
           <article class="series-card">
@@ -477,18 +1101,6 @@
             <span class="status-badge status-upcoming" data-i18n="ser3_badge">In preparation / Draft</span>
             <h3 data-i18n="ser3_t">Part 5 LTA, Part 4 General Metal Loss &amp; Annex 9F</h3>
             <p data-i18n="ser3_b">Practical checks on Remaining Strength Factor (RSF), Folias factor M<sub>t</sub>, Master Curve lower-bound K<sub>Ic</sub>, and avoiding common spreadsheet sign/unit traps.</p>
-          </article>
-
-          <article class="series-card">
-            <span class="status-badge status-upcoming" data-i18n="ser4_badge">In preparation / Draft</span>
-            <h3 data-i18n="ser4_t">Beyond the One-Line Formula: Evaluating Storage Tank Bottom Thickness Under API 653</h3>
-            <p data-i18n="ser4_b">Draft Part 1 on the MRT equation, Table 4.4, the critical-zone term of 3 mm (0.118 in.), and annular Table 4.5 / API 650 Table 5.1a and 5.1b. No facility data.</p>
-          </article>
-
-          <article class="series-card">
-            <span class="status-badge status-upcoming" data-i18n="ser5_badge">In preparation / Draft</span>
-            <h3 data-i18n="ser5_t">When Thickness Is Not Enough: How API 653 Annex B Settlement Rules Decide Tank Bottom Repairs</h3>
-            <p data-i18n="ser5_b">Draft Part 2 on Annex B.3.3 bulge and depression units and how settlement limits govern repair choices. No facility data.</p>
           </article>
         </div>
       </div>
@@ -563,7 +1175,11 @@
       </div>
       <div class="footer-links">
         <a href="https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        <a href="#calculator" data-i18n="nav_calc">Calculator</a>
+        <a href="https://github.com/mahmoudkohlaendurance-cmd/tank-bottom-mrt-calculator" target="_blank" rel="noopener noreferrer" dir="ltr">MRT GitHub</a>
+        <a href="https://github.com/mahmoudkohlaendurance-cmd/tank-bottom-settlement-calculator" target="_blank" rel="noopener noreferrer" dir="ltr">Settlement GitHub</a>
+        <a href="#calculator" data-tool-jump="mrt" data-i18n="nav_calc">MRT Calculator</a>
+        <a href="#settlement" data-tool-jump="settlement" data-i18n="nav_settlement">Settlement (Annex B)</a>
+        <a href="#bakeout" data-tool-jump="bakeout" data-i18n="nav_bakeout">H2 Bake-Out</a>
       </div>
       <div class="footer-links">
         <a href="tel:+201009641795" dir="ltr">+20 100 964 1795</a>
@@ -576,6 +1192,12 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
   <script src="mrt_engine.js"></script>
+  <script src="settlement_engine.js"></script>
+  <script src="bakeout_engine.js"></script>
+  <script src="publications_data.js"></script>
   <script src="app.js"></script>
+  <script src="settlement_app.js"></script>
+  <script src="bakeout_app.js"></script>
+  <script src="publications_app.js"></script>
 </body>
 </html>
