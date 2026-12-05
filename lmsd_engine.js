@@ -1,5 +1,5 @@
 /**
- * API 579-1/ASME FFS-1 (2021) Nozzle Discontinuity Spacing (L_msd) & Figure 4.13 Decision Flowchart Engine.
+ * API 579-1/ASME FFS-1 (2021) General Discontinuity Spacing (L_msd) & Nozzle Figure 4.13 Flowchart Engine.
  *
  * Exact 1-to-1 JavaScript port of lmsd_flowchart.py.
  * Usable in both Browser (window.LmsdEngine) and Node.js (module.exports).
@@ -17,6 +17,95 @@
   "use strict";
 
   const IN_TO_MM = 25.4;
+
+  const COMPONENT_SPECS = {
+    cylinder: {
+      label: "Cylindrical Shell",
+      d_basis: "D_eff = D (corroded inside shell diameter: D_i + 2*(LOSS + FCA) or entered corroded D)",
+      clauses: "Part 5 Nomenclature D; Para. 5.4.2.2 Eq. (5.3) & Eq. (5.10); Fig. 4.7; Fig. 5.5",
+    },
+    cone: {
+      label: "Conical Shell",
+      d_basis: "D_eff = D / cos(alpha) (inside cone diameter at flaw/discontinuity divided by cos(alpha))",
+      clauses: "Part 5 Nomenclature D & alpha; Annex 2C Para. 2C.3.3.5; Para. 5.4.2.2 Eq. (5.10)",
+    },
+    sphere: {
+      label: "Spherical Shell / Hemispherical Head",
+      d_basis: "D_eff = D (= 2 * R, corroded inside spherical diameter)",
+      clauses: "Part 5 Nomenclature D; Para. 5.4.2.2 Eq. (5.10); Fig. 4.7 Note 3; Fig. 5.5 Note 2",
+    },
+    formed_head: {
+      label: "Ellipsoidal / Torispherical Head",
+      d_basis: "D_eff = D (inside diameter at straight flange/seam, or center-section 2*L_crown / K_c*D_c)",
+      clauses: "Part 5 Nomenclature D; Annex 2C Para. 2C.2.6 / 2C.3.3.3; Para. 5.3.2(d)",
+    },
+    piping: {
+      label: "Piping (Elbow, Tee, Reducer, Flange)",
+      d_basis: "D_eff = D (corroded inside pipe diameter)",
+      clauses: "Part 5 Nomenclature D; Para. 5.4.2.2 Eq. (5.10); Para. 4.4.3.3(a)(3); Para. 5.4.2.3(b)",
+    },
+  };
+
+  const DISCONTINUITY_SPECS = {
+    head_to_shell: {
+      label: "Head-to-Shell Seam",
+      within_action:
+        "Flaw is within L_msd of the head-to-shell seam. Check Fig. 4.7 / Fig. 5.5 spacing and " +
+        "Para. 5.3.2(d): if inside the knuckle region of an elliptical head (outside 0.8*D) or " +
+        "torispherical/toriconical head, standard Part 5 Level 1/2 LTA equations do not apply; " +
+        "perform Annex 2C or Part 5 Level 3 FEA.",
+      clauses: "Para. 5.3.2(d), Fig. 4.7, Fig. 5.5, Annex 2C Para. 2C.3.3.3 / 2C.3.3.4",
+    },
+    cone_to_cylinder: {
+      label: "Cone-to-Cylinder Junction",
+      within_action:
+        "Flaw is within L_msd of the cone-to-cylinder junction. Apply Para. 4.3.3.4(b) & Para. 4.4.3.3(a)(2)(i) " +
+        "Figure 4.14 thickness-averaging zones (Lv = 0.78*sqrt(Rs*ts) or 0.78*sqrt(Rs*tco) at small end; " +
+        "Lv = 1.0*sqrt(RL*tco) or 1.0*sqrt(RL*tL) at large end), clamp CTP averaging to min[L, Lv], " +
+        "and check junction reinforcement per Annex 2C Para. 2C.3.5 or Level 3 FEA.",
+      clauses: "Para. 4.3.3.4(b), Fig. 4.14, Para. 4.4.3.3(a)(2)(i), Annex 2C Para. 2C.3.5",
+    },
+    stiffening_ring: {
+      label: "Stiffening Ring",
+      within_action:
+        "Flaw is within L_msd of a stiffening or insulation support ring. Verify whether the ring acts " +
+        "as a structural discontinuity per Fig. 4.18 Note 1, apply Para. 4.3.3.4(f) & Para. 4.4.3.3(a)(2)(v) " +
+        "Figure 4.18 clamped CTP zone Lv = min[L, Lv], and check external pressure/buckling capacity.",
+      clauses: "Para. 4.3.3.4(f), Fig. 4.18, Para. 4.4.3.3(a)(2)(v), Fig. 5.5 Note 2",
+    },
+    support: {
+      label: "Saddle / Skirt / Leg Support",
+      within_action:
+        "Flaw is within L_msd of a saddle, skirt, or leg support (Fig. 4.7 Note 3 / Fig. 5.5 Note 2). " +
+        "Local support bending, shear, and reaction loads interact with the metal loss; evaluate " +
+        "supplemental loads per Part 4 Para. 4.4.4.4 / Part 5 Level 3 FEA or local load analysis.",
+      clauses: "Fig. 4.7 Note 3, Fig. 5.5 Note 2, Para. 4.4.4.4, Part 5 Level 3 FEA",
+    },
+    flange_tubesheet: {
+      label: "Flange / Tubesheet",
+      within_action:
+        "Flaw is within L_msd of a flange, flat head, or integral tubesheet. Apply Para. 4.3.3.4(c)-(e) & " +
+        "Para. 4.4.3.3(a)(2)(ii)-(iv): Fig. 4.15 Flange (Lvh, Lvf), Fig. 4.16 Flat Head (Lv = 1.0*sqrt(R*tv)), " +
+        "or Fig. 4.17 Tubesheet (Lv = 2.5*sqrt(R*tv)), with clamped CTP averaging min[L, Lv].",
+      clauses: "Para. 4.3.3.4(c)-(e), Figs. 4.15-4.17, Para. 4.4.3.3(a)(2)(ii)-(iv)",
+    },
+    piping_fitting: {
+      label: "Pipe Elbow / Tee / Reducer",
+      within_action:
+        "Flaw is within L_msd of a pipe elbow, tee, reducer, or branch connection. Per Para. 4.4.4.4 & " +
+        "Para. 5.4.2.3(b), account for altered flexibility/SIF in piping stress analysis (Para. 4.4.3.3(a)(3)), " +
+        "Annex 2C Para. 2C.5.7 for branch tees, or Part 5 Level 3 FEA.",
+      clauses: "Para. 4.4.3.3(a)(3), Para. 4.4.4.4, Para. 5.4.2.3(b), Annex 2C Para. 2C.5.7",
+    },
+    nozzle: {
+      label: "Nozzle / Opening",
+      within_action:
+        "Flaw is within L_msd of a nozzle or branch connection. Proceed to Mode B (Nozzle L_msd & Figure 4.13 " +
+        "2-Gate Decision Flowchart) to check whether the flaw sits inside the Figure 4.13 reinforcement box " +
+        "(Annex 2C Para. 2C.3.4 / 2C.5.7) or outside it (Para. 4.4.3.3(a)(2) clamped CTP min[L, Lv]).",
+      clauses: "Para. 4.3.3.4(a), Fig. 4.13, Para. 4.4.3.3(a)(1)-(2), Annex 2C Para. 2C.3.4 / 2C.5.7",
+    },
+  };
 
   function round4(val) {
     if (!Number.isFinite(val)) return val;
@@ -40,6 +129,104 @@
     if (us === "SI") return { system: "SI", len: "mm" };
     if (us === "USC") return { system: "USC", len: "in." };
     throw new Error("unit_system must be 'SI' or 'USC' (got " + unitSystem + ")");
+  }
+
+  /**
+   * Evaluate API 579-1 (2021) General L_msd spacing across all vessel/piping components & discontinuities.
+   */
+  function evaluateGeneralLmsd(opts) {
+    const o = opts || {};
+    const ul = unitLabels(o.unit_system != null ? o.unit_system : "SI");
+    const comp = String(o.component_type != null ? o.component_type : "cylinder").toLowerCase().trim();
+    if (!Object.prototype.hasOwnProperty.call(COMPONENT_SPECS, comp)) {
+      throw new Error("Invalid component_type: " + o.component_type);
+    }
+    const disc = String(o.discontinuity_type != null ? o.discontinuity_type : "head_to_shell").toLowerCase().trim();
+    if (!Object.prototype.hasOwnProperty.call(DISCONTINUITY_SPECS, disc)) {
+      throw new Error("Invalid discontinuity_type: " + o.discontinuity_type);
+    }
+
+    const dInside = Number(o.d_inside);
+    const tNom = Number(o.t_nom);
+    const loss = o.loss != null ? Number(o.loss) : 0.0;
+    const fca = o.fca != null ? Number(o.fca) : 0.0;
+    const sDist = Number(o.s_distance);
+    const alphaDeg = o.alpha_deg != null ? Number(o.alpha_deg) : 0.0;
+
+    validatePositive("d_inside", dInside);
+    validatePositive("t_nom", tNom);
+    validateNonNegative("loss", loss);
+    validateNonNegative("fca", fca);
+    const tC = tNom - loss - fca;
+    validatePositive("t_c (t_nom - loss - fca)", tC);
+    validateNonNegative("s_distance", sDist);
+
+    let dEff;
+    let alphaOut;
+    if (comp === "cone") {
+      if (!Number.isFinite(alphaDeg) || alphaDeg < 0.0 || alphaDeg >= 90.0) {
+        throw new Error("alpha_deg must be in [0, 90) degrees for conical shell (got " + alphaDeg + ")");
+      }
+      dEff = dInside / Math.cos((alphaDeg * Math.PI) / 180.0);
+      alphaOut = alphaDeg;
+    } else {
+      dEff = dInside;
+      alphaOut = 0.0;
+    }
+
+    const lMsd = 1.8 * Math.sqrt(dEff * tC);
+    const sOverLmsd = sDist / lMsd;
+    const isRemote = sDist >= lMsd;
+
+    const compSpec = COMPONENT_SPECS[comp];
+    const discSpec = DISCONTINUITY_SPECS[disc];
+    const uLen = ul.len;
+
+    let verdictCode, verdictTitle, action, clauses;
+    if (isRemote) {
+      verdictCode = "REMOTE_STANDARD_PART4_PART5";
+      verdictTitle = "Remote from Discontinuity (s >= L_msd): Standard Part 4 / Part 5 Level 1 or Level 2";
+      action =
+        "Remote from " + discSpec.label + ": s (" + sDist.toFixed(2) + " " + uLen +
+        ") >= L_msd (" + lMsd.toFixed(2) + " " + uLen + ") (s / L_msd = " + sOverLmsd.toFixed(2) +
+        "x). Structural discontinuity interaction is negligible; proceed with standard API 579-1 Part 4 " +
+        "(General Metal Loss) or Part 5 (LTA) Level 1 or Level 2 assessment.";
+      clauses = "API 579-1 (2021) Para. 5.4.2.2 Eq. (5.3) & Eq. (5.10); " + compSpec.clauses;
+    } else {
+      verdictCode = "WITHIN_DISCONTINUITY_ZONE";
+      verdictTitle = "Within Discontinuity Zone (s < L_msd): " + discSpec.label + " Action Required";
+      action =
+        "Within Discontinuity Zone: s (" + sDist.toFixed(2) + " " + uLen +
+        ") < L_msd (" + lMsd.toFixed(2) + " " + uLen + ") (s / L_msd = " + sOverLmsd.toFixed(2) +
+        "x). " + discSpec.within_action;
+      clauses = "API 579-1 (2021) Para. 5.4.2.2 Eq. (5.3) & Eq. (5.10); " + discSpec.clauses;
+    }
+
+    return {
+      unit_system: ul.system,
+      length_unit: uLen,
+      component_type: comp,
+      component_label: compSpec.label,
+      discontinuity_type: disc,
+      discontinuity_label: discSpec.label,
+      d_inside: round4(dInside),
+      alpha_deg: round4(alphaOut),
+      d_eff: round4(dEff),
+      t_nom: round4(tNom),
+      loss: round4(loss),
+      fca: round4(fca),
+      t_c: round4(tC),
+      s_distance: round4(sDist),
+      l_msd: round4(lMsd),
+      s_over_lmsd: round4(sOverLmsd),
+      is_remote: isRemote,
+      verdict_code: verdictCode,
+      verdict_title: verdictTitle,
+      d_basis_note: compSpec.d_basis,
+      governing_clauses: clauses,
+      recommended_action: action,
+      switch_to_nozzle_mode: !isRemote && disc === "nozzle",
+    };
   }
 
   /**
@@ -224,6 +411,10 @@
 
   return {
     IN_TO_MM: IN_TO_MM,
+    COMPONENT_SPECS: COMPONENT_SPECS,
+    DISCONTINUITY_SPECS: DISCONTINUITY_SPECS,
+    evaluateGeneralLmsd: evaluateGeneralLmsd,
+    evaluate_general_lmsd: evaluateGeneralLmsd,
     evaluateLmsdFlowchart: evaluateLmsdFlowchart,
     evaluate_lmsd_flowchart: evaluateLmsdFlowchart,
   };
