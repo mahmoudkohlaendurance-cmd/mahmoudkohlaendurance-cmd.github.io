@@ -2,11 +2,48 @@
   "schema_version": 1,
   "profile_url": "https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/",
   "counts": {
-    "total": 6,
+    "total": 8,
     "articles": 2,
-    "posts": 4
+    "posts": 6
   },
   "publications": [
+    {
+      "id": "api579-part9-crack-remaining-life-2026-12-07",
+      "type": "post",
+      "date": "2026-12-07",
+      "featured": true,
+      "title_en": "API 579-1 Part 9: Calculating Crack Remaining Life & Critical Depth Directly from the FAD Curve",
+      "title_ar": "API 579-1 Part 9: حساب العمر المتبقي للشرخ والعمق الحرج مباشرة من منحنى الـ FAD",
+      "summary_en": "Coupling crack growth directly to the API 579-1 FAD (Para. 9.5.1.2, Annex 9F Paris law Eq. 9F.175, Para. 2.5.1 margins) and knowing when NOT to claim a deterministic remaining life under unvalidated EAC / amine-SCC (2-D FAD flaw-tolerance comparison ruler + PAUT/TOFD gate).",
+      "summary_ar": "ربط نمو الشرخ مباشرة بمنحنى الـ FAD وفق API 579-1 (Para. 9.5.1.2 وParis Law Eq. 9F.175 ومعامل الأمان Para. 2.5.1)، ومتى نرفض ادعاء عمر متبقٍ غير موثق في حالات EAC / Amine-SCC ونستخدم مسطرة قياس حدود الـ FAD مع فحص PAUT/TOFD.",
+      "tags": [
+        "API 579-1",
+        "Part 9 FAD",
+        "Remaining Life",
+        "Fracture Mechanics"
+      ],
+      "linkedin_url": "https://www.linkedin.com/feed/update/urn:li:activity:7535605605018009601/",
+      "tool_anchor": "#cracklife",
+      "image": "assets/publications/api579-part9-crack-remaining-life-2026-12-07.png"
+    },
+    {
+      "id": "api579-nozzle-lmsd-annex2c-2026-12-06",
+      "type": "post",
+      "date": "2026-12-06",
+      "featured": true,
+      "title_en": "API 579-1 Nozzle Discontinuity Spacing (Lmsd) vs. Annex 2C Reinforcement Zone Decision Guide",
+      "title_ar": "دليل قرار API 579-1 للتفرقة بين مسافة الـ Lmsd ونطاق تدعيم النوزل Annex 2C",
+      "summary_en": "Two geometric gates under API 579-1 (2021): Discontinuity Distance Gate (Para. 5.4.2.2 Eq. 5.10 Lmsd) and Figure 4.13 reinforcement box separating Annex 2C area replacement & weld load-path checks (Para. 2C.3.4 / 2C.3.4.3) from clamped CTP averaging (min[L, Lv]).",
+      "summary_ar": "بوابتان هندسيتان وفق API 579-1 (2021): بوابة المسافة Lmsd (Para. 5.4.2.2 Eq. 5.10) وصندوق التدعيم Figure 4.13 للفصل بين حسابات Annex 2C ومسارات لحام النوزل وبين التوسيط المحكوم min[L, Lv].",
+      "tags": [
+        "API 579-1",
+        "Annex 2C",
+        "Nozzle Lmsd",
+        "Fitness-for-Service"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/recent-activity/all/",
+      "tool_anchor": "#lmsd"
+    },
     {
       "id": "hydrogen-bakeout-method-statement-2026-12-04",
       "type": "post",
@@ -22,7 +59,7 @@
         "NACE SP0296",
         "API 945"
       ],
-      "linkedin_url": "https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/recent-activity/all/",
+      "linkedin_url": "https://lnkd.in/p/dbJqEtbD",
       "tool_anchor": "#bakeout",
       "image": "assets/publications/hydrogen-bakeout-method-statement-2026-12-04.jpg"
     },
