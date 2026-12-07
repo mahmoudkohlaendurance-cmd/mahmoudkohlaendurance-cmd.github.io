@@ -7,6 +7,30 @@
   const $ = (id) => document.getElementById(id);
   const t = (key) => Portal.t(key);
 
+  // Strict scheme whitelist for publications.json / publications_data.js.
+  // Allows https:, a local hash, or a relative assets/ path. Anything else is dropped.
+  function allowedPublicationUrl(raw) {
+    if (typeof raw !== "string") return "";
+    const value = raw.trim();
+    if (!value || /[\u0000-\u001F\u007F]/.test(value)) return "";
+    if (value.charAt(0) === "#") {
+      return /^#[A-Za-z0-9_-]+$/.test(value) ? value : "";
+    }
+    if (value.indexOf("assets/") === 0) {
+      if (value.indexOf("..") !== -1 || value.indexOf("\\") !== -1 || value.indexOf(":") !== -1 || value.indexOf("//") !== -1) {
+        return "";
+      }
+      return /^assets\/[A-Za-z0-9._/-]+$/.test(value) ? value : "";
+    }
+    if (!/^https:\/\//i.test(value)) return "";
+    try {
+      const url = new URL(value);
+      return url.protocol === "https:" ? url.href : "";
+    } catch (err) {
+      return "";
+    }
+  }
+
   let currentFilter = "all";
   let allPublications = [];
 
@@ -62,21 +86,27 @@
     meta.appendChild(dateSpan);
     card.appendChild(meta);
 
-    // Optional thumbnail
-    if (item.image) {
-      const imgLink = document.createElement("a");
-      imgLink.className = "pub-thumb-link";
-      imgLink.href = item.linkedin_url;
-      imgLink.target = "_blank";
-      imgLink.rel = "noopener noreferrer";
-
+    // Optional thumbnail. src and href are assigned only after the scheme whitelist.
+    const imgSrc = allowedPublicationUrl(item.image);
+    if (imgSrc) {
       const img = document.createElement("img");
       img.className = "pub-thumb";
-      img.src = item.image;
+      img.src = imgSrc;
       img.loading = "lazy";
       img.alt = (isAr ? item.title_ar : item.title_en) || item.title_en || "";
-      imgLink.appendChild(img);
-      card.appendChild(imgLink);
+
+      const thumbHref = allowedPublicationUrl(item.linkedin_url);
+      if (thumbHref) {
+        const imgLink = document.createElement("a");
+        imgLink.className = "pub-thumb-link";
+        imgLink.href = thumbHref;
+        imgLink.target = "_blank";
+        imgLink.rel = "noopener noreferrer";
+        imgLink.appendChild(img);
+        card.appendChild(imgLink);
+      } else {
+        card.appendChild(img);
+      }
     }
 
     // Title & summary
@@ -106,33 +136,36 @@
     const links = document.createElement("div");
     links.className = "card-links";
 
-    if (item.linkedin_url) {
+    const liHref = allowedPublicationUrl(item.linkedin_url);
+    if (liHref) {
       const liLink = document.createElement("a");
       liLink.className = "card-link";
-      liLink.href = item.linkedin_url;
+      liLink.href = liHref;
       liLink.target = "_blank";
       liLink.rel = "noopener noreferrer";
       liLink.textContent = t("link_read_li");
       links.appendChild(liLink);
     }
 
-    if (item.tool_anchor) {
+    const toolHref = allowedPublicationUrl(item.tool_anchor);
+    if (toolHref) {
       const toolLink = document.createElement("a");
       toolLink.className = "card-link";
-      toolLink.href = item.tool_anchor;
+      toolLink.href = toolHref;
       toolLink.textContent = t("link_open_tool");
       toolLink.addEventListener("click", () => {
-        if (item.tool_anchor === "#settlement") Portal.switchTool("settlement");
-        else if (item.tool_anchor === "#bakeout") Portal.switchTool("bakeout");
-        else if (item.tool_anchor === "#calculator") Portal.switchTool("mrt");
+        if (toolHref === "#settlement") Portal.switchTool("settlement");
+        else if (toolHref === "#bakeout") Portal.switchTool("bakeout");
+        else if (toolHref === "#calculator") Portal.switchTool("mrt");
       });
       links.appendChild(toolLink);
     }
 
-    if (item.github_url) {
+    const ghHref = allowedPublicationUrl(item.github_url);
+    if (ghHref) {
       const ghLink = document.createElement("a");
       ghLink.className = "card-link";
-      ghLink.href = item.github_url;
+      ghLink.href = ghHref;
       ghLink.target = "_blank";
       ghLink.rel = "noopener noreferrer";
       ghLink.textContent = t("link_github_repo");

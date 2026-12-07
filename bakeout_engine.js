@@ -68,12 +68,12 @@
     amine: {
       label: "Amine Service (Rich / Lean Amine)",
       clause: "API RP 945-2022 Sec. 6.4.3 / Sec. 5.2.3.3, NACE SP0296-2016 Para. 4.3",
-      note: "API 945: specifies 232 to 316 C (450 to 600 F) for 2 to 4 hr (6.0 hr conservative per NACE SP0296-2016 Para. 4.3 when unmeasured); PWHT below 593 C (1100 F) is ineffective for amine cracking.",
+      note: "API 945: specifies 232 to 316 C (450 to 600 F) for 2 to 4 hr. NACE SP0296-2016 Para. 4.3 prints 6 hr at 315 C (600 F) as the 25 mm (1 in.) plate example when steel H2 is unmeasured; the standard gives no thickness-independent hold time. PWHT below 593 C (1100 F) is ineffective for amine cracking.",
     },
     wet_h2s: {
       label: "Wet H2S (HIC / SOHIC / SSC)",
       clause: "NACE SP0472 Sec. 3.5, NACE SP0296-2016 Para. 4.3, API 571-2020 Art. 3.40.6 d,e",
-      note: "API 571-2020 Art. 3.40.6 d,e (>= 205 C / 400 F, typically 315 C to 350 C) & NACE SP0296-2016 Para. 4.3: conservative 315 C x 6.0 hr hold when steel H2 is unmeasured.",
+      note: "API 571-2020 Art. 3.40.6 d,e (>= 205 C / 400 F, typically 315 C to 350 C). NACE SP0296-2016 Para. 4.3 prints 6 hr at 315 C (600 F) as the 25 mm (1 in.) plate example when steel H2 is unmeasured; the standard gives no thickness-independent hold time.",
     },
     high_temp_h2: {
       label: "High-Temperature Hydrogen (Hydroprocessing)",
@@ -264,7 +264,7 @@
       if (verdict === "PASS") verdict = "WARN";
       guardrails.push(
         "Short hold caution (NACE SP0296-2016 Para. 4.3 / API 945 Sec. 6.4.3): specified " + holdHours.toFixed(1) +
-        " hr is below the conservative 6.0 hr (360 min) benchmark recommended when steel hydrogen concentration is not directly measured."
+        " hr is below 6.0 hr (360 min). Para. 4.3 prints 6 hr at 315 C (600 F) as the 25 mm (1 in.) plate example; the standard gives no thickness-independent hold time, and thicker plate may need a longer hold."
       );
       guardrailCodes.push({ code: "short_hold", hr: holdHours.toFixed(1) });
     }
@@ -322,7 +322,7 @@
 
     if (cfg.service_mechanism === "amine") {
       guardrails.push(
-        "API 945 & NACE SP0472-2020 PWHT/hardness reference: API 945 specifies 232 to 316 C (450 to 600 F) for 2 to 4 hr bake-out (6.0 hr conservative per NACE SP0296-2016 Para. 4.3 when unmeasured) and 593 to 649 C PWHT (Sec. 5.2.3.1; < 593 C ineffective); NACE SP0472-2020 specifies >= 620 C (1,150 F) min PWHT for 1 hr min (Para. 2.3.5.1.2), <= 200 HBW weld deposit (Para. 2.2.1), and <= 248 HV10 HAZ hardness (Para. 2.3.5.3.5)."
+        "API 945 & NACE SP0472-2020 PWHT/hardness reference: API 945 specifies 232 to 316 C (450 to 600 F) for 2 to 4 hr bake-out. NACE SP0296-2016 Para. 4.3 prints 6 hr at 315 C (600 F) as the 25 mm (1 in.) plate example when steel H2 is unmeasured; the standard gives no thickness-independent hold time. API 945 also specifies 593 to 649 C PWHT (Sec. 5.2.3.1; < 593 C ineffective); NACE SP0472-2020 specifies >= 620 C (1,150 F) min PWHT for 1 hr min (Para. 2.3.5.1.2), <= 200 HBW weld deposit (Para. 2.2.1), and <= 248 HV10 HAZ hardness (Para. 2.3.5.3.5)."
       );
       guardrailCodes.push({ code: "pwht_amine" });
     } else {
@@ -333,7 +333,7 @@
     }
 
     guardrails.push(
-      "AWS D10.10-2021 Sec. 3 & Sec. 5.1 / NACE SP0296-2016 Para. 4.3 basis: AWS D10.10 defines bake-out < 427 C (800 F), lists 7 quantitative parameters rarely applied in field practice, and warns against HTHA and temper embrittlement; NACE SP0296 notes no standard Fickian calculation determines efficacy without measuring steel H2 concentration."
+      "AWS D10.10-2021 Sec. 3 & Sec. 5.1 / NACE SP0296-2016 Para. 4.3 basis: AWS D10.10 defines bake-out < 427 C (800 F), lists 7 quantitative parameters rarely applied in field practice, and warns against HTHA and temper embrittlement. NACE SP0296-2016 Para. 4.3 prints 6 hr at 315 C (600 F) as the 25 mm (1 in.) plate example and gives no thickness-independent hold time. The same paragraph notes that no standard Fickian calculation determines bake-out efficacy without measuring steel H2 concentration."
     );
     guardrailCodes.push({ code: "fick_basis" });
 
@@ -344,7 +344,7 @@
 
     const notes = [
       srv.note,
-      "Field Method Statement baseline (API RP 945-2022 Sec. 6.4.3 / API 571-2020 Art. 3.40.6 d,e / NACE SP0296-2016 Para. 4.3): 315 C to 350 C (< 400 C guardrail; typical setup 315 to 320 C) held for 6.0 hr (360 min) continuously recorded on calibrated charts.",
+      "Field Method Statement baseline (API RP 945-2022 Sec. 6.4.3 / API 571-2020 Art. 3.40.6 d,e / NACE SP0296-2016 Para. 4.3): 315 C to 350 C (< 400 C guardrail; typical setup 315 to 320 C). The 6.0 hr (360 min) figure in NACE SP0296-2016 Para. 4.3 is the printed 25 mm (1 in.) plate example at 315 C (600 F); the standard gives no thickness-independent hold time. Record the hold continuously on calibrated charts.",
     ];
 
     return {

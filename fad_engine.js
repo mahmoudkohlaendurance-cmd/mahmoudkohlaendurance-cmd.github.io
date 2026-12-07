@@ -366,7 +366,11 @@
       notes.push("Para. 9.5 Environmental Screen: Total plasticity-corrected K_I (" + kTotalPlasticMpa.toFixed(2) + " MPa*sqrt(m)) exceeds K_IH (" + kIhMpa.toFixed(2) + " MPa*sqrt(m)).");
     }
     if (tmode === "annex_9f_curve") {
-      notes.push("Annex 9F Eq. (9F.44) with T_ref = " + tRefC.toFixed(1) + " C and K_cap = " + kCapMpa.toFixed(1) + " MPa*sqrt(m) yields K_mat(T_cold) = " + kMatAtCold.toFixed(2) + " MPa*sqrt(m).");
+      notes.push(
+        "Annex 9F Eq. (9F.44) with T_ref = " + tRefC.toFixed(1) + " C and K_cap = " + kCapMpa.toFixed(1) +
+        " MPa*sqrt(m) yields K_mat(T_cold) = " + kMatAtCold.toFixed(2) +
+        " MPa*sqrt(m). Para. 9F.4.2.1 applies to ferritic steels only; use direct_kmat for austenitic or non-ferritic alloys."
+      );
     }
 
     return {

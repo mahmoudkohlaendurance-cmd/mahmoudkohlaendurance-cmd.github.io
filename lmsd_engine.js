@@ -328,6 +328,10 @@
       "under a physical reinforcing pad or not.";
 
     const uLen = ul.len;
+    const boxEdgeNote =
+      "Box-edge datum: shell_box_ext is measured from the nozzle OD while L_v uses the corroded bore " +
+      "(shell_box_ext = " + shellBoxExt.toFixed(2) + " " + uLen +
+      ", L_v = " + lV.toFixed(2) + " " + uLen + ", nozzle_id = " + nozzleId.toFixed(2) + " " + uLen + ").";
     let code, title, clauses, ctpNote, summary, req2c;
     if (gate1Remote) {
       code = "OUTCOME_A_REMOTE_PART4";
@@ -373,6 +377,8 @@
       req2c = false;
     }
 
+    ctpNote = ctpNote + " " + boxEdgeNote;
+
     return {
       unit_system: ul.system,
       length_unit: uLen,
@@ -392,6 +398,7 @@
       l_no: round4(lNo),
       l_ni: round4(lNi),
       shell_box_ext: round4(shellBoxExt),
+      box_edge_note: boxEdgeNote,
       l_part4: lPart4 !== null ? round4(lPart4) : null,
       l_avg_horizontal: lAvgH !== null ? round4(lAvgH) : null,
       l_vno: lVno !== null ? round4(lVno) : null,
