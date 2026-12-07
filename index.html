@@ -25,6 +25,8 @@
         <a href="#lmsd" data-tool-jump="lmsd" data-i18n="nav_lmsd">L_msd Calculator</a>
         <a href="#nozzle" data-tool-jump="nozzle" data-i18n="nav_nozzle">Nozzle Annex 2C</a>
         <a href="#pwht" data-tool-jump="pwht" data-i18n="nav_pwht">Local PWHT</a>
+        <a href="#fad" data-tool-jump="fad" data-i18n="nav_fad">FAD &amp; MPT</a>
+        <a href="#cracklife" data-tool-jump="cracklife" data-i18n="nav_cracklife">Crack Life</a>
         <a href="#worth-remembering" data-i18n="nav_tips">Worth Remembering</a>
         <a href="#writing" data-i18n="nav_notes">Technical Notes</a>
         <a href="#about" data-i18n="nav_about">About</a>
@@ -56,6 +58,8 @@
             <a href="#lmsd" data-tool-jump="lmsd" class="btn btn-secondary" data-i18n="hero_cta_lmsd">Open L_msd Calculator</a>
             <a href="#nozzle" data-tool-jump="nozzle" class="btn btn-secondary" data-i18n="hero_cta_nozzle">Open Nozzle Annex 2C Calculator</a>
             <a href="#pwht" data-tool-jump="pwht" class="btn btn-secondary" data-i18n="hero_cta_pwht">Open Local PWHT Calculator</a>
+            <a href="#fad" data-tool-jump="fad" class="btn btn-secondary" data-i18n="hero_cta_fad">Open FAD &amp; MPT Calculator</a>
+            <a href="#cracklife" data-tool-jump="cracklife" class="btn btn-secondary" data-i18n="hero_cta_cracklife">Open Crack Life Calculator</a>
             <a href="https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/" target="_blank" rel="noopener noreferrer" class="btn btn-outline" data-i18n="hero_cta_li">LinkedIn Profile</a>
           </div>
         </div>
@@ -86,6 +90,8 @@
         <span id="lmsd"></span>
         <span id="nozzle"></span>
         <span id="pwht"></span>
+        <span id="fad"></span>
+        <span id="cracklife"></span>
         <div id="settlement" class="tool-switcher" role="tablist" aria-label="Engineering Calculators">
           <button type="button" id="toolTabMrt" class="tool-tab active" role="tab" aria-selected="true" data-tool="mrt">
             <span class="tool-tab-title" data-i18n="tool_tab_mrt_t">1. API 653 Tank Bottom MRT</span>
@@ -110,6 +116,14 @@
           <button type="button" id="toolTabPwht" class="tool-tab" role="tab" aria-selected="false" data-tool="pwht">
             <span class="tool-tab-title" data-i18n="tool_tab_pw_t">6. Local PWHT &amp; Gradient</span>
             <span class="tool-tab-sub" data-i18n="tool_tab_pw_s">NACE SP0472 · API 945 · AWS D10.10 · NB-23 · UCS-56-1</span>
+          </button>
+          <button type="button" id="toolTabFad" class="tool-tab" role="tab" aria-selected="false" data-tool="fad">
+            <span class="tool-tab-title" data-i18n="tool_tab_fad_t">7. Part 9 Option A FAD &amp; MPT</span>
+            <span class="tool-tab-sub" data-i18n="tool_tab_fad_s">Para. 9.4.3.2 · Table 9.3 Phi · Annex 9F Eq. (9F.44) · K_IH</span>
+          </button>
+          <button type="button" id="toolTabCracklife" class="tool-tab" role="tab" aria-selected="false" data-tool="cracklife">
+            <span class="tool-tab-title" data-i18n="tool_tab_cl_t">8. FAD a_crit &amp; Crack Life</span>
+            <span class="tool-tab-sub" data-i18n="tool_tab_cl_s">Part 9 Bisection · Annex 9F Paris · da/dt · Para. 2.5.1</span>
           </button>
         </div>
 
@@ -1860,6 +1874,456 @@
             </aside>
           </div>
         </div>
+
+        <!-- PANEL 7: API 579-1 PART 9 OPTION A FAD & QUANTITATIVE MPT ENVELOPE -->
+        <div id="fadToolPanel" class="hidden" role="tabpanel" aria-labelledby="toolTabFad">
+          <div class="section-header">
+            <div>
+              <span class="section-tag" data-i18n="fad_tag">Interactive Fracture Mechanics Screening</span>
+              <h2 data-i18n="fad_title">API 579-1 Part 9 Option A FAD &amp; Quantitative MPT Envelope</h2>
+              <p class="section-sub" data-i18n="fad_sub">
+                Evaluates Part 9 Level 2 Option A FAD (Eq. 9.22), Table 9.3 plasticity interaction Phi (residual stress in K_r only), Annex 9F Eq. (9F.44) pressure-independent floor T_floor and T_MPT, PWHT sensitivity, and Para. 9.5 K_IH screening.
+              </p>
+            </div>
+            <div class="presets-bar">
+              <span class="presets-label" data-i18n="presets_label">Generic Presets:</span>
+              <button type="button" class="btn-preset" data-fpreset="cold_startup_trap" data-i18n="fad_preset_1">Thick-Wall Synthesis Reactor - Cold Start-Up Trap</button>
+              <button type="button" class="btn-preset" data-fpreset="warm_operation" data-i18n="fad_preset_2">Thick-Wall Reactor - Warm Operation</button>
+              <button type="button" class="btn-preset" data-fpreset="sour_pwht_verified" data-i18n="fad_preset_3">Sour Pressure Vessel - PWHT Verified</button>
+            </div>
+          </div>
+
+          <div class="calc-layout">
+            <form id="fadForm" class="calc-inputs" autocomplete="off">
+              <div class="card">
+                <div class="card-title-row">
+                  <h3 data-i18n="fad_grp_basis">1. Units, Stress State &amp; Cut-Off</h3>
+                  <span class="clause-pill" dir="ltr">Para. 9.4.3.2 / Fig. 9.19</span>
+                </div>
+
+                <div class="field">
+                  <label data-i18n="lbl_units">Unit System</label>
+                  <div class="segmented" role="group" aria-label="FAD Units">
+                    <button type="button" class="seg-btn active" data-funit="SI" dir="ltr">SI (mm, MPa, °C)</button>
+                    <button type="button" class="seg-btn" data-funit="USC" dir="ltr">USC (in., ksi, °F)</button>
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="fad_stress_state" data-i18n="fad_lbl_state">Constraint / Plasticity Model</label>
+                    <select id="fad_stress_state">
+                      <option value="plane_strain" data-i18n="fad_opt_strain">Plane Strain (Eq. 9.13: 6 pi)</option>
+                      <option value="plane_stress" data-i18n="fad_opt_stress">Plane Stress (Eq. 9.14: 2 pi)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="fad_lr_max_mode" data-i18n="fad_lbl_lrmax">L_r,max Cut-Off Basis</label>
+                    <select id="fad_lr_max_mode">
+                      <option value="flow_stress" data-i18n="fad_lrm_flow">Flow Stress (YS + UTS) / (2 YS)</option>
+                      <option value="cmn" data-i18n="fad_lrm_cmn">C-Mn Steels (1.25)</option>
+                      <option value="a508" data-i18n="fad_lrm_a508">ASTM A508 (1.15)</option>
+                      <option value="yield_plateau" data-i18n="fad_lrm_yp">Yield Plateau / Unknown (1.00)</option>
+                      <option value="austenitic" data-i18n="fad_lrm_aust">Austenitic Stainless (1.80)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title-row">
+                  <h3 data-i18n="fad_grp_loads">2. Flaw Depth, Loads &amp; Strength</h3>
+                  <span class="clause-pill" dir="ltr">Eqs. (9.12)-(9.18)</span>
+                </div>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="fad_a"><span data-i18n="fad_lbl_a">Flaw Depth a</span> <span class="unit-fad-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="fad_a" step="any" min="0.01" value="14" />
+                  </div>
+                  <div class="field">
+                    <label for="fad_sref"><span data-i18n="fad_lbl_sref">Primary Reference Stress sigma_ref</span> <span class="unit-fad-stress" dir="ltr">(MPa)</span></label>
+                    <input type="number" id="fad_sref" step="any" min="0" value="110" />
+                  </div>
+                  <div class="field">
+                    <label for="fad_kip"><span data-i18n="fad_lbl_kip">Primary SIF K_I^P</span> <span class="unit-fad-k" dir="ltr">(MPa*sqrt(m))</span></label>
+                    <input type="number" id="fad_kip" step="any" min="0" value="18" />
+                  </div>
+                  <div class="field">
+                    <label for="fad_kisr"><span data-i18n="fad_lbl_kisr">Residual / Secondary SIF K_I^SR</span> <span class="unit-fad-k" dir="ltr">(MPa*sqrt(m))</span></label>
+                    <input type="number" id="fad_kisr" step="any" min="0" value="68" />
+                  </div>
+                  <div class="field">
+                    <label for="fad_ys"><span data-i18n="fad_lbl_ys">Yield Strength sigma_ys</span> <span class="unit-fad-stress" dir="ltr">(MPa)</span></label>
+                    <input type="number" id="fad_ys" step="any" min="1" value="345" />
+                  </div>
+                  <div class="field">
+                    <label for="fad_uts"><span data-i18n="fad_lbl_uts">Tensile Strength sigma_uts</span> <span class="unit-fad-stress" dir="ltr">(MPa)</span></label>
+                    <input type="number" id="fad_uts" step="any" min="1" value="550" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title-row">
+                  <h3 data-i18n="fad_grp_mpt">3. Annex 9F Toughness, MPT &amp; PWHT / K_IH</h3>
+                  <span class="clause-pill" dir="ltr">Eq. (9F.44) / 9F.4.2.1(e)</span>
+                </div>
+
+                <div class="field">
+                  <label for="fad_tmode" data-i18n="fad_lbl_tmode">Toughness Input Mode</label>
+                  <select id="fad_tmode">
+                    <option value="annex_9f_curve" data-i18n="fad_tm_curve">Annex 9F Eq. (9F.44) Lower-Bound Curve</option>
+                    <option value="direct_kmat" data-i18n="fad_tm_direct">Direct K_mat Value</option>
+                  </select>
+                </div>
+
+                <div id="fadKmatWrap" class="field hidden">
+                  <label for="fad_kmat"><span data-i18n="fad_lbl_kmat">Material Toughness K_mat</span> <span class="unit-fad-k" dir="ltr">(MPa*sqrt(m))</span></label>
+                  <input type="number" id="fad_kmat" step="any" min="1" value="95" />
+                </div>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="fad_tcold"><span data-i18n="fad_lbl_tcold">Start-Up / Operating Temp T_cold</span> <span class="unit-fad-temp" dir="ltr">(°C)</span></label>
+                    <input type="number" id="fad_tcold" step="any" value="10" />
+                  </div>
+                  <div class="field">
+                    <label for="fad_tref"><span data-i18n="fad_lbl_tref">Reference Temp T_ref (RT_NDT)</span> <span class="unit-fad-temp" dir="ltr">(°C)</span></label>
+                    <input type="number" id="fad_tref" step="any" value="0" />
+                  </div>
+                  <div class="field">
+                    <label for="fad_kcap"><span data-i18n="fad_lbl_kcap">Upper-Shelf Cap K_cap (9F.4.2.1(e))</span> <span class="unit-fad-k" dir="ltr">(MPa*sqrt(m))</span></label>
+                    <input type="number" id="fad_kcap" step="any" min="40" value="110" />
+                  </div>
+                  <div class="field">
+                    <label for="fad_pwht" data-i18n="fad_lbl_pwht">PWHT Residual Factor (e.g. 0.20 or 0.30)</label>
+                    <input type="number" id="fad_pwht" step="0.05" min="0.05" max="1" value="0.30" />
+                  </div>
+                </div>
+
+                <div class="field">
+                  <label for="fad_kih"><span data-i18n="fad_lbl_kih">Optional K_IH Threshold (Para. 9.5)</span> <span class="unit-fad-k" dir="ltr">(MPa*sqrt(m))</span></label>
+                  <input type="number" id="fad_kih" step="any" min="0.1" placeholder="Leave blank if N/A" />
+                </div>
+              </div>
+            </form>
+
+            <aside class="calc-results" aria-live="polite">
+              <div class="card result-card">
+                <div class="result-top">
+                  <div>
+                    <span class="result-kicker" id="fadResMeta" dir="ltr">API 579-1 Part 9 Option A | Annex 9F | SI</span>
+                    <h3 data-i18n="res_title">Evaluation Result</h3>
+                  </div>
+                  <span id="fadVerdictBadge" class="badge badge-pass">PASS</span>
+                </div>
+
+                <div class="result-actions">
+                  <button type="button" id="fadCopyBtn" class="btn btn-sm btn-outline" data-i18n="btn_copy">Copy Summary</button>
+                  <button type="button" id="fadPrintBtn" class="btn btn-sm btn-outline" data-i18n="btn_print">Print Report</button>
+                </div>
+
+                <div id="fadMissingAlert" class="alert-box hidden"></div>
+                <div id="fadTrapAlert" class="alert-box hidden"></div>
+
+                <div id="fadResultsBody">
+                  <div class="kpi-grid">
+                    <div class="kpi-box kpi-primary">
+                      <span class="kpi-label" id="fadKpi1Lbl">-</span>
+                      <strong class="kpi-value" id="fadKpi1Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="fadKpi1Sub" dir="ltr">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="fadKpi2Lbl">-</span>
+                      <strong class="kpi-value" id="fadKpi2Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="fadKpi2Sub" dir="ltr">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="fadKpi3Lbl">-</span>
+                      <strong class="kpi-value" id="fadKpi3Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="fadKpi3Sub" dir="ltr">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="fadKpi4Lbl">-</span>
+                      <strong class="kpi-value" id="fadKpi4Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="fadKpi4Sub" dir="ltr">-</span>
+                    </div>
+                  </div>
+
+                  <div class="detail-list" id="fadDetailList"></div>
+
+                  <div class="svg-box">
+                    <svg id="fadSvg" viewBox="0 0 860 360" width="100%" role="img" aria-label="API 579-1 Option A Failure Assessment Diagram"></svg>
+                    <div class="svg-caption" data-i18n="fad_svg_cap">Live Option A FAD curve with L_r,max cut-off, As-Welded point, PWHT sensitivity point, and P=0 residual floor.</div>
+                  </div>
+
+                  <div class="notes-box">
+                    <h4 data-i18n="fad_notes_hdr">Part 9 FAD &amp; Quantitative MPT Envelope Notes</h4>
+                    <ul id="fadResNotesList"></ul>
+                  </div>
+                </div>
+
+                <div class="disclaimer-box" data-i18n="fad_disclaimer">
+                  Educational and engineering screening tool per API 579-1/ASME FFS-1 (2021) Part 9 &amp; Annex 9F. Verify final flaw acceptance and MPT procedures with a qualified FFS engineer.
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- PANEL 8: API 579-1 FAD-COUPLED CRITICAL DEPTH & CRACK REMAINING LIFE -->
+        <div id="cracklifeToolPanel" class="hidden" role="tabpanel" aria-labelledby="toolTabCracklife">
+          <div class="section-header">
+            <div>
+              <span class="section-tag" data-i18n="cl_tag">Interactive Crack Growth &amp; Interval Screening</span>
+              <h2 data-i18n="cl_title">API 579-1 FAD-Coupled Critical Depth (a_crit) &amp; Crack Remaining Life</h2>
+              <p class="section-sub" data-i18n="cl_sub">
+                Solves exact FAD-coupled critical flaw depth a_crit on [0.05 mm, 0.8*t] and integrates remaining life &amp; safe inspection interval using Annex 9F Paris fatigue (Tables 9F.4M/9F.6M), environmental da/dt, or combined growth.
+              </p>
+            </div>
+            <div class="presets-bar">
+              <span class="presets-label" data-i18n="presets_label">Generic Presets:</span>
+              <button type="button" class="btn-preset" data-clpreset="warm_reactor_env" data-i18n="cl_preset_1">Thick-Wall Reactor - Warm Operation</button>
+              <button type="button" class="btn-preset" data-clpreset="regenerator_cyclic_fatigue" data-i18n="cl_preset_2">Heavy-Wall Regenerator - Cyclic Fatigue</button>
+              <button type="button" class="btn-preset" data-clpreset="cold_as_welded_zero_interval" data-i18n="cl_preset_3">Cold As-Welded Trap - Zero Interval</button>
+            </div>
+          </div>
+
+          <div class="calc-layout">
+            <form id="clForm" class="calc-inputs" autocomplete="off">
+              <div class="card">
+                <div class="card-title-row">
+                  <h3 data-i18n="cl_grp_geom">1. Geometry, Reference Loads &amp; Toughness</h3>
+                  <span class="clause-pill" dir="ltr">Para. 9.4.3.5 / 9.5</span>
+                </div>
+
+                <div class="field">
+                  <label data-i18n="lbl_units">Unit System</label>
+                  <div class="segmented" role="group" aria-label="Crack Life Units">
+                    <button type="button" class="seg-btn active" data-clunit="SI" dir="ltr">SI (mm, MPa, mm/yr)</button>
+                    <button type="button" class="seg-btn" data-clunit="USC" dir="ltr">USC (in., ksi, in./yr)</button>
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="cl_a0"><span data-i18n="cl_lbl_a0">Initial Flaw Depth a_0</span> <span class="unit-cl-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="cl_a0" step="any" min="0.05" value="12" />
+                  </div>
+                  <div class="field">
+                    <label for="cl_t"><span data-i18n="cl_lbl_t">Wall Thickness t</span> <span class="unit-cl-len" dir="ltr">(mm)</span></label>
+                    <input type="number" id="cl_t" step="any" min="0.5" value="120" />
+                  </div>
+                  <div class="field">
+                    <label for="cl_kip0"><span data-i18n="cl_lbl_kip0">Ref Primary SIF K_I^P(a_0)</span> <span class="unit-cl-k" dir="ltr">(MPa*sqrt(m))</span></label>
+                    <input type="number" id="cl_kip0" step="any" min="0" value="22" />
+                  </div>
+                  <div class="field">
+                    <label for="cl_kisr0"><span data-i18n="cl_lbl_kisr0">Ref Residual SIF K_I^SR(a_0)</span> <span class="unit-cl-k" dir="ltr">(MPa*sqrt(m))</span></label>
+                    <input type="number" id="cl_kisr0" step="any" min="0" value="35" />
+                  </div>
+                  <div class="field">
+                    <label for="cl_sref0"><span data-i18n="cl_lbl_sref0">Ref Primary Stress sigma_ref(a_0)</span> <span class="unit-cl-stress" dir="ltr">(MPa)</span></label>
+                    <input type="number" id="cl_sref0" step="any" min="0" value="135" />
+                  </div>
+                  <div class="field">
+                    <label for="cl_kmat"><span data-i18n="cl_lbl_kmat">Material Toughness K_mat</span> <span class="unit-cl-k" dir="ltr">(MPa*sqrt(m))</span></label>
+                    <input type="number" id="cl_kmat" step="any" min="1" value="110" />
+                  </div>
+                  <div class="field">
+                    <label for="cl_ys"><span data-i18n="cl_lbl_ys">Yield Strength sigma_ys</span> <span class="unit-cl-stress" dir="ltr">(MPa)</span></label>
+                    <input type="number" id="cl_ys" step="any" min="1" value="345" />
+                  </div>
+                  <div class="field">
+                    <label for="cl_uts"><span data-i18n="cl_lbl_uts">Tensile Strength sigma_uts</span> <span class="unit-cl-stress" dir="ltr">(MPa)</span></label>
+                    <input type="number" id="cl_uts" step="any" min="1" value="550" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title-row">
+                  <h3 data-i18n="cl_grp_scale">2. Depth Scaling &amp; FAD Cut-Off</h3>
+                  <span class="clause-pill" dir="ltr">Option A / Table 9.3</span>
+                </div>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="cl_scaling" data-i18n="cl_lbl_scaling">K_I(a) Depth Scaling Model</label>
+                    <select id="cl_scaling">
+                      <option value="sqrt_a" data-i18n="cl_sc_sqrt">LEFM sqrt(a) (beta = 0.50)</option>
+                      <option value="power_law" data-i18n="cl_sc_pow">Custom FE Power-Law (a/a_0)^beta</option>
+                    </select>
+                  </div>
+                  <div id="clBetaWrap" class="field hidden">
+                    <label for="cl_beta" data-i18n="cl_lbl_beta">Power-Law Exponent beta</label>
+                    <input type="number" id="cl_beta" step="0.05" min="0" max="2.5" value="0.50" />
+                  </div>
+                  <div class="field">
+                    <label for="cl_sr_scale" data-i18n="cl_lbl_srscale">sigma_ref(a) Scaling</label>
+                    <select id="cl_sr_scale">
+                      <option value="ligament" data-i18n="cl_sr_lig">Net Ligament (t - a_0)/(t - a)</option>
+                      <option value="constant" data-i18n="cl_sr_const">Constant sigma_ref</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="cl_stress_state" data-i18n="fad_lbl_state">Constraint / Plasticity Model</label>
+                    <select id="cl_stress_state">
+                      <option value="plane_strain" data-i18n="fad_opt_strain">Plane Strain (Eq. 9.13: 6 pi)</option>
+                      <option value="plane_stress" data-i18n="fad_opt_stress">Plane Stress (Eq. 9.14: 2 pi)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="cl_lrmax_mode" data-i18n="fad_lbl_lrmax">L_r,max Cut-Off Basis</label>
+                    <select id="cl_lrmax_mode">
+                      <option value="flow_stress" data-i18n="fad_lrm_flow">Flow Stress (YS + UTS) / (2 YS)</option>
+                      <option value="cmn" data-i18n="fad_lrm_cmn">C-Mn Steels (1.25)</option>
+                      <option value="a508" data-i18n="fad_lrm_a508">ASTM A508 (1.15)</option>
+                      <option value="yield_plateau" data-i18n="fad_lrm_yp">Yield Plateau / Unknown (1.00)</option>
+                      <option value="austenitic" data-i18n="fad_lrm_aust">Austenitic Stainless (1.80)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title-row">
+                  <h3 data-i18n="cl_grp_growth">3. Growth Law &amp; Inspection Interval</h3>
+                  <span class="clause-pill" dir="ltr">Annex 9F / Para. 2.5.1</span>
+                </div>
+
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="cl_growth_mode" data-i18n="cl_lbl_gmode">Subcritical Crack Growth Mode</label>
+                    <select id="cl_growth_mode">
+                      <option value="fatigue" data-i18n="cl_gm_fat">Fatigue (Annex 9F Paris Law)</option>
+                      <option value="environmental" data-i18n="cl_gm_env">Environmental / Time-Dependent (da/dt)</option>
+                      <option value="combined" data-i18n="cl_gm_cmb">Combined (Fatigue + da/dt)</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="cl_sf" data-i18n="cl_lbl_sf">Inspection Interval Factor (Para. 2.5.1)</label>
+                    <input type="number" id="cl_sf" step="0.05" min="0.05" max="1" value="0.5" />
+                  </div>
+                </div>
+
+                <div id="clFatigueWrap">
+                  <div class="field">
+                    <label for="cl_paris_preset" data-i18n="cl_lbl_ppreset">Annex 9F Fatigue Crack Growth Preset</label>
+                    <select id="cl_paris_preset">
+                      <option value="barsom_ferritic_air" data-i18n="cl_pp_barsom">Table 9F.4M: Barsom Ferritic-Pearlite Air (C=6.89e-9, m=3)</option>
+                      <option value="bs7910_air_100c" data-i18n="cl_pp_bsair">Table 9F.6M: BS 7910 Air &lt;= 100 C (C=1.65e-8, m=3)</option>
+                      <option value="bs7910_marine_cp" data-i18n="cl_pp_marinecp">Table 9F.6M: BS 7910 Marine w/ CP (C=7.27e-8, m=3)</option>
+                      <option value="bs7910_marine_no_cp" data-i18n="cl_pp_marinenocp">Table 9F.6M: BS 7910 Marine w/o CP (C=7.27e-8, m=3, th=0)</option>
+                      <option value="custom" data-i18n="cl_pp_custom">Custom Paris Parameters (C, m, Delta_K_th)</option>
+                    </select>
+                  </div>
+
+                  <div class="grid-2">
+                    <div class="field">
+                      <label for="cl_r_ratio" data-i18n="cl_lbl_r">Load Ratio R (0 &lt;= R &lt; 1)</label>
+                      <input type="number" id="cl_r_ratio" step="0.05" min="0" max="0.99" value="0.1" />
+                    </div>
+                    <div class="field">
+                      <label for="cl_dk0"><span data-i18n="cl_lbl_dk0">Cyclic Range Delta_K(a_0)</span> <span class="unit-cl-k" dir="ltr">(MPa*sqrt(m))</span></label>
+                      <input type="number" id="cl_dk0" step="any" min="0" placeholder="(1 - R) * K_I^P" />
+                    </div>
+                    <div class="field">
+                      <label for="cl_cyc_yr" data-i18n="cl_lbl_cyc">Cycles per Year</label>
+                      <input type="number" id="cl_cyc_yr" step="any" min="1" value="1500" />
+                    </div>
+                  </div>
+
+                  <div id="clCustomParisWrap" class="grid-2 hidden">
+                    <div class="field">
+                      <label for="cl_c_custom"><span data-i18n="cl_lbl_ccust">Paris Constant C</span> <span class="unit-cl-c" dir="ltr">(mm/cycle)</span></label>
+                      <input type="number" id="cl_c_custom" step="any" min="1e-15" value="6.89e-9" />
+                    </div>
+                    <div class="field">
+                      <label for="cl_m_custom" data-i18n="cl_lbl_mcust">Paris Exponent m</label>
+                      <input type="number" id="cl_m_custom" step="0.05" min="0.5" value="3.0" />
+                    </div>
+                    <div class="field">
+                      <label for="cl_dkth_custom"><span data-i18n="cl_lbl_dkth">Threshold Delta_K_th</span> <span class="unit-cl-k" dir="ltr">(MPa*sqrt(m))</span></label>
+                      <input type="number" id="cl_dkth_custom" step="any" min="0" value="2.0" />
+                    </div>
+                  </div>
+
+                  <label class="check-row">
+                    <input type="checkbox" id="cl_ignore_th" />
+                    <span data-i18n="cl_lbl_ignth">Ignore Delta_K_th (conservative for welded joints w/ tensile residual stress, 9F.5.2.1(a))</span>
+                  </label>
+                </div>
+
+                <div id="clEnvWrap" class="field">
+                  <label for="cl_dadt"><span data-i18n="cl_lbl_dadt">Environmental / Time-Dependent Rate da/dt</span> <span class="unit-cl-rate" dir="ltr">(mm/yr)</span></label>
+                  <input type="number" id="cl_dadt" step="any" min="0.001" value="0.8" />
+                </div>
+              </div>
+            </form>
+
+            <aside class="calc-results" aria-live="polite">
+              <div class="card result-card">
+                <div class="result-top">
+                  <div>
+                    <span class="result-kicker" id="clResMeta" dir="ltr">API 579-1 Part 9 | Annex 9F | Para. 2.5.1 | SI</span>
+                    <h3 data-i18n="res_title">Evaluation Result</h3>
+                  </div>
+                  <span id="clVerdictBadge" class="badge badge-pass">FINITE LIFE</span>
+                </div>
+
+                <div class="result-actions">
+                  <button type="button" id="clCopyBtn" class="btn btn-sm btn-outline" data-i18n="btn_copy">Copy Summary</button>
+                  <button type="button" id="clPrintBtn" class="btn btn-sm btn-outline" data-i18n="btn_print">Print Report</button>
+                </div>
+
+                <div id="clMissingAlert" class="alert-box hidden"></div>
+
+                <div id="clResultsBody">
+                  <div class="kpi-grid">
+                    <div class="kpi-box kpi-primary">
+                      <span class="kpi-label" id="clKpi1Lbl">-</span>
+                      <strong class="kpi-value" id="clKpi1Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="clKpi1Sub" dir="ltr">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="clKpi2Lbl">-</span>
+                      <strong class="kpi-value" id="clKpi2Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="clKpi2Sub" dir="ltr">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="clKpi3Lbl">-</span>
+                      <strong class="kpi-value" id="clKpi3Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="clKpi3Sub" dir="ltr">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="clKpi4Lbl">-</span>
+                      <strong class="kpi-value" id="clKpi4Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="clKpi4Sub" dir="ltr">-</span>
+                    </div>
+                  </div>
+
+                  <div class="detail-list" id="clDetailList"></div>
+
+                  <div class="svg-box">
+                    <svg id="clSvg" viewBox="0 0 860 330" width="100%" role="img" aria-label="Crack Depth vs Time Remaining Life Curve"></svg>
+                    <div class="svg-caption" data-i18n="cl_svg_cap">Live crack depth a(t) vs. operating time marking a_0, safe inspection trigger a_allow, and FAD critical depth a_crit.</div>
+                  </div>
+
+                  <div class="notes-box">
+                    <h4 data-i18n="cl_notes_hdr">FAD Coupling, Growth Integration &amp; Interval Notes</h4>
+                    <ul id="clResNotesList"></ul>
+                  </div>
+                </div>
+
+                <div class="disclaimer-box" data-i18n="cl_disclaimer">
+                  Educational and engineering screening tool per API 579-1/ASME FFS-1 (2021) Part 9 &amp; Annex 9F. Subcritical crack growth monitoring and final intervals must be approved by a qualified FFS engineer.
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -2035,6 +2499,24 @@
           </article>
 
           <article class="series-card">
+            <span class="status-badge" data-i18n="ser_fad_badge">Available Tool</span>
+            <h3 data-i18n="ser_fad_t">API 579-1 Part 9 Option A FAD &amp; Quantitative MPT Envelope</h3>
+            <p data-i18n="ser_fad_b">Option A curve (Eq. 9.22), Table 9.3 plasticity factor Phi, Annex 9F Eq. (9F.44) pressure-independent floor T_floor and T_MPT inversion, PWHT sensitivity, and Para. 9.5 K_IH screening.</p>
+            <div class="card-links">
+              <a href="#fad" data-tool-jump="fad" class="card-link" data-i18n="link_open_tool">Open Calculator</a>
+            </div>
+          </article>
+
+          <article class="series-card">
+            <span class="status-badge" data-i18n="ser_cl_badge">Available Tool</span>
+            <h3 data-i18n="ser_cl_t">API 579-1 FAD-Coupled Critical Depth (a_crit) &amp; Crack Life</h3>
+            <p data-i18n="ser_cl_b">Bisection solver for FAD-coupled critical depth a_crit on [0.05 mm, 0.8*t], Annex 9F Paris fatigue (Tables 9F.4M / 9F.6M), environmental da/dt, combined growth, and Para. 2.5.1 inspection intervals.</p>
+            <div class="card-links">
+              <a href="#cracklife" data-tool-jump="cracklife" class="card-link" data-i18n="link_open_tool">Open Calculator</a>
+            </div>
+          </article>
+
+          <article class="series-card">
             <span class="status-badge status-upcoming" data-i18n="ser2_badge">In preparation / Draft</span>
             <h3 data-i18n="ser2_t">API 579-1 Level 3 FE-Based FAD (Method C)</h3>
             <p data-i18n="ser2_b">Elastic-plastic vs. elastic J-integral extraction, reference load scaling, crack-tip mesh design, and §9G.3.8 contour convergence checks for complex geometries.</p>
@@ -2126,6 +2608,8 @@
         <a href="#lmsd" data-tool-jump="lmsd" data-i18n="nav_lmsd">L_msd Calculator</a>
         <a href="#nozzle" data-tool-jump="nozzle" data-i18n="nav_nozzle">Nozzle Annex 2C</a>
         <a href="#pwht" data-tool-jump="pwht" data-i18n="nav_pwht">Local PWHT</a>
+        <a href="#fad" data-tool-jump="fad" data-i18n="nav_fad">FAD &amp; MPT</a>
+        <a href="#cracklife" data-tool-jump="cracklife" data-i18n="nav_cracklife">Crack Life</a>
       </div>
       <div class="footer-links">
         <a href="tel:+201009641795" dir="ltr">+20 100 964 1795</a>
@@ -2143,6 +2627,8 @@
   <script src="lmsd_engine.js"></script>
   <script src="nozzle_engine.js"></script>
   <script src="pwht_engine.js"></script>
+  <script src="fad_engine.js"></script>
+  <script src="cracklife_engine.js"></script>
   <script src="publications_data.js"></script>
   <script src="app.js"></script>
   <script src="settlement_app.js"></script>
@@ -2150,6 +2636,8 @@
   <script src="lmsd_app.js"></script>
   <script src="nozzle_app.js"></script>
   <script src="pwht_app.js"></script>
+  <script src="fad_app.js"></script>
+  <script src="cracklife_app.js"></script>
   <script src="publications_app.js"></script>
 </body>
 </html>
