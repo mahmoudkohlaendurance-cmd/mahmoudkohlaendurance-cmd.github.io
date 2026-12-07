@@ -460,7 +460,7 @@
       h > 0.0 && tIEff > 0.0
         ? Math.min(
             5.0 * t * tIEff * fR2,
-            5.0 * tN * tN * fR2,
+            5.0 * tIEff * tIEff * fR2,
             2.0 * h * tIEff * fR2
           )
         : 0.0;

@@ -180,8 +180,10 @@
       const pts = r.curve_points.map((pt) => sx(pt.t_yr).toFixed(1) + "," + sy(isUsc ? pt.a_in : pt.a_mm).toFixed(1)).join(" ");
       curveHtml += '<polyline points="' + pts + '" fill="none" stroke="#0284c7" stroke-width="3"/>';
 
-      const xInt = sx(r.interval_years);
-      const yAllow = sy(aAllowD);
+      const ndeYr = r.nde_validation_years != null ? r.nde_validation_years : r.interval_years;
+      const aNdeD = toDisp(r.a_nde_val_mm != null ? r.a_nde_val_mm : r.a_allow_mm);
+      const xInt = sx(ndeYr);
+      const yAllow = sy(aNdeD);
       const xCrit = sx(r.t_life_years);
       const yCrit = sy(aCritD);
 
@@ -190,8 +192,8 @@
         '<circle cx="' + sx(0).toFixed(1) + '" cy="' + sy(a0D).toFixed(1) + '" r="5" fill="#0f172a"/>' +
         '<circle cx="' + xInt.toFixed(1) + '" cy="' + yAllow.toFixed(1) + '" r="6" fill="#16a34a" stroke="#fff" stroke-width="1.5"/>' +
         '<circle cx="' + xCrit.toFixed(1) + '" cy="' + yCrit.toFixed(1) + '" r="6.5" fill="#dc2626" stroke="#fff" stroke-width="1.5"/>' +
-        '<text x="' + (xInt + 6).toFixed(1) + '" y="' + (padT + 16) + '" font-size="11" font-weight="700" fill="#166534">Interval = ' + r.interval_years.toFixed(2) + ' yr (a_allow = ' + aAllowD.toFixed(isUsc ? 3 : 2) + ' ' + uLen + ")</text>" +
-        '<text x="' + Math.min(xCrit, padL + plotW - 140).toFixed(1) + '" y="' + Math.max(yCrit - 10, padT + 28).toFixed(1) + '" font-size="11" font-weight="700" fill="#991b1b">T_life = ' + r.t_life_years.toFixed(2) + " yr</text>";
+        '<text x="' + (xInt + 8).toFixed(1) + '" y="' + (padT + 16) + '" font-size="11" font-weight="700" fill="#166534">Initial NDE validation (policy cap) = ' + ndeYr.toFixed(2) + ' yr (a = ' + aNdeD.toFixed(isUsc ? 3 : 2) + ' ' + uLen + ")</text>" +
+        '<text x="' + Math.min(xCrit, padL + plotW - 180).toFixed(1) + '" y="' + Math.max(yCrit - 10, padT + 28).toFixed(1) + '" font-size="11" font-weight="700" fill="#991b1b">Upper-bound T_life = ' + r.t_life_years.toFixed(2) + " yr</text>";
     } else {
       const x0 = sx(0);
       const y0 = sy(a0D);
@@ -221,7 +223,7 @@
     lastResult = r;
     clearError();
 
-    $("clResMeta").textContent = "API 579-1 Part 9 | Annex 9F | Para. 2.5.1 | " + r.unit_system;
+    $("clResMeta").textContent = "API 579-1 Part 9 | Annex 9F | Para. 9.5.1.2 STEP 6 & 9.7 | " + r.unit_system;
 
     const badge = $("clVerdictBadge");
     if (r.life_status === "ZERO_LIFE_UNACCEPTABLE") {
@@ -239,7 +241,7 @@
       1,
       t("cl_kpi_acrit"),
       fmtLen(r.a_crit_mm),
-      r.acrit_status + " | 0.8*t = " + fmtLen(r.a_cap_08t_mm)
+      (r.scaling_model === "sqrt_a" ? "Upper-bound screen (no G0) | " : "") + r.acrit_status + " | 0.8*t = " + fmtLen(r.a_cap_08t_mm)
     );
     setKpi(
       2,
@@ -256,8 +258,14 @@
     setKpi(
       4,
       t("cl_kpi_interval"),
-      r.life_status === "ARRESTED_SUB_THRESHOLD" ? t("cl_sub_th") : fmtTime(r.interval_years, r.interval_months),
-      "Factor = " + r.safety_factor.toFixed(2) + "x (Para. 2.5.1)"
+      r.life_status === "ARRESTED_SUB_THRESHOLD"
+        ? t("cl_sub_th")
+        : fmtTime(r.nde_validation_years != null ? r.nde_validation_years : r.interval_years, r.nde_validation_months != null ? r.nde_validation_months : r.interval_months),
+      r.life_status === "FINITE_LIFE"
+        ? ((r.growth_mode === "environmental" || r.growth_mode === "combined")
+            ? "Engineering cap (6 mo; Para. 2.5.2(b), 9.5.1.1(h), 9.7)"
+            : "Engineering cap (<= 12 mo; Para. 9.5.1.2 STEP 6, 9.7)")
+        : "Para. 9.5.1.2 STEP 6 & 9.7"
     );
 
     const rows = [
@@ -364,7 +372,7 @@
     $("cl_sr_scale").value = "ligament";
     $("cl_stress_state").value = "plane_strain";
     $("cl_lrmax_mode").value = "flow_stress";
-    $("cl_paris_preset").value = "barsom_ferritic_air";
+    $("cl_paris_preset").value = "bs7910_air_100c";
     $("cl_r_ratio").value = "0.1";
     $("cl_dk0").value = "";
     $("cl_cyc_yr").value = "1500";
@@ -394,6 +402,7 @@
       $("cl_ys").value = "310";
       $("cl_uts").value = "485";
       $("cl_kmat").value = "105";
+      $("cl_paris_preset").value = "bs7910_air_100c";
       $("cl_growth_mode").value = "fatigue";
       $("cl_dadt").value = "0.4";
     } else if (key === "cold_as_welded_zero_interval") {
@@ -417,9 +426,10 @@
     const lines = [
       "API 579-1 (2021) FAD-Coupled Critical Depth & Crack Remaining Life Summary",
       "Status: " + r.life_status + " | a_crit Status: " + r.acrit_status,
-      "a_0 = " + fmtLen(r.a0_mm) + " -> a_crit = " + fmtLen(r.a_crit_mm) + " (a_allow = " + fmtLen(r.a_allow_mm) + ")",
-      "Remaining Life: " + (r.life_status === "ARRESTED_SUB_THRESHOLD" ? "Sub-threshold arrest" : fmtTime(r.t_life_years, r.t_life_months)),
-      "Safe Inspection Interval (" + r.safety_factor.toFixed(2) + "x): " + (r.life_status === "ARRESTED_SUB_THRESHOLD" ? "Sub-threshold arrest" : fmtTime(r.interval_years, r.interval_months)),
+      "a_0 = " + fmtLen(r.a0_mm) + " -> a_crit = " + fmtLen(r.a_crit_mm) + " (screening estimate; a_allow = " + fmtLen(r.a_allow_mm) + ")",
+      "Analytical Remaining Life: " + (r.life_status === "ARRESTED_SUB_THRESHOLD" ? "Sub-threshold arrest" : fmtTime(r.t_life_years, r.t_life_months)),
+      "Initial NDE Validation Interval (Para. 9.5.1.2 STEP 6 & 9.7): " + (r.life_status === "ARRESTED_SUB_THRESHOLD" ? "Sub-threshold arrest" : fmtTime(r.nde_validation_years != null ? r.nde_validation_years : r.interval_years, r.nde_validation_months != null ? r.nde_validation_months : r.interval_months)),
+      "Code Warning: Per API 579-1 Para. 2.5.2(b) & 9.5.1.1(h), do NOT use 0.5x T_life as a blanket inspection interval for crack-like flaws (especially SCC/HAC); validate actual growth via periodic NDE monitoring.",
     ];
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(lines.join("\n")).then(

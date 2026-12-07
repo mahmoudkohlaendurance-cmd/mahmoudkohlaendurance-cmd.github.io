@@ -2079,7 +2079,7 @@
               <span class="section-tag" data-i18n="cl_tag">Interactive Crack Growth &amp; Interval Screening</span>
               <h2 data-i18n="cl_title">API 579-1 FAD-Coupled Critical Depth (a_crit) &amp; Crack Remaining Life</h2>
               <p class="section-sub" data-i18n="cl_sub">
-                Solves exact FAD-coupled critical flaw depth a_crit on [0.05 mm, 0.8*t] and integrates remaining life &amp; safe inspection interval using Annex 9F Paris fatigue (Tables 9F.4M/9F.6M), environmental da/dt, or combined growth.
+                Solves upper-bound screening FAD-coupled critical flaw depth a_crit on [0.05 mm, 0.8*t] and integrates crack growth with initial NDE validation monitoring (Para. 9.5.1.1(h), 9.5.1.2 STEP 6 &amp; 9.7) using Annex 9F Paris fatigue (Tables 9F.4M/9F.6M), environmental da/dt, or combined growth.
               </p>
             </div>
             <div class="presets-bar">
@@ -2190,7 +2190,7 @@
               <div class="card">
                 <div class="card-title-row">
                   <h3 data-i18n="cl_grp_growth">3. Growth Law &amp; Inspection Interval</h3>
-                  <span class="clause-pill" dir="ltr">Annex 9F / Para. 2.5.1</span>
+                  <span class="clause-pill" dir="ltr">Annex 9F / Para. 9.5.1.2 &amp; 9.7</span>
                 </div>
 
                 <div class="grid-2">
@@ -2203,7 +2203,7 @@
                     </select>
                   </div>
                   <div class="field">
-                    <label for="cl_sf" data-i18n="cl_lbl_sf">Inspection Interval Factor (Para. 2.5.1)</label>
+                    <label for="cl_sf" data-i18n="cl_lbl_sf">Analytical Margin Factor (Para. 9.5.1.2 STEP 6)</label>
                     <input type="number" id="cl_sf" step="0.05" min="0.05" max="1" value="0.5" />
                   </div>
                 </div>
@@ -2308,7 +2308,7 @@
 
                   <div class="svg-box">
                     <svg id="clSvg" viewBox="0 0 860 330" width="100%" role="img" aria-label="Crack Depth vs Time Remaining Life Curve"></svg>
-                    <div class="svg-caption" data-i18n="cl_svg_cap">Live crack depth a(t) vs. operating time marking a_0, safe inspection trigger a_allow, and FAD critical depth a_crit.</div>
+                    <div class="svg-caption" data-i18n="cl_svg_cap">Live crack depth a(t) vs. operating time marking a_0, initial NDE validation policy cap (6 mo / 12 mo), and upper-bound screening depth a_crit.</div>
                   </div>
 
                   <div class="notes-box">

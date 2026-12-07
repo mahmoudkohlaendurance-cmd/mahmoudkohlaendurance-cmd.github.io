@@ -309,7 +309,9 @@
     const fixedLr = LR_MAX_MODES[lrmode];
     const lrMax = fixedLr === null ? (sigmaYsMpa + sigmaUtsMpa) / (2.0 * sigmaYsMpa) : fixedLr;
 
-    const parisPreset = o.paris_preset != null ? String(o.paris_preset) : "barsom_ferritic_air";
+    const requestedParisPreset = o.paris_preset != null ? String(o.paris_preset) : "bs7910_air_100c";
+    const residualUpgradedToBs7910 = (gmode === "fatigue" || gmode === "combined") && kIsr0Mpa > 0.0 && requestedParisPreset.toLowerCase().trim() === "barsom_ferritic_air";
+    const parisPreset = residualUpgradedToBs7910 ? "bs7910_air_100c" : requestedParisPreset;
     const stressRatioR = o.stress_ratio_r != null ? Number(o.stress_ratio_r) : 0.1;
     const paris = resolveParisParams(parisPreset, stressRatioR, o.custom_c, o.custom_m, o.custom_delta_k_th, um.system);
     const cSi = paris.c_si;
@@ -387,8 +389,13 @@
 
     const remGrowthMm = Math.max(0.0, aCritMm - a0Mm);
     const notes = [
-      "FAD-coupled bisection on [0.05 mm, 0.8*t = " + aCapMm.toFixed(2) + " mm] with scaling exponent beta = " + betaEff.toFixed(2) + " (" + srScale + " sigma_ref).",
+      "UPPER-BOUND SCREENING ESTIMATE: FAD-coupled bisection on [0.05 mm, 0.8*t = " + aCapMm.toFixed(2) + " mm] using K_I ~ (a/a_0)^" + betaEff.toFixed(2) + " (" + srScale + " sigma_ref). Finite-thickness back-wall magnification G_0(a/t) (Annex 9B Table 9B.2) is omitted; do NOT use this a_crit or T_life as a final API 579-1 Level 3 result without full Annex 9B/FEA magnification.",
     ];
+    if (residualUpgradedToBs7910) {
+      notes.push(
+        "Tensile weld residual stress (K_I^SR = " + kIsr0Mpa.toFixed(1) + " MPa*sqrt(m) > 0): per Para. 9F.5.2.1 & 9F.5.2.3, switched Paris law automatically from Barsom Air (Table 9F.4M) to BS 7910 welded upper bound (Table 9F.6M: C = 1.65e-8 mm/cycle, Delta_K_th = 2.0 MPa*sqrt(m)). K_I^SR is NOT added to cyclic Delta_K."
+      );
+    }
     const curvePoints = [];
     let nCrit = null;
     let tLifeYr = null;
@@ -414,8 +421,9 @@
         curvePoints.push({ t_yr: round4(frac * tLifeYr), a_mm: round4(aP), a_in: round4(aP / IN_TO_MM) });
       }
       notes.push(
-        "Constant environmental growth da/dt = " + daDtMmYr.toFixed(3) + " mm/yr yields T_life = " +
-        tLifeYr.toFixed(2) + " yr and Para. 2.5.1 interval (" + safetyFactor.toFixed(2) + "x) = " + intervalYr.toFixed(2) + " yr."
+        "Constant da/dt = " + daDtMmYr.toFixed(3) + " mm/yr yields analytical upper-bound T_life = " +
+        tLifeYr.toFixed(2) + " yr (margin time " + safetyFactor.toFixed(2) + "x = " + intervalYr.toFixed(2) + " yr). " +
+        "MANDATORY CODE WARNING (API 579-1 Para. 2.5.2(b), 9.5.1.1(h), 9.5.1.2 STEP 6 & Para. 9.7): Environmental cracking (SCC/HAC) is non-uniform and sensitive to upsets; do NOT use 0.5x T_life as an inspection interval. The 6-month (0.5 yr) display is an engineering validation policy cap (not a code-prescribed number) to confirm actual growth via validated NDE."
       );
     } else {
       const nSteps = 400;
@@ -482,12 +490,14 @@
           notes.push(
             "Annex 9F Paris integration (C = " + cSi.toExponential(3) + " mm/cycle, m = " + mExp.toFixed(2) +
             ", Delta_K_th = " + dkThMpa.toFixed(2) + " MPa*sqrt(m)) at " + Math.round(cyclesPerYear) +
-            " cycles/yr: N_crit = " + Math.round(nCrit).toLocaleString("en-US") + " cycles (" + tLifeYr.toFixed(2) + " yr)."
+            " cycles/yr: N_crit = " + Math.round(nCrit).toLocaleString("en-US") + " cycles (analytical upper-bound T_life = " + tLifeYr.toFixed(2) + " yr). " +
+            "The <= 1.0 yr initial NDE validation cap is an engineering policy (not a code-prescribed number) supporting Para. 9.5.1.2 STEP 6(2)-(3), STEP 7 & Para. 9.7."
           );
         } else {
           notes.push(
             "Combined Fatigue (" + Math.round(cyclesPerYear) + " cyc/yr) + Environmental (" +
-            daDtMmYr.toFixed(3) + " mm/yr) integration yields T_life = " + tLifeYr.toFixed(2) + " yr."
+            daDtMmYr.toFixed(3) + " mm/yr) yields analytical upper-bound T_life = " + tLifeYr.toFixed(2) + " yr. " +
+            "MANDATORY CODE WARNING (Para. 2.5.2(b), 9.5.1.1(h) & 9.7): Because environmental cracking is active, the 6-month (0.5 yr) display is an engineering NDE validation policy cap until actual growth rate is proven."
           );
         }
       }
@@ -497,6 +507,28 @@
       notes.push("a_crit < 0.05 mm floor (BELOW_FLOOR): flaw tolerance is essentially zero under current stress/toughness.");
     } else if (acritStatus === "CAPPED_AT_08T") {
       notes.push("FAD remains acceptable up to 0.8*t (" + aCapMm.toFixed(2) + " mm); a_crit is capped at 0.8*t per ligament/recategorization screening limit.");
+    }
+
+    let ndeValYr = null;
+    let aNdeValMm = a0Mm;
+    if (lifeStatus === "ZERO_LIFE_UNACCEPTABLE") {
+      ndeValYr = 0.0;
+      aNdeValMm = a0Mm;
+    } else if (lifeStatus === "FINITE_LIFE" && intervalYr !== null) {
+      const capYr = (gmode === "environmental" || gmode === "combined") ? 0.5 : 1.0;
+      ndeValYr = Math.min(intervalYr, capYr);
+      if (curvePoints.length > 1) {
+        aNdeValMm = a0Mm;
+        for (let idx = 0; idx < curvePoints.length - 1; idx += 1) {
+          const tA = curvePoints[idx].t_yr;
+          const tB = curvePoints[idx + 1].t_yr;
+          if (tA <= ndeValYr && ndeValYr <= tB) {
+            const frac = tB > tA ? (ndeValYr - tA) / (tB - tA) : 0.0;
+            aNdeValMm = curvePoints[idx].a_mm + frac * (curvePoints[idx + 1].a_mm - curvePoints[idx].a_mm);
+            break;
+          }
+        }
+      }
     }
 
     return {
@@ -545,6 +577,10 @@
       t_life_months: tLifeYr !== null ? round4(tLifeYr * 12.0) : null,
       interval_years: round4(intervalYr),
       interval_months: intervalYr !== null ? round4(intervalYr * 12.0) : null,
+      nde_validation_years: round4(ndeValYr),
+      nde_validation_months: ndeValYr !== null ? round4(ndeValYr * 12.0) : null,
+      a_nde_val_mm: round4(aNdeValMm),
+      a_nde_val_in: round4(aNdeValMm / IN_TO_MM),
       a_allow_mm: round4(aAllowMm),
       a_allow_in: round4(aAllowMm / IN_TO_MM),
       curve_points: curvePoints,
