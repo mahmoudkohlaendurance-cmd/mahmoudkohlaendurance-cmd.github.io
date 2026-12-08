@@ -4,35 +4,40 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mahmoud Kohla | Asset Integrity &amp; Fitness-for-Service (FFS)</title>
-  <meta name="description" content="Asset Integrity &amp; Fitness-for-Service (API 579-1, API 653, API 510, API 570) engineering portal with interactive API 653 Tank Bottom MRT and Annex B Settlement Calculators." />
+  <meta name="description" content="Code-faithful fitness-for-service workbench for Part 9 fracture and FAD, Annex 2C and L_msd, thermal and local PWHT, and API 653 storage tanks." />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://gc.zgo.at; connect-src 'self' https://mahmoudkohlaendurance-cmd.goatcounter.com; img-src 'self' data: https://mahmoudkohlaendurance-cmd.goatcounter.com; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'self';" />
+  <meta property="og:title" content="Mahmoud Kohla | Asset Integrity &amp; Fitness-for-Service" />
+  <meta property="og:description" content="Code-faithful fitness-for-service workbench: Part 9 fracture and FAD, Annex 2C and L_msd, thermal and local PWHT, and API 653 storage tanks." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://mahmoudkohlaendurance-cmd.github.io/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Mahmoud Kohla | Asset Integrity &amp; Fitness-for-Service" />
+  <meta name="twitter:description" content="Code-faithful fitness-for-service workbench: Part 9 fracture and FAD, Annex 2C and L_msd, thermal and local PWHT, and API 653 storage tanks." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <a class="skip-link" href="#top" data-i18n="skip_main">Skip to main content</a>
   <header class="topbar">
     <div class="container topbar-inner">
-      <a href="#top" class="brand" aria-label="Home">
+      <a href="#top" class="brand" dir="ltr" aria-label="MK | Mahmoud Kohla">
         <span class="brand-mark">MK</span>
-        <span class="brand-text">
-          <strong data-i18n="brand_name">Mahmoud Kohla</strong>
-          <small data-i18n="brand_sub">Asset Integrity &amp; FFS</small>
-        </span>
+        <span class="brand-pipe" aria-hidden="true">|</span>
+        <span class="brand-name" data-i18n="brand_name">Mahmoud Kohla</span>
       </a>
 
-      <nav class="nav-links" aria-label="Primary Navigation">
-        <a href="#calculator" data-tool-jump="mrt" data-i18n="nav_calc">MRT Calculator</a>
-        <a href="#settlement" data-tool-jump="settlement" data-i18n="nav_settlement">Settlement (Annex B)</a>
-        <a href="#bakeout" data-tool-jump="bakeout" data-i18n="nav_bakeout">H2 Bake-Out</a>
-        <a href="#lmsd" data-tool-jump="lmsd" data-i18n="nav_lmsd">L_msd Calculator</a>
-        <a href="#nozzle" data-tool-jump="nozzle" data-i18n="nav_nozzle">Nozzle Annex 2C</a>
-        <a href="#pwht" data-tool-jump="pwht" data-i18n="nav_pwht">Local PWHT</a>
-        <a href="#fad" data-tool-jump="fad" data-i18n="nav_fad">FAD &amp; MPT</a>
-        <a href="#cracklife" data-tool-jump="cracklife" data-i18n="nav_cracklife">Crack Life</a>
+      <nav id="primaryNav" class="nav-links" aria-label="Primary Navigation">
+        <a href="#tools" data-i18n="nav_tools">Tools Library</a>
+        <a href="#writing" data-i18n="nav_field">Field Notes</a>
         <a href="#worth-remembering" data-i18n="nav_tips">Worth Remembering</a>
-        <a href="#writing" data-i18n="nav_notes">Technical Notes</a>
         <a href="#about" data-i18n="nav_about">About</a>
       </nav>
 
       <div class="topbar-actions">
+        <button type="button" id="menuToggle" class="btn-menu" aria-expanded="false" aria-controls="primaryNav">
+          <span class="menu-bars" aria-hidden="true"></span>
+          <span data-i18n="nav_menu">Menu</span>
+        </button>
         <button type="button" id="langToggle" class="btn-lang" aria-label="Switch Language">
           <span class="lang-pill" id="langLabel">العربية</span>
         </button>
@@ -45,83 +50,119 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-content">
-          <div class="hero-kicker" data-i18n="hero_kicker">Engineering Tools &amp; Field Integrity Notes</div>
+          <div class="hero-kicker" data-i18n="hero_kicker">Fitness-for-Service Engineering</div>
           <h1 data-i18n="hero_title">Mahmoud Kohla</h1>
-          <p class="hero-headline" dir="ltr">API 579-1 L1-L3 (Abaqus FEA) | API 510 · 570 · 653 · 571 · 580 | AWS CWI | NDT Level II</p>
+          <p class="cred-pill" dir="ltr">API 579-1 L1-L3 (Abaqus FEA) | API 510 · 570 · 653 · 571 · 580 | AWS CWI | NDT Level&nbsp;II</p>
           <p class="hero-desc" data-i18n="hero_desc">
-            Practical, code-faithful Fitness-for-Service and tank integrity tools designed for inspection engineers, reliability teams, and turnaround decision-making.
+            Clause-faithful screening tools for inspection engineers and reliability teams. Eight calculators today, on a workbench built to pass fifty without a new way to open a tool.
           </p>
           <div class="hero-cta">
-            <a href="#calculator" data-tool-jump="mrt" class="btn btn-primary" data-i18n="hero_cta_calc">Open API 653 MRT Calculator</a>
-            <a href="#settlement" data-tool-jump="settlement" class="btn btn-secondary" data-i18n="hero_cta_settlement">Open Annex B Settlement Calculator</a>
-            <a href="#bakeout" data-tool-jump="bakeout" class="btn btn-secondary" data-i18n="hero_cta_bakeout">Open H2 Bake-Out Calculator</a>
-            <a href="#lmsd" data-tool-jump="lmsd" class="btn btn-secondary" data-i18n="hero_cta_lmsd">Open L_msd Calculator</a>
-            <a href="#nozzle" data-tool-jump="nozzle" class="btn btn-secondary" data-i18n="hero_cta_nozzle">Open Nozzle Annex 2C Calculator</a>
-            <a href="#pwht" data-tool-jump="pwht" class="btn btn-secondary" data-i18n="hero_cta_pwht">Open Local PWHT Calculator</a>
-            <a href="#fad" data-tool-jump="fad" class="btn btn-secondary" data-i18n="hero_cta_fad">Open FAD &amp; MPT Calculator</a>
-            <a href="#cracklife" data-tool-jump="cracklife" class="btn btn-secondary" data-i18n="hero_cta_cracklife">Open Crack Life Calculator</a>
+            <a href="#tools" class="btn btn-primary" data-i18n="hero_cta_tools">Open Tools Library</a>
             <a href="https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/" target="_blank" rel="noopener noreferrer" class="btn btn-outline" data-i18n="hero_cta_li">LinkedIn Profile</a>
           </div>
         </div>
-        <div class="hero-card">
-          <div class="hero-stat-row">
-            <div class="hero-stat">
-              <span class="stat-num" dir="ltr">100+</span>
-              <span class="stat-lbl" data-i18n="hero_stat_ffs">API 579-1 FFS Assessments (L1-L3)</span>
-            </div>
-            <div class="hero-stat">
-              <span class="stat-num" dir="ltr">API 653</span>
-              <span class="stat-lbl" data-i18n="hero_stat_ed">Ed. 5 Add. 1-4 (Thickness &amp; Annex B Settlement)</span>
-            </div>
-          </div>
-          <div class="hero-formula-box" dir="ltr">
-            <code>MRT = min(RT<sub>bc</sub>, RT<sub>ip</sub>) − O<sub>r</sub> · (StP<sub>r</sub> + UP<sub>r</sub>)</code>
-            <code>B<sub>B</sub> = 0.031R (mm) · 0.37R (in./ft) | S<sub>max</sub> = 11L<sup>2</sup>Y / (2EH)</code>
-            <span class="formula-ref">API 653 §4.4.5 · §4.4.6 · §6.4.2 · §9.11.1.1 d) · Annex B</span>
-          </div>
+        <div class="hero-card suite-card">
+          <p class="suite-kicker" data-i18n="suite_kicker">Four domains</p>
+          <h2 class="suite-title" data-i18n="suite_title">Engineering Suite</h2>
+          <ul class="suite-list">
+            <li class="suite-item">
+              <strong data-i18n="suite_d1_t">Part 9 Fracture &amp; FAD</strong>
+              <span class="suite-code" dir="ltr" data-i18n="suite_d1_c">API 579-1 Para. 9.4.3.2 · Table 9.3 · Annex 9F Eq. (9F.44) · Para. 9.5 K_IH</span>
+              <span class="suite-pills">
+                <a href="#fad" data-tool-jump="fad" data-i18n="pill_fad">FAD &amp; MPT</a>
+                <a href="#cracklife" data-tool-jump="cracklife" data-i18n="pill_crack">Crack Life</a>
+              </span>
+            </li>
+            <li class="suite-item">
+              <strong data-i18n="suite_d2_t">Annex 2C &amp; L_msd</strong>
+              <span class="suite-code" dir="ltr" data-i18n="suite_d2_c">Para. 5.4.2.2 Eq. (5.10) · Fig. 4.13 · Annex 2C Para. 2C.3.4 / 2C.5.7</span>
+              <span class="suite-pills">
+                <a href="#lmsd" data-tool-jump="lmsd" data-i18n="pill_lmsd">L_msd</a>
+                <a href="#nozzle" data-tool-jump="nozzle" data-i18n="pill_nozzle">Annex 2C</a>
+              </span>
+            </li>
+            <li class="suite-item">
+              <strong data-i18n="suite_d3_t">Thermal &amp; Local PWHT</strong>
+              <span class="suite-code" dir="ltr" data-i18n="suite_d3_c">AWS D10.10 Sec. 6.1.3 · NACE SP0472 · API 945 · NB-23 · UCS-56</span>
+              <span class="suite-pills">
+                <a href="#bakeout" data-tool-jump="bakeout" data-i18n="pill_bakeout">H2 Bake-Out</a>
+                <a href="#pwht" data-tool-jump="pwht" data-i18n="pill_pwht">Local PWHT</a>
+              </span>
+            </li>
+            <li class="suite-item">
+              <strong data-i18n="suite_d4_t">API 653 Storage Tanks</strong>
+              <span class="suite-code" dir="ltr" data-i18n="suite_d4_c">API 653 Sec. 4.4.5 · Sec. 4.4.6 · Sec. 6.4.2 · Sec. 9.11.1.1 d) · Annex B</span>
+              <span class="suite-pills">
+                <a href="#calculator" data-tool-jump="mrt" data-i18n="pill_mrt">Tank Bottom MRT</a>
+                <a href="#settlement" data-tool-jump="settlement" data-i18n="pill_set">Annex B Settlement</a>
+              </span>
+            </li>
+          </ul>
         </div>
       </div>
     </section>
 
     <!-- Calculators Section -->
-    <section id="calculator" class="section">
+    <section id="tools" class="section">
       <div class="container">
+        <span id="calculator"></span>
         <span id="bakeout"></span>
         <span id="lmsd"></span>
         <span id="nozzle"></span>
         <span id="pwht"></span>
         <span id="fad"></span>
         <span id="cracklife"></span>
+        <div class="section-header">
+          <div>
+            <span class="section-tag" data-i18n="tools_tag">Workbench</span>
+            <h2 data-i18n="tools_title">Tools Library</h2>
+            <p class="section-sub" data-i18n="tools_sub">Eight screening calculators, grouped so the library can grow past fifty without a new navigation model.</p>
+          </div>
+        </div>
+        <div class="workbench-bar">
+          <div class="cat-pills" role="toolbar" aria-label="Tool categories">
+            <button type="button" class="cat-pill active" data-category="all" aria-pressed="true" data-i18n="cat_all">All (8)</button>
+            <button type="button" class="cat-pill" data-category="fracture" aria-pressed="false" data-i18n="cat_fracture">Fracture &amp; FAD</button>
+            <button type="button" class="cat-pill" data-category="vessels" aria-pressed="false" data-i18n="cat_vessels">Vessels &amp; Nozzles</button>
+            <button type="button" class="cat-pill" data-category="thermal" aria-pressed="false" data-i18n="cat_thermal">Thermal &amp; PWHT</button>
+            <button type="button" class="cat-pill" data-category="tanks" aria-pressed="false" data-i18n="cat_tanks">Storage Tanks</button>
+          </div>
+          <div class="tool-search-wrap">
+            <label class="visually-hidden" for="toolSearch" data-i18n="search_label">Search tools</label>
+            <input type="search" id="toolSearch" name="toolSearch" autocomplete="off" enterkeyhint="search" data-i18n-placeholder="search_ph" placeholder="Search by code, equation, or damage mechanism, e.g. API 579, FAD, PWHT, Annex 2C, API 653..." />
+          </div>
+        </div>
+        <p id="toolSearchEmpty" class="tool-search-empty hidden" role="status" data-i18n="search_empty">No tools match that search.</p>
         <div id="settlement" class="tool-switcher" role="tablist" aria-label="Engineering Calculators">
-          <button type="button" id="toolTabMrt" class="tool-tab active" role="tab" aria-selected="true" data-tool="mrt">
+          <button type="button" id="toolTabMrt" class="tool-tab active" role="tab" aria-selected="true" aria-controls="mrtToolPanel" tabindex="0" data-tool="mrt" data-category="tanks">
             <span class="tool-tab-title" data-i18n="tool_tab_mrt_t">1. API 653 Tank Bottom MRT</span>
-            <span class="tool-tab-sub" data-i18n="tool_tab_mrt_s">§4.4.5.1 · Table 4.4 · §4.4.5.4 · §4.4.6 · §6.4.2</span>
+            <span class="tool-tab-sub" data-i18n="tool_tab_mrt_s">Sec. 4.4.5.1 · Table 4.4 · Sec. 4.4.5.4 · Sec. 4.4.6 · Sec. 6.4.2</span>
           </button>
-          <button type="button" id="toolTabSettlement" class="tool-tab" role="tab" aria-selected="false" data-tool="settlement">
+          <button type="button" id="toolTabSettlement" class="tool-tab" role="tab" aria-selected="false" aria-controls="settlementToolPanel" tabindex="-1" data-tool="settlement" data-category="tanks">
             <span class="tool-tab-title" data-i18n="tool_tab_set_t">2. API 653 Annex B Settlement</span>
             <span class="tool-tab-sub" data-i18n="tool_tab_set_s">B.2.1 · B.3.2.1 Cosine · B.3.3 Bulge · B.3.4 Edge · 9.11.1.1 d)</span>
           </button>
-          <button type="button" id="toolTabBakeout" class="tool-tab" role="tab" aria-selected="false" data-tool="bakeout">
+          <button type="button" id="toolTabBakeout" class="tool-tab" role="tab" aria-selected="false" aria-controls="bakeoutToolPanel" tabindex="-1" data-tool="bakeout" data-category="thermal">
             <span class="tool-tab-title" data-i18n="tool_tab_bo_t">3. Hydrogen Bake-Out (AWS D10.10)</span>
             <span class="tool-tab-sub" data-i18n="tool_tab_bo_s">NACE SP0296 Para. 4.3 · API 945 · AWS D10.10 Sec. 6.1.3 / Table 6.5</span>
           </button>
-          <button type="button" id="toolTabLmsd" class="tool-tab" role="tab" aria-selected="false" data-tool="lmsd">
+          <button type="button" id="toolTabLmsd" class="tool-tab" role="tab" aria-selected="false" aria-controls="lmsdToolPanel" tabindex="-1" data-tool="lmsd" data-category="vessels">
             <span class="tool-tab-title" data-i18n="tool_tab_lm_t">4. General L_msd &amp; Nozzle Flowchart</span>
             <span class="tool-tab-sub" data-i18n="tool_tab_lm_s">Para. 5.4.2.2 Eq. (5.10) · All Discontinuities · Fig. 4.13 · Para. 4.4.3.3</span>
           </button>
-          <button type="button" id="toolTabNozzle" class="tool-tab" role="tab" aria-selected="false" data-tool="nozzle">
+          <button type="button" id="toolTabNozzle" class="tool-tab" role="tab" aria-selected="false" aria-controls="nozzleToolPanel" tabindex="-1" data-tool="nozzle" data-category="vessels">
             <span class="tool-tab-title" data-i18n="tool_tab_noz_t">5. Nozzle Annex 2C Area &amp; MAWP</span>
             <span class="tool-tab-sub" data-i18n="tool_tab_noz_s">Para. 2C.3.4 / 2C.5.7 · Fig. 2C.6-2C.7 · Weld Paths · MAWP</span>
           </button>
-          <button type="button" id="toolTabPwht" class="tool-tab" role="tab" aria-selected="false" data-tool="pwht">
+          <button type="button" id="toolTabPwht" class="tool-tab" role="tab" aria-selected="false" aria-controls="pwhtToolPanel" tabindex="-1" data-tool="pwht" data-category="thermal">
             <span class="tool-tab-title" data-i18n="tool_tab_pw_t">6. Local PWHT &amp; Gradient</span>
             <span class="tool-tab-sub" data-i18n="tool_tab_pw_s">NACE SP0472 · API 945 · AWS D10.10 · NB-23 · UCS-56-1</span>
           </button>
-          <button type="button" id="toolTabFad" class="tool-tab" role="tab" aria-selected="false" data-tool="fad">
+          <button type="button" id="toolTabFad" class="tool-tab" role="tab" aria-selected="false" aria-controls="fadToolPanel" tabindex="-1" data-tool="fad" data-category="fracture">
             <span class="tool-tab-title" data-i18n="tool_tab_fad_t">7. Part 9 Option A FAD &amp; MPT</span>
             <span class="tool-tab-sub" data-i18n="tool_tab_fad_s">Para. 9.4.3.2 · Table 9.3 Phi · Annex 9F Eq. (9F.44) · K_IH</span>
           </button>
-          <button type="button" id="toolTabCracklife" class="tool-tab" role="tab" aria-selected="false" data-tool="cracklife">
+          <button type="button" id="toolTabCracklife" class="tool-tab" role="tab" aria-selected="false" aria-controls="cracklifeToolPanel" tabindex="-1" data-tool="cracklife" data-category="fracture">
             <span class="tool-tab-title" data-i18n="tool_tab_cl_t">8. FAD a_crit &amp; Crack Life</span>
             <span class="tool-tab-sub" data-i18n="tool_tab_cl_s">Part 9 Bisection · Annex 9F Paris · da/dt · Para. 2.5.1</span>
           </button>
@@ -153,11 +194,11 @@
               <div class="card">
                 <div class="card-title-row">
                   <h3 data-i18n="grp_basis">1. Code Basis, Units &amp; Zone</h3>
-                  <span class="clause-pill" dir="ltr">§4.4.5 / §4.4.6</span>
+                  <span class="clause-pill" dir="ltr">Sec. 4.4.5 / Sec. 4.4.6</span>
                 </div>
 
                 <div class="field">
-                  <label for="edition" data-i18n="lbl_edition">API 653 Edition Wording (§4.4.5.4)</label>
+                  <label for="edition" data-i18n="lbl_edition">API 653 Edition Wording (Sec. 4.4.5.4)</label>
                   <select id="edition" name="edition">
                     <option value="2023" data-i18n="opt_ed_2023">API 653 Ed. 5, Add. 3 &amp; Add. 4 (July 2025)</option>
                     <option value="2018" data-i18n="opt_ed_2018">API 653 Ed. 5, Add. 1 (2018)</option>
@@ -178,8 +219,8 @@
                     <label for="zone_type" data-i18n="lbl_zone">Zone Type</label>
                     <select id="zone_type" name="zone_type">
                       <option value="Bottom plate" data-i18n="opt_zone_bottom">Bottom plate (Table 4.4)</option>
-                      <option value="Critical zone" data-i18n="opt_zone_cz">Critical zone (§4.4.5.4)</option>
-                      <option value="Annular plate" data-i18n="opt_zone_ann">Annular plate (§4.4.6)</option>
+                      <option value="Critical zone" data-i18n="opt_zone_cz">Critical zone (Sec. 4.4.5.4)</option>
+                      <option value="Annular plate" data-i18n="opt_zone_ann">Annular plate (Sec. 4.4.6)</option>
                     </select>
                   </div>
                 </div>
@@ -189,7 +230,7 @@
               <div class="card">
                 <div class="card-title-row">
                   <h3 data-i18n="grp_thk">2. Thickness, Age &amp; Interval</h3>
-                  <span class="clause-pill" dir="ltr">§4.4.5.1 · Table 4.4 · §6.4.2</span>
+                  <span class="clause-pill" dir="ltr">Sec. 4.4.5.1 · Table 4.4 · Sec. 6.4.2</span>
                 </div>
 
                 <div class="grid-3">
@@ -217,10 +258,10 @@
                     <input type="number" id="Or" name="Or" step="any" min="0.01" value="10" />
                   </div>
                   <div class="field">
-                    <label for="interval_type" data-i18n="lbl_int_type">Interval Type (§6.4.2)</label>
+                    <label for="interval_type" data-i18n="lbl_int_type">Interval Type (Sec. 6.4.2)</label>
                     <select id="interval_type" name="interval_type">
                       <option value="Subsequent" data-i18n="opt_int_sub">Subsequent</option>
-                      <option value="Initial" data-i18n="opt_int_init">Initial (§6.4.2.1.1)</option>
+                      <option value="Initial" data-i18n="opt_int_init">Initial (Sec. 6.4.2.1.1)</option>
                     </select>
                   </div>
                 </div>
@@ -239,7 +280,7 @@
               <div class="card">
                 <div class="card-title-row">
                   <h3 data-i18n="grp_mit">3. Coating, CP, MFL &amp; Repairs</h3>
-                  <span class="clause-pill" dir="ltr">Note 1 · §6.4.2</span>
+                  <span class="clause-pill" dir="ltr">Note 1 · Sec. 6.4.2</span>
                 </div>
 
                 <div class="grid-2">
@@ -294,12 +335,12 @@
               <div class="card hidden" id="czGroup">
                 <div class="card-title-row">
                   <h3 data-i18n="grp_cz">4. Critical Zone &amp; Shell Parameters</h3>
-                  <span class="clause-pill" dir="ltr">§4.4.5.4 · §3.11</span>
+                  <span class="clause-pill" dir="ltr">Sec. 4.4.5.4 · Sec. 3.11</span>
                 </div>
 
                 <div class="grid-3">
                   <div class="field">
-                    <label for="tmin_shell"><span data-i18n="lbl_tmin_shell">Lower Shell t<sub>min</sub> (§4.3.3.1)</span> <span class="unit-thk" dir="ltr">(mm)</span></label>
+                    <label for="tmin_shell"><span data-i18n="lbl_tmin_shell">Lower Shell t<sub>min</sub> (Sec. 4.3.3.1)</span> <span class="unit-thk" dir="ltr">(mm)</span></label>
                     <input type="number" id="tmin_shell" name="tmin_shell" step="any" min="0" value="12.0" />
                   </div>
                   <div class="field" id="t650Wrap">
@@ -314,7 +355,7 @@
 
                 <label class="check-row hidden" id="isolatedWrap">
                   <input type="checkbox" id="isolated_ok" name="isolated_ok" />
-                  <span data-i18n="lbl_isolated">Engineer judged isolated pitting does not affect integrity (§4.4.5.4, 2023)</span>
+                  <span data-i18n="lbl_isolated">Engineer judged isolated pitting does not affect integrity (Sec. 4.4.5.4, 2023)</span>
                 </label>
               </div>
 
@@ -322,7 +363,7 @@
               <div class="card hidden" id="annularGroup">
                 <div class="card-title-row">
                   <h3 data-i18n="grp_ann">5. Annular Plate Parameters</h3>
-                  <span class="clause-pill" dir="ltr">§4.4.6 · Table 4.5 / API 650 Table 5.1a (SI) or 5.1b (USC)</span>
+                  <span class="clause-pill" dir="ltr">Sec. 4.4.6 · Table 4.5 / API 650 Table 5.1a (SI) or 5.1b (USC)</span>
                 </div>
 
                 <div class="grid-2">
@@ -423,7 +464,7 @@
                       <span id="resUprBasis" class="detail-note" dir="ltr">-</span>
                     </div>
                     <div class="detail-row">
-                      <span data-i18n="res_interval">Interval check (§6.4.2.2.1 subsequent, §6.4.2.1.1 initial)</span>
+                      <span data-i18n="res_interval">Interval check (Sec. 6.4.2.2.1 subsequent, Sec. 6.4.2.1.1 initial)</span>
                       <span id="resInterval" class="interval-pill" dir="ltr">-</span>
                     </div>
                     <div class="detail-row" id="rowStress">
@@ -2342,39 +2383,39 @@
 
         <div class="cards-3">
           <article class="tip-card">
-            <span class="clause-pill" dir="ltr">API 653 §3.11 / §4.4.5.4</span>
+            <span class="clause-pill" dir="ltr">API 653 Sec. 3.11 / Sec. 4.4.5.4</span>
             <h3 data-i18n="tip1_t">Critical Zone &amp; Averaging Ban</h3>
-            <p data-i18n="tip1_b">Within 75 mm (3 in.) of the inside shell edge, averaging bottom thickness is prohibited. Add. 1 (2018): 1/2 (t0 − CA). Add. 3/4 (2023/2025): the smaller of 3 mm (0.118 in.) or 50% of lower-shell tmin (§4.3.3.1), with a floor of 2.5 mm (0.10 in.). 3 mm is half of a 6 mm API 650 bottom excluding CA.</p>
+            <p data-i18n="tip1_b">Within 75 mm (3 in.) of the inside shell edge, averaging bottom thickness is prohibited. Add. 1 (2018): 1/2 (t0 − CA). Add. 3/4 (2023/2025): the smaller of 3 mm (0.118 in.) or 50% of lower-shell tmin (Sec. 4.3.3.1), with a floor of 2.5 mm (0.10 in.). 3 mm is half of a 6 mm API 650 bottom excluding CA.</p>
           </article>
 
           <article class="tip-card">
-            <span class="clause-pill" dir="ltr">API 653 §4.4.5.6</span>
+            <span class="clause-pill" dir="ltr">API 653 Sec. 4.4.5.6</span>
             <h3 data-i18n="tip2_t">Non-Welded Repairs Add Zero Steel</h3>
-            <p data-i18n="tip2_b">API 653 §4.4.5.6: coatings, caulking, epoxies, and bolting shall not be used to increase RTip or RTbc in the MRT calculation. Non-welded repairs (for example FRP or epoxy) do not add structural thickness (patch = 0).</p>
+            <p data-i18n="tip2_b">API 653 Sec. 4.4.5.6: coatings, caulking, epoxies, and bolting shall not be used to increase RTip or RTbc in the MRT calculation. Non-welded repairs (for example FRP or epoxy) do not add structural thickness (patch = 0).</p>
           </article>
 
           <article class="tip-card">
-            <span class="clause-pill" dir="ltr">API 653 §9.11.1.2 a) &amp; §9.11.1.2.2</span>
+            <span class="clause-pill" dir="ltr">API 653 Sec. 9.11.1.2 a) &amp; Sec. 9.11.1.2.2</span>
             <h3 data-i18n="tip3_t">Critical Zone Patch &amp; Weld Limits</h3>
-            <p data-i18n="tip3_b">Welded lap patches inside the critical zone are capped at 6 mm (1/4 in.) under §9.11.1.2 a) and are prohibited under §9.11.1.2.2 if the covered plate at the internal shell-to-bottom weld toe will fall below §4.4.5/§4.4.6 minimums at the next inspection.</p>
+            <p data-i18n="tip3_b">Welded lap patches inside the critical zone are capped at 6 mm (1/4 in.) under Sec. 9.11.1.2 a) and are prohibited under Sec. 9.11.1.2.2 if the covered plate at the internal shell-to-bottom weld toe will fall below Sec. 4.4.5/Sec. 4.4.6 minimums at the next inspection.</p>
           </article>
 
           <article class="tip-card">
-            <span class="clause-pill" dir="ltr">API 653 Annex B.3.3 &amp; §9.11.1.1 d)</span>
+            <span class="clause-pill" dir="ltr">API 653 Annex B.3.3 &amp; Sec. 9.11.1.1 d)</span>
             <h3 data-i18n="tip4_t">Bulge &amp; Depression Formula Units</h3>
-            <p data-i18n="tip4_b">In API 653 Annex B.3.3, the local bulge/depression limit is B<sub>B</sub> = 0.37R with B<sub>B</sub> in inches and R in feet, or B<sub>B</sub> = 0.031R when both are in millimetres. Never mix metres with 0.031R. Exceeding Annex B prohibits welded-on patches under §9.11.1.1 d).</p>
+            <p data-i18n="tip4_b">In API 653 Annex B.3.3, the local bulge/depression limit is B<sub>B</sub> = 0.37R with B<sub>B</sub> in inches and R in feet, or B<sub>B</sub> = 0.031R when both are in millimetres. Never mix metres with 0.031R. Exceeding Annex B prohibits welded-on patches under Sec. 9.11.1.1 d).</p>
           </article>
 
           <article class="tip-card">
-            <span class="clause-pill" dir="ltr">API 579-1 §9G.3.8</span>
+            <span class="clause-pill" dir="ltr">API 579-1 Sec. 9G.3.8</span>
             <h3 data-i18n="tip5_t">Level 3 FE J-Integral Convergence</h3>
             <p data-i18n="tip5_b">For FE-based FAD (Method C), verify J-integral / K path independence across contours away from the crack-tip singularity and enforce elastic scaling J<sub>e</sub> = c·P<sup>2</sup> through the origin.</p>
           </article>
 
           <article class="tip-card">
-            <span class="clause-pill" dir="ltr">API 579-1 §9.3.1.2 / §9.4.4.2</span>
+            <span class="clause-pill" dir="ltr">API 579-1 Sec. 9.3.1.2 / Sec. 9.4.4.2</span>
             <h3 data-i18n="tip6_t">Mandatory Uncertainty Evaluation</h3>
-            <p data-i18n="tip6_b">API 579-1 Part 9 (§9.3.1.2 and §9.4.4.2) requires a sensitivity analysis, partial safety factors, or a probabilistic treatment in every Level 2 and Level 3 assessment to evaluate input uncertainties.</p>
+            <p data-i18n="tip6_b">API 579-1 Part 9 (Sec. 9.3.1.2 and Sec. 9.4.4.2) requires a sensitivity analysis, partial safety factors, or a probabilistic treatment in every Level 2 and Level 3 assessment to evaluate input uncertainties.</p>
           </article>
         </div>
       </div>
@@ -2383,7 +2424,6 @@
     <!-- Technical Notes & LinkedIn Publications -->
     <section id="writing" class="section">
       <div class="container">
-        <span id="technical-notes"></span>
         <div class="section-header">
           <div>
             <span class="section-tag" data-i18n="notes_tag">Knowledge Base &amp; Publications</span>
@@ -2427,7 +2467,7 @@
           <article class="series-card pub-card">
             <span class="status-badge" data-i18n="ser5_badge">Published on LinkedIn</span>
             <h3 data-i18n="ser5_t">When Thickness Is Not Enough: How API 653 Annex B Settlement Rules Decide Tank Bottom Repairs (Part 2)</h3>
-            <p data-i18n="ser5_b">Part 2 companion note on Annex B.3.3 bulge and depression units, edge settlement NDT triggers, and how settlement limits govern welded patch eligibility under §9.11.1.1 d).</p>
+            <p data-i18n="ser5_b">Part 2 companion note on Annex B.3.3 bulge and depression units, edge settlement NDT triggers, and how settlement limits govern welded patch eligibility under Sec. 9.11.1.1 d).</p>
             <div class="card-links">
               <a href="https://www.linkedin.com/pulse/when-thickness-enough-how-api-653-annex-b-settlement-rules-kohla-xrfsf/" target="_blank" rel="noopener noreferrer" class="card-link" data-i18n="link_read_li">Read on LinkedIn</a>
               <a href="#settlement" data-tool-jump="settlement" class="card-link" data-i18n="link_open_tool">Open Calculator</a>
@@ -2445,7 +2485,7 @@
           <article class="series-card">
             <span class="status-badge" data-i18n="ser1_badge">Available Tool</span>
             <h3 data-i18n="ser1_t">API 653 Tank Bottom Thickness Screening</h3>
-            <p data-i18n="ser1_b">Unifies Table 4.4, Critical Zone §4.4.5.4 (2018 vs. July 2025 Add. 4), MFL Note 1, and Table 4.5 / API 650 Table 5.1a (SI) or 5.1b (USC) annular checks with deterministic Python-to-JS parity.</p>
+            <p data-i18n="ser1_b">Unifies Table 4.4, Critical Zone Sec. 4.4.5.4 (2018 vs. July 2025 Add. 4), MFL Note 1, and Table 4.5 / API 650 Table 5.1a (SI) or 5.1b (USC) annular checks with deterministic Python-to-JS parity.</p>
             <div class="card-links">
               <a href="#calculator" data-tool-jump="mrt" class="card-link" data-i18n="link_open_tool">Open Calculator</a>
               <a href="https://github.com/mahmoudkohlaendurance-cmd/tank-bottom-mrt-calculator" target="_blank" rel="noopener noreferrer" class="card-link" data-i18n="link_github_repo">GitHub Repository</a>
@@ -2519,7 +2559,7 @@
           <article class="series-card">
             <span class="status-badge status-upcoming" data-i18n="ser2_badge">In preparation / Draft</span>
             <h3 data-i18n="ser2_t">API 579-1 Level 3 FE-Based FAD (Method C)</h3>
-            <p data-i18n="ser2_b">Elastic-plastic vs. elastic J-integral extraction, reference load scaling, crack-tip mesh design, and §9G.3.8 contour convergence checks for complex geometries.</p>
+            <p data-i18n="ser2_b">Elastic-plastic vs. elastic J-integral extraction, reference load scaling, crack-tip mesh design, and Sec. 9G.3.8 contour convergence checks for complex geometries.</p>
           </article>
 
           <article class="series-card">

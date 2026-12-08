@@ -19,10 +19,45 @@
       nav_tips: "Worth Remembering",
       nav_notes: "Technical Notes",
       nav_about: "About",
-      hero_kicker: "Engineering Tools & Field Integrity Notes",
+      nav_tools: "Tools Library",
+      nav_field: "Field Notes",
+      nav_menu: "Menu",
+      nav_menu_close: "Close",
+      skip_main: "Skip to main content",
+      hero_kicker: "Fitness-for-Service Engineering",
       hero_title: "Mahmoud Kohla",
       hero_desc:
-        "Practical, code-faithful Fitness-for-Service and tank integrity tools designed for inspection engineers, reliability teams, and turnaround decision-making.",
+        "Clause-faithful screening tools for inspection engineers and reliability teams. Eight calculators today, on a workbench built to pass fifty without a new way to open a tool.",
+      hero_cta_tools: "Open Tools Library",
+      suite_kicker: "Four domains",
+      suite_title: "Engineering Suite",
+      suite_d1_t: "Part 9 Fracture & FAD",
+      suite_d1_c: "API 579-1 Para. 9.4.3.2 · Table 9.3 · Annex 9F Eq. (9F.44) · Para. 9.5 K_IH",
+      suite_d2_t: "Annex 2C & L_msd",
+      suite_d2_c: "Para. 5.4.2.2 Eq. (5.10) · Fig. 4.13 · Annex 2C Para. 2C.3.4 / 2C.5.7",
+      suite_d3_t: "Thermal & Local PWHT",
+      suite_d3_c: "AWS D10.10 Sec. 6.1.3 · NACE SP0472 · API 945 · NB-23 · UCS-56",
+      suite_d4_t: "API 653 Storage Tanks",
+      suite_d4_c: "API 653 Sec. 4.4.5 · Sec. 4.4.6 · Sec. 6.4.2 · Sec. 9.11.1.1 d) · Annex B",
+      pill_fad: "FAD & MPT",
+      pill_crack: "Crack Life",
+      pill_lmsd: "L_msd",
+      pill_nozzle: "Annex 2C",
+      pill_bakeout: "H2 Bake-Out",
+      pill_pwht: "Local PWHT",
+      pill_mrt: "Tank Bottom MRT",
+      pill_set: "Annex B Settlement",
+      tools_tag: "Workbench",
+      tools_title: "Tools Library",
+      tools_sub: "Eight screening calculators, grouped so the library can grow past fifty without a new navigation model.",
+      cat_all: "All ({n})",
+      cat_fracture: "Fracture & FAD",
+      cat_vessels: "Vessels & Nozzles",
+      cat_thermal: "Thermal & PWHT",
+      cat_tanks: "Storage Tanks",
+      search_label: "Search tools",
+      search_ph: "Search by code, equation, or damage mechanism, e.g. API 579, FAD, PWHT, Annex 2C, API 653...",
+      search_empty: "No tools match that search.",
       hero_cta_calc: "Open API 653 MRT Calculator",
       hero_cta_settlement: "Open Annex B Settlement Calculator",
       hero_cta_bakeout: "Open H2 Bake-Out Calculator",
@@ -35,7 +70,7 @@
       hero_stat_ffs: "API 579-1 FFS Assessments (L1-L3)",
       hero_stat_ed: "Ed. 5 Add. 1-4 (Thickness & Annex B Settlement)",
       tool_tab_mrt_t: "1. API 653 Tank Bottom MRT",
-      tool_tab_mrt_s: "§4.4.5.1 · Table 4.4 · §4.4.5.4 · §4.4.6 · §6.4.2",
+      tool_tab_mrt_s: "Sec. 4.4.5.1 · Table 4.4 · Sec. 4.4.5.4 · Sec. 4.4.6 · Sec. 6.4.2",
       tool_tab_set_t: "2. API 653 Annex B Settlement",
       tool_tab_set_s: "B.2.1 · B.3.2.1 Cosine · B.3.3 Bulge · B.3.4 Edge · 9.11.1.1 d)",
       tool_tab_bo_t: "3. Hydrogen Bake-Out (AWS D10.10)",
@@ -59,35 +94,35 @@
       preset_2: "Critical zone (2018 text)",
       preset_3: "Annular Ring (SG < 1.0)",
       grp_basis: "1. Code Basis, Units & Zone",
-      lbl_edition: "API 653 Edition Wording (§4.4.5.4)",
+      lbl_edition: "API 653 Edition Wording (Sec. 4.4.5.4)",
       opt_ed_2023: "API 653 Ed. 5, Add. 3 & Add. 4 (July 2025)",
       opt_ed_2018: "API 653 Ed. 5, Add. 1 (2018)",
       ed_hint_2023:
-        "Add. 3 and Add. 4 (July 2025): critical-zone minimum is the smaller of 3 mm (0.118 in.) or 50% of lower-shell tmin (§4.3.3.1), and not below 2.5 mm (0.10 in.). 3 mm is half of a 6 mm API 650 bottom excluding CA. Isolated pitting may use Table 4.4 when the tank engineer judges it does not affect integrity.",
+        "Add. 3 and Add. 4 (July 2025): critical-zone minimum is the smaller of 3 mm (0.118 in.) or 50% of lower-shell tmin (Sec. 4.3.3.1), and not below 2.5 mm (0.10 in.). 3 mm is half of a 6 mm API 650 bottom excluding CA. Isolated pitting may use Table 4.4 when the tank engineer judges it does not affect integrity.",
       ed_hint_2018:
         "Add. 1 (2018): Critical Zone min = max(2.5 mm, min(0.5 × (t0 − CA_orig), 0.5 × tmin_shell)).",
       lbl_units: "Unit System",
       lbl_zone: "Zone Type",
       opt_zone_bottom: "Bottom plate (Table 4.4)",
-      opt_zone_cz: "Critical zone (§4.4.5.4)",
-      opt_zone_ann: "Annular plate (§4.4.6)",
+      opt_zone_cz: "Critical zone (Sec. 4.4.5.4)",
+      opt_zone_ann: "Annular plate (Sec. 4.4.6)",
       grp_thk: "2. Thickness, Age & Interval",
-      lbl_t0: "Nominal t0",
-      lbl_rtip: "Min RTip (Product)",
-      lbl_rtbc: "Min RTbc (Soil)",
+      lbl_t0: "Nominal t<sub>0</sub>",
+      lbl_rtip: "Min RT<sub>ip</sub> (Product)",
+      lbl_rtbc: "Min RT<sub>bc</sub> (Soil)",
       lbl_age: "Bottom Age (yr)",
-      lbl_or: "Next Interval Or (yr)",
-      lbl_int_type: "Interval Type (§6.4.2)",
+      lbl_or: "Next Interval O<sub>r</sub> (yr)",
+      lbl_int_type: "Interval Type (Sec. 6.4.2)",
       opt_int_sub: "Subsequent",
-      opt_int_init: "Initial (§6.4.2.1.1)",
+      opt_int_init: "Initial (Sec. 6.4.2.1.1)",
       lbl_t44: "Table 4.4 Leak Detection / Containment / Lining",
       opt_t44_none: "No detection/containment - 2.54 mm (0.10 in.)",
       opt_t44_detect: "With detection/containment - 1.27 mm (0.05 in.)",
       opt_t44_lining: "Reinforced lining thicker than 1.27 mm (0.05 in.): remaining thickness 1.27 mm (0.05 in.)",
       grp_mit: "3. Coating, CP, MFL & Repairs",
       lbl_coat: "Internal Coating Life (yr)",
-      hint_coat: "If Coating Life ≥ Or, StPr = 0",
-      lbl_cp: "Effective Cathodic Protection (UPr = 0)",
+      hint_coat: "If Coating Life ≥ O<sub>r</sub>, StP<sub>r</sub> = 0",
+      lbl_cp: "Effective Cathodic Protection (UP<sub>r</sub> = 0)",
       lbl_rpb: "Release Prevention Barrier (30 yr cap vs 20 yr)",
       lbl_mfl_chk: "Floor scanned by MFL (4.4.5.1 Note 1)",
       lbl_mfl: "MFL Reporting Threshold",
@@ -95,16 +130,16 @@
       lbl_patch: "Patch Plate Thickness",
       lbl_rep_rate: "Repaired-Area Rate",
       grp_cz: "4. Critical Zone & Shell Parameters",
-      lbl_tmin_shell: "Lower Shell tmin (§4.3.3.1)",
-      lbl_t650: "API 650 t650 excl. CA",
+      lbl_tmin_shell: "Lower Shell t<sub>min</sub> (Sec. 4.3.3.1)",
+      lbl_t650: "API 650 t<sub>650</sub> excl. CA",
       lbl_ca_orig: "Original CA",
-      lbl_isolated: "Engineer judged isolated pitting does not affect integrity (§4.4.5.4, 2023)",
+      lbl_isolated: "Engineer judged isolated pitting does not affect integrity (Sec. 4.4.5.4, 2023)",
       grp_ann: "5. Annular Plate Parameters",
       lbl_sg: "Product Specific Gravity (SG)",
       lbl_ca_ann: "Specified Annular CA",
       lbl_D: "Tank Diameter D",
       lbl_H: "Design Liquid Level H",
-      lbl_tshell: "Course 1 Shell t_shell",
+      lbl_tshell: "Course 1 Shell t<sub>shell</sub>",
       lbl_interp: "Interpolate Table 4.5 on shell stress",
       lbl_t51: "API 650 Table 5.1a (SI) or 5.1b (USC), SG ≥ 1.0",
       res_title: "Evaluation Result",
@@ -113,11 +148,11 @@
       res_mrt: "Projected MRT at Next Inspection",
       res_limit: "Governing Minimum Limit",
       res_margin: "Thickness Margin (MRT − Limit)",
-      res_life: "Est. Remaining Life (Or,max)",
-      res_stpr: "Internal Rate StPr",
-      res_upr: "Soil-Side Rate UPr",
-      res_upr_basis: "UPr Basis",
-      res_interval: "Interval check (§6.4.2.2.1 subsequent, §6.4.2.1.1 initial)",
+      res_life: "Est. Remaining Life (O<sub>r,max</sub>)",
+      res_stpr: "Internal Rate StP<sub>r</sub>",
+      res_upr: "Soil-Side Rate UP<sub>r</sub>",
+      res_upr_basis: "UP<sub>r</sub> Basis",
+      res_interval: "Interval check (Sec. 6.4.2.2.1 subsequent, Sec. 6.4.2.1.1 initial)",
       res_stress: "Shell Stress (Table 4.5 Note b)",
       res_limits_hdr: "Checked Limits Breakdown",
       res_notes_hdr: "API 653 Engineering Notes & Scope",
@@ -244,22 +279,22 @@
       tips_sub: "Code points where screening sheets often leave the standard.",
       tip1_t: "Critical Zone & Averaging Ban",
       tip1_b:
-        "Within 75 mm (3 in.) of the inside shell edge, averaging bottom thickness is prohibited. Add. 1 (2018): 1/2 (t0 − CA). Add. 3/4 (2023/2025): the smaller of 3 mm (0.118 in.) or 50% of lower-shell tmin (§4.3.3.1), with a floor of 2.5 mm (0.10 in.). 3 mm is half of a 6 mm API 650 bottom excluding CA.",
+        "Within 75 mm (3 in.) of the inside shell edge, averaging bottom thickness is prohibited. Add. 1 (2018): 1/2 (t0 − CA). Add. 3/4 (2023/2025): the smaller of 3 mm (0.118 in.) or 50% of lower-shell tmin (Sec. 4.3.3.1), with a floor of 2.5 mm (0.10 in.). 3 mm is half of a 6 mm API 650 bottom excluding CA.",
       tip2_t: "Non-Welded Repairs Add Zero Steel",
       tip2_b:
-        "API 653 §4.4.5.6: coatings, caulking, epoxies, and bolting shall not be used to increase RTip or RTbc in the MRT calculation. Non-welded repairs (for example FRP or epoxy) do not add structural thickness (patch = 0).",
+        "API 653 Sec. 4.4.5.6: coatings, caulking, epoxies, and bolting shall not be used to increase RTip or RTbc in the MRT calculation. Non-welded repairs (for example FRP or epoxy) do not add structural thickness (patch = 0).",
       tip3_t: "Critical Zone Patch & Weld Limits",
       tip3_b:
-        "Welded lap patches inside the critical zone are capped at 6 mm (1/4 in.) under §9.11.1.2 a) and are prohibited under §9.11.1.2.2 if the covered plate at the internal shell-to-bottom weld toe will fall below §4.4.5/§4.4.6 minimums at the next inspection.",
+        "Welded lap patches inside the critical zone are capped at 6 mm (1/4 in.) under Sec. 9.11.1.2 a) and are prohibited under Sec. 9.11.1.2.2 if the covered plate at the internal shell-to-bottom weld toe will fall below Sec. 4.4.5/Sec. 4.4.6 minimums at the next inspection.",
       tip4_t: "Bulge & Depression Formula Units",
       tip4_b:
-        "In API 653 Annex B.3.3, the local bulge/depression limit is BB = 0.37R with BB in inches and R in feet, or BB = 0.031R when both are in millimetres. Never mix metres with 0.031R. Exceeding Annex B prohibits welded-on patches under §9.11.1.1 d).",
+        "In API 653 Annex B.3.3, the local bulge/depression limit is B<sub>B</sub> = 0.37R with B<sub>B</sub> in inches and R in feet, or B<sub>B</sub> = 0.031R when both are in millimetres. Never mix metres with 0.031R. Exceeding Annex B prohibits welded-on patches under Sec. 9.11.1.1 d).",
       tip5_t: "Level 3 FE J-Integral Convergence",
       tip5_b:
-        "For FE-based FAD (Method C), verify J-integral / K path independence across contours away from the crack-tip singularity and enforce elastic scaling Je = c·P^2 through the origin.",
+        "For FE-based FAD (Method C), verify J-integral / K path independence across contours away from the crack-tip singularity and enforce elastic scaling J<sub>e</sub> = c·P<sup>2</sup> through the origin.",
       tip6_t: "Mandatory Uncertainty Evaluation",
       tip6_b:
-        "API 579-1 Part 9 (§9.3.1.2 and §9.4.4.2) requires a sensitivity analysis, partial safety factors, or a probabilistic treatment in every Level 2 and Level 3 assessment to evaluate input uncertainties.",
+        "API 579-1 Part 9 (Sec. 9.3.1.2 and Sec. 9.4.4.2) requires a sensitivity analysis, partial safety factors, or a probabilistic treatment in every Level 2 and Level 3 assessment to evaluate input uncertainties.",
       notes_tag: "Knowledge Base & Publications",
       notes_title: "Technical Notes & LinkedIn Publications",
       notes_sub: "Verified published LinkedIn articles, engineering posts, and open-source tools, strictly code-based and anonymized.",
@@ -276,7 +311,7 @@
       ser1_badge: "Available Tool",
       ser1_t: "API 653 Tank Bottom Thickness Screening",
       ser1_b:
-        "Unifies Table 4.4, Critical Zone §4.4.5.4 (2018 vs. July 2025 Add. 4), MFL Note 1, and Table 4.5 / API 650 Table 5.1a (SI) or 5.1b (USC) annular checks with deterministic Python-to-JS parity.",
+        "Unifies Table 4.4, Critical Zone Sec. 4.4.5.4 (2018 vs. July 2025 Add. 4), MFL Note 1, and Table 4.5 / API 650 Table 5.1a (SI) or 5.1b (USC) annular checks with deterministic Python-to-JS parity.",
       ser_set_badge: "Available Tool",
       ser_set_t: "API 653 Annex B Tank Settlement Screening",
       ser_set_b:
@@ -429,11 +464,11 @@
       ser2_badge: "In preparation / Draft",
       ser2_t: "API 579-1 Level 3 FE-Based FAD (Method C)",
       ser2_b:
-        "Elastic-plastic vs. elastic J-integral extraction, reference load scaling, crack-tip mesh design, and §9G.3.8 contour convergence checks for complex geometries.",
+        "Elastic-plastic vs. elastic J-integral extraction, reference load scaling, crack-tip mesh design, and Sec. 9G.3.8 contour convergence checks for complex geometries.",
       ser3_badge: "In preparation / Draft",
       ser3_t: "Part 5 LTA, Part 4 General Metal Loss & Annex 9F",
       ser3_b:
-        "Practical checks on Remaining Strength Factor (RSF), Folias factor Mt, Master Curve lower-bound KIc, and avoiding common spreadsheet sign/unit traps.",
+        "Practical checks on Remaining Strength Factor (RSF), Folias factor M<sub>t</sub>, Master Curve lower-bound K<sub>Ic</sub>, and avoiding common spreadsheet sign/unit traps.",
       about_tag: "Credentials & Experience",
       about_title: "About & Certifications",
       about_sub:
@@ -455,13 +490,13 @@
         "Thicknesses, rates, and dimensions cannot be negative. Age, Or, nominal thickness, shell thickness, diameter, liquid level, specific gravity, and t650 must be greater than zero when they are filled. For an annular plate with SG below 1.0, H must be greater than 1 ft (0.3048 m).",
       msg_mfl_missing: "MFL is checked, so the reporting threshold is required (4.4.5.1 Note 1).",
       msg_t650_warn:
-        "§4.4.5.4 prints this term as 3 mm (0.118 in.), which is half of a 6 mm API 650 bottom excluding CA. A t650 below 6 mm is valid only when the API 650 required bottom thickness excluding CA truly is below 6 mm.",
+        "Sec. 4.4.5.4 prints this term as 3 mm (0.118 in.), which is half of a 6 mm API 650 bottom excluding CA. A t650 below 6 mm is valid only when the API 650 required bottom thickness excluding CA truly is below 6 mm.",
       msg_nolimit: "No limit (zero corrosion rate)",
       msg_coated: "coated (StPr = 0)",
       note_nonwelded:
-        "API 653 §4.4.5.6: coatings, caulking, epoxies, and bolting shall not be used to increase RTip or RTbc in the MRT calculation. Non-welded repairs do not add structural thickness (patch = 0).",
+        "API 653 Sec. 4.4.5.6: coatings, caulking, epoxies, and bolting shall not be used to increase RTip or RTbc in the MRT calculation. Non-welded repairs do not add structural thickness (patch = 0).",
       note_911:
-        "API 653 §9.11.1.2 a) / §9.11.1.2.2: Critical-zone welded patches are restricted (max 6 mm / 1/4 in. plate and weld-toe thickness rules).",
+        "API 653 Sec. 9.11.1.2 a) / Sec. 9.11.1.2.2: Critical-zone welded patches are restricted (max 6 mm / 1/4 in. plate and weld-toe thickness rules).",
       ser4_badge: "Published on LinkedIn",
       ser4_t: "Evaluating Storage Tank Bottom Thickness Under API 653: Three Field Cases (Part 1)",
       ser4_b:
@@ -469,7 +504,7 @@
       ser5_badge: "Published on LinkedIn",
       ser5_t: "When Thickness Is Not Enough: How API 653 Annex B Settlement Rules Decide Tank Bottom Repairs (Part 2)",
       ser5_b:
-        "Part 2 companion note on Annex B.3.3 bulge and depression units, edge settlement NDT triggers, and how settlement limits govern welded patch eligibility under §9.11.1.1 d).",
+        "Part 2 companion note on Annex B.3.3 bulge and depression units, edge settlement NDT triggers, and how settlement limits govern welded patch eligibility under Sec. 9.11.1.1 d).",
       verdict_pass: "PASS",
       verdict_fail: "FAIL",
       verdict_exceeds: "EXCEEDS CAP",
@@ -495,9 +530,9 @@
       checklist_ui:
         "Not calculated here: settlement (Annex B), critical-zone patch limits (9.11.1.1 / 9.11.1.2), leak detection verification, CP survey.",
       lim_t44: "Table 4.4",
-      lim_cz: "§4.4.5.4 Critical Zone",
-      lim_t45: "§4.4.6.2 Table 4.5 + CA",
-      lim_t51: "§4.4.6.3 API 650 Table 5.1a/5.1b + CA",
+      lim_cz: "Sec. 4.4.5.4 Critical Zone",
+      lim_t45: "Sec. 4.4.6.2 Table 4.5 + CA",
+      lim_t51: "Sec. 4.4.6.3 API 650 Table 5.1a/5.1b + CA",
       ser_noz_badge: "Available Tool",
       ser_noz_t: "API 579-1 Nozzle L_msd & Annex 2C Area Replacement",
       ser_noz_b: "Near-nozzle L_msd & Figure 4.13 classifier (Para. 4.4.3.3), vessel nozzle Eqs. (2C.91)-(2C.138) + weld load paths + iterative MAWP (Para. 2C.3.4), and piping branch Para. 2C.5.7.",
@@ -902,10 +937,45 @@
       nav_tips: "نقاط مهمة للفحص",
       nav_notes: "ملاحظات فنية",
       nav_about: "الاعتمادات والخبرة",
-      hero_kicker: "أدوات هندسية وملاحظات ميدانية لسلامة الأصول",
+      nav_tools: "مكتبة الأدوات",
+      nav_field: "ملاحظات ميدانية",
+      nav_menu: "القائمة",
+      nav_menu_close: "إغلاق",
+      skip_main: "تخطي إلى المحتوى الرئيسي",
+      hero_kicker: "هندسة الصلاحية للخدمة",
       hero_title: "محمود كحلة",
       hero_desc:
-        "أدوات عملية دقيقة ومطابقة للمواصفات في مجال Fitness-for-Service وسلامة الخزانات، مصممة لمهندسي الفحص والموثوقية واتخاذ القرار أثناء الصيانة.",
+        "أدوات فحص مطابقة لبنود الكود لمهندسي التفتيش والموثوقية. ثماني حاسبات اليوم، على طاولة عمل جاهزة لتجاوز خمسين أداة دون تغيير طريقة فتح الأداة.",
+      hero_cta_tools: "افتح مكتبة الأدوات",
+      suite_kicker: "أربعة مجالات",
+      suite_title: "الحزمة الهندسية",
+      suite_d1_t: "Part 9 الكسر و FAD",
+      suite_d1_c: "API 579-1 Para. 9.4.3.2 · Table 9.3 · Annex 9F Eq. (9F.44) · Para. 9.5 K_IH",
+      suite_d2_t: "Annex 2C و L_msd",
+      suite_d2_c: "Para. 5.4.2.2 Eq. (5.10) · Fig. 4.13 · Annex 2C Para. 2C.3.4 / 2C.5.7",
+      suite_d3_t: "الحراريات و PWHT الموضعي",
+      suite_d3_c: "AWS D10.10 Sec. 6.1.3 · NACE SP0472 · API 945 · NB-23 · UCS-56",
+      suite_d4_t: "خزانات API 653",
+      suite_d4_c: "API 653 Sec. 4.4.5 · Sec. 4.4.6 · Sec. 6.4.2 · Sec. 9.11.1.1 d) · Annex B",
+      pill_fad: "FAD و MPT",
+      pill_crack: "عمر الشرخ",
+      pill_lmsd: "L_msd",
+      pill_nozzle: "Annex 2C",
+      pill_bakeout: "إزالة الهيدروجين",
+      pill_pwht: "PWHT موضعي",
+      pill_mrt: "سمك قاع الخزان",
+      pill_set: "هبوط Annex B",
+      tools_tag: "طاولة العمل",
+      tools_title: "مكتبة الأدوات",
+      tools_sub: "ثماني حاسبات فحص، مجمّعة بحيث تكبر المكتبة إلى ما بعد خمسين أداة دون نموذج تنقل جديد.",
+      cat_all: "الكل ({n})",
+      cat_fracture: "الكسر و FAD",
+      cat_vessels: "الأوعية والفوهات",
+      cat_thermal: "الحراريات و PWHT",
+      cat_tanks: "خزانات التخزين",
+      search_label: "بحث في الأدوات",
+      search_ph: "ابحث بالكود أو المعادلة أو آلية التلف، مثل API 579 أو FAD أو PWHT أو Annex 2C أو API 653...",
+      search_empty: "لا توجد أداة تطابق هذا البحث.",
       hero_cta_calc: "افتح حاسبة API 653 MRT",
       hero_cta_settlement: "افتح حاسبة هبوط القاع (Annex B)",
       hero_cta_bakeout: "افتح حاسبة إزالة الهيدروجين",
@@ -918,7 +988,7 @@
       hero_stat_ffs: "تقييم API 579-1 FFS (Levels 1-3)",
       hero_stat_ed: "Ed. 5 Add. 1-4 (السمك وهبوط Annex B)",
       tool_tab_mrt_t: "1. حاسبة API 653 Tank Bottom MRT",
-      tool_tab_mrt_s: "§4.4.5.1 · Table 4.4 · §4.4.5.4 · §4.4.6 · §6.4.2",
+      tool_tab_mrt_s: "Sec. 4.4.5.1 · Table 4.4 · Sec. 4.4.5.4 · Sec. 4.4.6 · Sec. 6.4.2",
       tool_tab_set_t: "2. حاسبة هبوط القاع API 653 Annex B",
       tool_tab_set_s: "B.2.1 · B.3.2.1 Cosine · B.3.3 Bulge · B.3.4 Edge · 9.11.1.1 d)",
       tool_tab_bo_t: "3. حاسبة إزالة الهيدروجين (AWS D10.10)",
@@ -942,35 +1012,35 @@
       preset_2: "Critical Zone (صياغة 2018)",
       preset_3: "Annular Ring (SG < 1.0)",
       grp_basis: "1. مرجعية الكود والوحدات والمنطقة",
-      lbl_edition: "صياغة إصدار API 653 (§4.4.5.4)",
+      lbl_edition: "صياغة إصدار API 653 (Sec. 4.4.5.4)",
       opt_ed_2023: "API 653 Ed. 5, Add. 3 & Add. 4 (July 2025)",
       opt_ed_2018: "API 653 Ed. 5, Add. 1 (2018)",
       ed_hint_2023:
-        "إصدار Add. 3 و Add. 4 (July 2025): حد Critical Zone هو الأصغر بين \u20663 mm (0.118 in.)\u2069 أو \u206650%\u2069 من tmin للمسار السفلي (§4.3.3.1)، وبحد أدنى \u20662.5 mm (0.10 in.)\u2069. قيمة \u20663 mm\u2069 هي نصف سمك قاع API 650 البالغ \u20666 mm\u2069 بدون CA. يجوز استخدام Table 4.4 إذا حكم مهندس الخزان أن isolated pitting لا تؤثر على السلامة.",
+        "إصدار Add. 3 و Add. 4 (July 2025): حد Critical Zone هو الأصغر بين \u20663 mm (0.118 in.)\u2069 أو \u206650%\u2069 من tmin للمسار السفلي (Sec. 4.3.3.1)، وبحد أدنى \u20662.5 mm (0.10 in.)\u2069. قيمة \u20663 mm\u2069 هي نصف سمك قاع API 650 البالغ \u20666 mm\u2069 بدون CA. يجوز استخدام Table 4.4 إذا حكم مهندس الخزان أن isolated pitting لا تؤثر على السلامة.",
       ed_hint_2018:
         "إصدار Add. 1 (2018): حد Critical Zone = \u2066max(2.5 mm, min(0.5 × (t0 − CA_orig), 0.5 × tmin_shell))\u2069.",
       lbl_units: "نظام الوحدات",
       lbl_zone: "نوع المنطقة (Zone Type)",
       opt_zone_bottom: "Bottom plate (Table 4.4)",
-      opt_zone_cz: "Critical zone (§4.4.5.4)",
-      opt_zone_ann: "Annular plate (§4.4.6)",
+      opt_zone_cz: "Critical zone (Sec. 4.4.5.4)",
+      opt_zone_ann: "Annular plate (Sec. 4.4.6)",
       grp_thk: "2. السمك والعمر وفترة الفحص",
-      lbl_t0: "السمك الاسمي t0",
-      lbl_rtip: "أقل RTip (Product side)",
-      lbl_rtbc: "أقل RTbc (Soil side)",
+      lbl_t0: "السمك الاسمي t<sub>0</sub>",
+      lbl_rtip: "أقل RT<sub>ip</sub> (Product side)",
+      lbl_rtbc: "أقل RT<sub>bc</sub> (Soil side)",
       lbl_age: "عمر القاع Age (سنة)",
-      lbl_or: "الفترة القادمة Or (سنة)",
-      lbl_int_type: "نوع الفترة (§6.4.2)",
+      lbl_or: "الفترة القادمة O<sub>r</sub> (سنة)",
+      lbl_int_type: "نوع الفترة (Sec. 6.4.2)",
       opt_int_sub: "Subsequent (دورية)",
-      opt_int_init: "Initial (§6.4.2.1.1 - أولية)",
+      opt_int_init: "Initial (Sec. 6.4.2.1.1 - أولية)",
       lbl_t44: "خيارات Table 4.4 (Leak Detection / Containment / Lining)",
       opt_t44_none: "No detection/containment - 2.54 mm (0.10 in.)",
       opt_t44_detect: "With detection/containment - 1.27 mm (0.05 in.)",
       opt_t44_lining: "بطانة مسلحة أسمك من \u20661.27 mm (0.05 in.)\u2069: السمك المتبقي \u20661.27 mm (0.05 in.)\u2069",
       grp_mit: "3. الطلاء و CP و MFL والإصلاحات",
       lbl_coat: "عمر الطلاء الداخلي Coating Life (سنة)",
-      hint_coat: "إذا كان \u2066Coating Life ≥ Or\u2069 فإن \u2066StPr = 0\u2069",
-      lbl_cp: "حماية كاثودية فعالة Effective CP (UPr = 0)",
+      hint_coat: "إذا كان \u2066Coating Life ≥ O<sub>r</sub>\u2069 فإن \u2066StP<sub>r</sub> = 0\u2069",
+      lbl_cp: "حماية كاثودية فعالة Effective CP (UP<sub>r</sub> = 0)",
       lbl_rpb: "وجود Release Prevention Barrier (سقف 30 سنة بدل 20)",
       lbl_mfl_chk: "تم مسح القاع بـ MFL (4.4.5.1 Note 1)",
       lbl_mfl: "حد حساسية MFL Threshold",
@@ -978,16 +1048,16 @@
       lbl_patch: "سمك الرقعة Patch Thickness",
       lbl_rep_rate: "معدل تآكل منطقة الإصلاح Repaired Rate",
       grp_cz: "4. معاملات Critical Zone والـ Shell",
-      lbl_tmin_shell: "الحد الأدنى لسمك Course 1 tmin_shell (§4.3.3.1)",
-      lbl_t650: "سمك API 650 t650 بدون CA",
+      lbl_tmin_shell: "الحد الأدنى لسمك Course 1 t<sub>min</sub> (Sec. 4.3.3.1)",
+      lbl_t650: "سمك API 650 t<sub>650</sub> بدون CA",
       lbl_ca_orig: "سماحية التآكل الأصلية Original CA",
-      lbl_isolated: "حكم مهندس الخزان أن isolated pitting لا تؤثر على السلامة (§4.4.5.4, 2023)",
+      lbl_isolated: "حكم مهندس الخزان أن isolated pitting لا تؤثر على السلامة (Sec. 4.4.5.4, 2023)",
       grp_ann: "5. معاملات Annular Plate",
       lbl_sg: "الكثافة النوعية للمنتج SG",
       lbl_ca_ann: "سماحية التآكل المحددة CA_annular",
       lbl_D: "قطر الخزان D",
       lbl_H: "ارتفاع السائل التصميمي H",
-      lbl_tshell: "سمك Course 1 Shell t_shell",
+      lbl_tshell: "سمك Course 1 Shell t<sub>shell</sub>",
       lbl_interp: "تطبيق Interpolation في Table 4.5 حسب إجهاد الـ Shell",
       lbl_t51: "سمك API 650 Table 5.1a (SI) أو 5.1b (USC) عند \u2066SG ≥ 1.0\u2069",
       res_title: "نتيجة التقييم",
@@ -996,11 +1066,11 @@
       res_mrt: "السمك المتوقع MRT عند الفحص القادم",
       res_limit: "الحد الأدنى الحاكم (Governing Limit)",
       res_margin: "الهامش (MRT − Limit)",
-      res_life: "العمر المتبقي التقديري (Or,max)",
-      res_stpr: "معدل التآكل الداخلي StPr",
-      res_upr: "معدل تآكل التربة UPr",
-      res_upr_basis: "أساس حساب UPr",
-      res_interval: "فحص الفترة (§6.4.2.2.1 اللاحقة، §6.4.2.1.1 الأولية)",
+      res_life: "العمر المتبقي التقديري (O<sub>r,max</sub>)",
+      res_stpr: "معدل التآكل الداخلي StP<sub>r</sub>",
+      res_upr: "معدل تآكل التربة UP<sub>r</sub>",
+      res_upr_basis: "أساس حساب UP<sub>r</sub>",
+      res_interval: "فحص الفترة (Sec. 6.4.2.2.1 اللاحقة، Sec. 6.4.2.1.1 الأولية)",
       res_stress: "إجهاد الـ Shell (Table 4.5 Note b)",
       res_limits_hdr: "تفصيل الحدود التي تم فحصها",
       res_notes_hdr: "ملاحظات API 653 ونطاق الحساب",
@@ -1127,22 +1197,22 @@
       tips_sub: "تفاصيل دقيقة في API 653 و API 579-1 غالباً ما تسبب أخطاء في جداول الحساب المعتادة.",
       tip1_t: "منطقة Critical Zone ومنع حساب المتوسط",
       tip1_b:
-        "داخل مسافة \u206675 mm (3 in.)\u2069 من الحافة الداخلية للـ Shell يُمنع حساب متوسط سمك الألواح. Add. 1 (2018): \u20661/2 (t0 − CA)\u2069. Add. 3/4 (2023/2025): الأصغر بين \u20663 mm (0.118 in.)\u2069 أو \u206650%\u2069 من tmin للمسار السفلي (§4.3.3.1)، بحد أدنى \u20662.5 mm (0.10 in.)\u2069. قيمة \u20663 mm\u2069 هي نصف سمك قاع API 650 البالغ \u20666 mm\u2069 بدون CA.",
+        "داخل مسافة \u206675 mm (3 in.)\u2069 من الحافة الداخلية للـ Shell يُمنع حساب متوسط سمك الألواح. Add. 1 (2018): \u20661/2 (t0 − CA)\u2069. Add. 3/4 (2023/2025): الأصغر بين \u20663 mm (0.118 in.)\u2069 أو \u206650%\u2069 من tmin للمسار السفلي (Sec. 4.3.3.1)، بحد أدنى \u20662.5 mm (0.10 in.)\u2069. قيمة \u20663 mm\u2069 هي نصف سمك قاع API 650 البالغ \u20666 mm\u2069 بدون CA.",
       tip2_t: "الإصلاحات غير الملحومة لا تضيف سمكاً إنشائياً",
       tip2_b:
-        "API 653 §4.4.5.6: الطلاء ومواد الحشو (caulking) وepoxy والربط بالمسامير لا تُستخدم لزيادة RTip أو RTbc في حساب MRT. الإصلاحات غير الملحومة لا تضيف سمكاً إنشائياً (patch = 0).",
+        "API 653 Sec. 4.4.5.6: الطلاء ومواد الحشو (caulking) وepoxy والربط بالمسامير لا تُستخدم لزيادة RTip أو RTbc في حساب MRT. الإصلاحات غير الملحومة لا تضيف سمكاً إنشائياً (patch = 0).",
       tip3_t: "قيود رقع اللحام داخل Critical Zone",
       tip3_b:
-        "رقع اللحام داخل Critical Zone حدها الأقصى 6 mm (1/4 in.) وفق §9.11.1.2 a)، وتُمنع وفق §9.11.1.2.2 إذا كان سمك اللوح المغطى عند toe لحام الـ shell-to-bottom سينزل عن حدود §4.4.5/§4.4.6 عند الفحص القادم.",
+        "رقع اللحام داخل Critical Zone حدها الأقصى 6 mm (1/4 in.) وفق Sec. 9.11.1.2 a)، وتُمنع وفق Sec. 9.11.1.2.2 إذا كان سمك اللوح المغطى عند toe لحام الـ shell-to-bottom سينزل عن حدود Sec. 4.4.5/Sec. 4.4.6 عند الفحص القادم.",
       tip4_t: "وحدات معادلة Bulge و Depression (B.3.3)",
       tip4_b:
-        "في API 653 Annex B.3.3 الحد المسموح للـ bulge أو depression هو \u2066BB = 0.37R\u2069 (حيث BB بالـ in. و R بالـ ft) أو \u2066BB = 0.031R\u2069 (كلاهما بالـ mm). لا تخلط الأمتار مع \u20660.031R\u2069. وتجاوز حدود Annex B يمنع رقع اللحام وفق §9.11.1.1 d).",
+        "في API 653 Annex B.3.3 الحد المسموح للـ bulge أو depression هو \u2066B<sub>B</sub> = 0.37R\u2069 (حيث B<sub>B</sub> بالـ in. و R بالـ ft) أو \u2066B<sub>B</sub> = 0.031R\u2069 (كلاهما بالـ mm). لا تخلط الأمتار مع \u20660.031R\u2069. وتجاوز حدود Annex B يمنع رقع اللحام وفق Sec. 9.11.1.1 d).",
       tip5_t: "تقارب المسارات في Level 3 FE J-Integral",
       tip5_b:
-        "في تحليل FAD بالـ FEA (Method C) تحقق من ثبات J-integral / K عبر المسارات بعيداً عن crack-tip singularity وتأكد من تناسب Je = c·P^2 ماراً بنقطة الأصل وفق §9G.3.8.",
+        "في تحليل FAD بالـ FEA (Method C) تحقق من ثبات J-integral / K عبر المسارات بعيداً عن crack-tip singularity وتأكد من تناسب J<sub>e</sub> = c·P<sup>2</sup> ماراً بنقطة الأصل وفق Sec. 9G.3.8.",
       tip6_t: "إلزامية تقييم عدم اليقين في Part 9",
       tip6_b:
-        "يُلزم API 579-1 Part 9 (§9.3.1.2 و §9.4.4.2) باستخدام sensitivity analysis أو partial safety factors أو probabilistic treatment في كل تقييم Level 2 و Level 3 لتقييم عدم اليقين في المدخلات.",
+        "يُلزم API 579-1 Part 9 (Sec. 9.3.1.2 و Sec. 9.4.4.2) باستخدام sensitivity analysis أو partial safety factors أو probabilistic treatment في كل تقييم Level 2 و Level 3 لتقييم عدم اليقين في المدخلات.",
       notes_tag: "قاعدة المعرفة والمنشورات",
       notes_title: "ملاحظات فنية ومنشورات LinkedIn",
       notes_sub: "مقالات وبوستات LinkedIn المنشورة وأدوات التحقق مفتوحة المصدر، مبنية بالكامل على الأكواد الهندسية دون أي بيانات تعريفية.",
@@ -1159,7 +1229,7 @@
       ser1_badge: "أداة متاحة",
       ser1_t: "فحص سمك قاع الخزان وفق API 653",
       ser1_b:
-        "تجمع بين Table 4.4 و Critical Zone §4.4.5.4 (2018 مقابل Add. 4 July 2025) و MFL Note 1 وفحص Annular (Table 4.5 / API 650 Table 5.1a أو 5.1b) بتطابق كامل بين Python و JavaScript.",
+        "تجمع بين Table 4.4 و Critical Zone Sec. 4.4.5.4 (2018 مقابل Add. 4 July 2025) و MFL Note 1 وفحص Annular (Table 4.5 / API 650 Table 5.1a أو 5.1b) بتطابق كامل بين Python و JavaScript.",
       ser_set_badge: "أداة متاحة",
       ser_set_t: "فحص هبوط قاع الخزان وفق API 653 Annex B",
       ser_set_b:
@@ -1312,11 +1382,11 @@
       ser2_badge: "قيد الإعداد / مسودة",
       ser2_t: "منحنى FAD بالـ FEA في API 579-1 Level 3 (Method C)",
       ser2_b:
-        "استخراج J-integral المرن واللدن، ومعايرة حمل المرجع، وتصميم شبكة طرف الشرخ، وفحص تقارب المسارات §9G.3.8 للأشكال الهندسية المعقدة.",
+        "استخراج J-integral المرن واللدن، ومعايرة حمل المرجع، وتصميم شبكة طرف الشرخ، وفحص تقارب المسارات Sec. 9G.3.8 للأشكال الهندسية المعقدة.",
       ser3_badge: "قيد الإعداد / مسودة",
       ser3_t: "فحص Part 5 LTA و Part 4 General Metal Loss و Annex 9F",
       ser3_b:
-        "مراجعات عملية لمعامل RSF ومعامل Folias (Mt) وحدود Master Curve KIc وتجنب الأخطاء الشائعة في الوحدات والإشارات.",
+        "مراجعات عملية لمعامل RSF ومعامل Folias (M<sub>t</sub>) وحدود Master Curve K<sub>Ic</sub> وتجنب الأخطاء الشائعة في الوحدات والإشارات.",
       about_tag: "الاعتمادات والخبرة",
       about_title: "نبذة والشهادات المهنية",
       about_sub:
@@ -1338,13 +1408,13 @@
         "لا يجوز أن تكون السموك أو المعدلات أو الأبعاد سالبة. العمر Or والسمك الاسمي وسمك الـ shell والقطر ومنسوب السائل وSG وt650 يجب أن تكون أكبر من صفر عندما تُملأ. للوح الـ annular عند SG أقل من 1.0 يجب أن يكون H أكبر من 1 ft (0.3048 m).",
       msg_mfl_missing: "تم تفعيل MFL، لذلك حد الإبلاغ مطلوب (4.4.5.1 Note 1).",
       msg_t650_warn:
-        "تنص §4.4.5.4 على هذا الحد بقيمة 3 mm (0.118 in.)، وهي نصف سمك قاع API 650 البالغ 6 mm بدون CA. قيمة t650 الأقل من 6 mm صحيحة فقط إذا كان السمك المطلوب وفق API 650 بدون CA أقل من 6 mm فعلاً.",
+        "تنص Sec. 4.4.5.4 على هذا الحد بقيمة 3 mm (0.118 in.)، وهي نصف سمك قاع API 650 البالغ 6 mm بدون CA. قيمة t650 الأقل من 6 mm صحيحة فقط إذا كان السمك المطلوب وفق API 650 بدون CA أقل من 6 mm فعلاً.",
       msg_nolimit: "لا يوجد حد (معدل التآكل = 0)",
       msg_coated: "مطلي (StPr = 0)",
       note_nonwelded:
-        "API 653 §4.4.5.6: الطلاء ومواد الحشو (caulking) وepoxy والربط بالمسامير لا تُستخدم لزيادة RTip أو RTbc في حساب MRT. الإصلاحات غير الملحومة لا تضيف سمكاً إنشائياً (patch = 0).",
+        "API 653 Sec. 4.4.5.6: الطلاء ومواد الحشو (caulking) وepoxy والربط بالمسامير لا تُستخدم لزيادة RTip أو RTbc في حساب MRT. الإصلاحات غير الملحومة لا تضيف سمكاً إنشائياً (patch = 0).",
       note_911:
-        "API 653 §9.11.1.2 a) / §9.11.1.2.2: رقع اللحام داخل Critical Zone مقيدة بحد أقصى 6 mm (1/4 in.) وقواعد سمك اللوح عند toe لحام الـ shell-to-bottom.",
+        "API 653 Sec. 9.11.1.2 a) / Sec. 9.11.1.2.2: رقع اللحام داخل Critical Zone مقيدة بحد أقصى 6 mm (1/4 in.) وقواعد سمك اللوح عند toe لحام الـ shell-to-bottom.",
       ser4_badge: "منشور على LinkedIn",
       ser4_t: "تقييم سمك قاع الخزان وفق API 653: ثلاث حالات ميدانية (الجزء الأول)",
       ser4_b:
@@ -1352,7 +1422,7 @@
       ser5_badge: "منشور على LinkedIn",
       ser5_t: "حين لا يكفي السمك: كيف تقرر قواعد الهبوط في API 653 Annex B إصلاح قاع الخزان (الجزء الثاني)",
       ser5_b:
-        "الجزء الثاني حول وحدات الانتفاخ والانخفاض في Annex B.3.3 ومؤشرات NDT لهبوط الحافة وكيف تحكم حدود الهبوط أهلية رقع اللحام وفق §9.11.1.1 d).",
+        "الجزء الثاني حول وحدات الانتفاخ والانخفاض في Annex B.3.3 ومؤشرات NDT لهبوط الحافة وكيف تحكم حدود الهبوط أهلية رقع اللحام وفق Sec. 9.11.1.1 d).",
       verdict_pass: "مقبول",
       verdict_fail: "غير مقبول",
       verdict_exceeds: "يتجاوز السقف",
@@ -1375,9 +1445,9 @@
       note_ann: "Annular plate: تقييم الزلازل غير مشمول (4.4.6.4)، وهبوط الأساسات غير مشمول (ملاحظة Table 4.5 وAnnex B).",
       checklist_ui: "غير محسوب هنا: الهبوط (Annex B)، وحدود رقع Critical Zone (9.11.1.1 / 9.11.1.2)، والتحقق من كشف التسرب، ومسح CP.",
       lim_t44: "Table 4.4",
-      lim_cz: "§4.4.5.4 Critical Zone",
-      lim_t45: "§4.4.6.2 Table 4.5 + CA",
-      lim_t51: "§4.4.6.3 API 650 Table 5.1a/5.1b + CA",
+      lim_cz: "Sec. 4.4.5.4 Critical Zone",
+      lim_t45: "Sec. 4.4.6.2 Table 4.5 + CA",
+      lim_t51: "Sec. 4.4.6.3 API 650 Table 5.1a/5.1b + CA",
       ser_noz_badge: "أداة متاحة",
       ser_noz_t: "حاسبة API 579-1 لفوهات الأوعية والأنابيب L_msd و Annex 2C",
       ser_noz_b: "تصنيف القرب من الفوهة L_msd وصندوق الشكل 4.13 (Para. 4.4.3.3)، ومعادلات الفوهات (2C.91)-(2C.138) ومسارات اللحام وحساب MAWP التكراري (Para. 2C.3.4) وفروع الأنابيب Para. 2C.5.7.",
@@ -1797,6 +1867,32 @@
     return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
   }
 
+  function setI18nHtml(el, value) {
+    if (!/<\/?(?:sub|sup)\b/i.test(value)) {
+      el.textContent = value;
+      return;
+    }
+    const template = document.createElement("template");
+    template.innerHTML = value;
+    const frag = document.createDocumentFragment();
+    function copySafe(source, target) {
+      Array.from(source.childNodes).forEach((child) => {
+        if (child.nodeType === 3) {
+          target.appendChild(document.createTextNode(child.textContent));
+        } else if (child.nodeType === 1 && (child.tagName === "SUB" || child.tagName === "SUP")) {
+          const clean = document.createElement(child.tagName.toLowerCase());
+          target.appendChild(clean);
+          copySafe(child, clean);
+        } else if (child.nodeType === 1) {
+          copySafe(child, target);
+        }
+      });
+    }
+    copySafe(template.content, frag);
+    while (el.firstChild) el.removeChild(el.firstChild);
+    el.appendChild(frag);
+  }
+
   function numVal(id) {
     const el = $(id);
     if (!el || el.value === "") return null;
@@ -1815,9 +1911,26 @@
     document.querySelectorAll("[data-i18n]").forEach((el) => {
       const key = el.getAttribute("data-i18n");
       if (I18N[currentLang][key] !== undefined) {
-        el.textContent = I18N[currentLang][key];
+        let value = I18N[currentLang][key];
+        if (value.indexOf("{n}") !== -1) {
+          value = value.replace("{n}", String(document.querySelectorAll(".tool-tab[data-tool]").length));
+        }
+        setI18nHtml(el, value);
       }
     });
+
+    document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+      const key = el.getAttribute("data-i18n-placeholder");
+      if (I18N[currentLang][key] !== undefined) {
+        el.setAttribute("placeholder", I18N[currentLang][key]);
+      }
+    });
+
+    const menuBtn = $("menuToggle");
+    if (menuBtn && menuBtn.getAttribute("aria-expanded") === "true") {
+      const label = menuBtn.querySelector("[data-i18n='nav_menu']");
+      if (label) setI18nHtml(label, t("nav_menu_close"));
+    }
 
     updateEditionHint();
     recalculate();
@@ -1856,10 +1969,134 @@
     Object.keys(panels).forEach((k) => {
       if (panels[k]) panels[k].classList.toggle("hidden", k !== active);
       if (tabs[k]) {
-        tabs[k].classList.toggle("active", k === active);
-        tabs[k].setAttribute("aria-selected", String(k === active));
+        const on = k === active;
+        tabs[k].classList.toggle("active", on);
+        tabs[k].setAttribute("aria-selected", String(on));
+        if (!tabs[k].classList.contains("is-filtered")) tabs[k].tabIndex = on ? 0 : -1;
       }
     });
+  }
+
+  const TOOL_TEXT_KEYS = {
+    mrt: ["tool_tab_mrt_t", "tool_tab_mrt_s"],
+    settlement: ["tool_tab_set_t", "tool_tab_set_s"],
+    bakeout: ["tool_tab_bo_t", "tool_tab_bo_s"],
+    lmsd: ["tool_tab_lm_t", "tool_tab_lm_s"],
+    nozzle: ["tool_tab_noz_t", "tool_tab_noz_s"],
+    pwht: ["tool_tab_pw_t", "tool_tab_pw_s"],
+    fad: ["tool_tab_fad_t", "tool_tab_fad_s"],
+    cracklife: ["tool_tab_cl_t", "tool_tab_cl_s"],
+  };
+
+  const TOOL_SEARCH_EXTRA = {
+    mrt: "api 653 tank bottom corrosion metal loss soil product critical zone annular remaining thickness mrt قاع خزان تآكل سمك",
+    settlement: "api 653 annex b settlement bulge depression edge cosine out-of-plane distortion هبوط انتفاخ حافة",
+    bakeout: "hydrogen bake-out bakeout hic sohic delayed cracking aws d10.10 nace sp0296 api 945 هيدروجين تحميص",
+    lmsd: "api 579 l_msd lmsd metal loss screening distance discontinuity nozzle flowchart مسافة فقد معدن",
+    nozzle: "annex 2c nozzle mawp area replacement weld strength set-in set-on branch reinforcement فوهة",
+    pwht: "local pwht post weld heat treatment gradient soak band nace sp0472 wrc 452 ucs-56 nb-23 thermal معالجة حرارية",
+    fad: "fad failure assessment diagram api 579 part 9 fracture toughness mpt phi kr lr option a كسر متانة",
+    cracklife: "crack remaining life paris law a_crit fatigue da/dt subcritical growth شرخ عمر باريس",
+  };
+
+  const TOOL_PANEL_IDS = {
+    mrt: "mrtToolPanel",
+    settlement: "settlementToolPanel",
+    bakeout: "bakeoutToolPanel",
+    lmsd: "lmsdToolPanel",
+    nozzle: "nozzleToolPanel",
+    pwht: "pwhtToolPanel",
+    fad: "fadToolPanel",
+    cracklife: "cracklifeToolPanel",
+  };
+
+  function normSearch(value) {
+    return String(value || "").toLowerCase().replace(/\s+/g, " ").trim();
+  }
+
+  function toolHaystack(tool) {
+    const parts = [tool, TOOL_SEARCH_EXTRA[tool] || ""];
+    (TOOL_TEXT_KEYS[tool] || []).forEach((key) => {
+      if (I18N.en[key]) parts.push(I18N.en[key]);
+      if (I18N.ar[key]) parts.push(I18N.ar[key]);
+    });
+    return normSearch(parts.join(" "));
+  }
+
+  function hideAllToolPanels() {
+    Object.keys(TOOL_PANEL_IDS).forEach((name) => {
+      const panel = $(TOOL_PANEL_IDS[name]);
+      if (panel) panel.classList.add("hidden");
+      const tab = document.querySelector('.tool-tab[data-tool="' + name + '"]');
+      if (tab) {
+        tab.classList.remove("active");
+        tab.setAttribute("aria-selected", "false");
+        tab.tabIndex = -1;
+      }
+    });
+  }
+
+  function applyToolFilter() {
+    const searchEl = $("toolSearch");
+    const query = normSearch(searchEl ? searchEl.value : "");
+    const activeCatBtn = document.querySelector(".cat-pill.active");
+    const category = activeCatBtn ? activeCatBtn.getAttribute("data-category") : "all";
+    let visibleCount = 0;
+    let activeVisible = false;
+    document.querySelectorAll(".tool-tab[data-tool]").forEach((tab) => {
+      const tool = tab.getAttribute("data-tool");
+      const catOk = category === "all" || tab.getAttribute("data-category") === category;
+      const textOk = !query || toolHaystack(tool).indexOf(query) !== -1;
+      const show = catOk && textOk;
+      tab.classList.toggle("is-filtered", !show);
+      tab.setAttribute("aria-hidden", show ? "false" : "true");
+      if (!show) tab.tabIndex = -1;
+      if (show) visibleCount += 1;
+      if (show && tab.classList.contains("active")) activeVisible = true;
+    });
+    const empty = $("toolSearchEmpty");
+    if (empty) empty.classList.toggle("hidden", visibleCount !== 0);
+    if (visibleCount === 0) {
+      hideAllToolPanels();
+      return;
+    }
+    if (!activeVisible) {
+      const first = document.querySelector(".tool-tab[data-tool]:not(.is-filtered)");
+      if (first) switchTool(first.getAttribute("data-tool"));
+    } else {
+      const current = document.querySelector(".tool-tab.active");
+      if (current) current.tabIndex = 0;
+    }
+  }
+
+  function visibleToolTabs() {
+    return Array.from(document.querySelectorAll(".tool-tab[data-tool]")).filter((tab) => !tab.classList.contains("is-filtered"));
+  }
+
+  function onToolTabKeydown(event) {
+    const tabs = visibleToolTabs();
+    const index = tabs.indexOf(event.currentTarget);
+    if (index < 0 || tabs.length === 0) return;
+    const rtl = document.documentElement.dir === "rtl";
+    let target = null;
+    if (event.key === "ArrowRight") target = tabs[(index + (rtl ? tabs.length - 1 : 1)) % tabs.length];
+    else if (event.key === "ArrowLeft") target = tabs[(index + (rtl ? 1 : tabs.length - 1)) % tabs.length];
+    else if (event.key === "Home") target = tabs[0];
+    else if (event.key === "End") target = tabs[tabs.length - 1];
+    else return;
+    event.preventDefault();
+    switchTool(target.getAttribute("data-tool"));
+    target.focus();
+  }
+
+  function setNavOpen(open) {
+    const header = document.querySelector(".topbar");
+    const btn = $("menuToggle");
+    if (!header || !btn) return;
+    header.classList.toggle("nav-open", open);
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+    const label = btn.querySelector("[data-i18n='nav_menu']");
+    if (label) setI18nHtml(label, t(open ? "nav_menu_close" : "nav_menu"));
   }
 
   function updateUnitLabels() {
@@ -2334,7 +2571,7 @@
         "Margin: " + (r.margin_mm >= 0 ? "+" : "") + r.margin_mm.toFixed(2) + " mm",
         "Rates: StPr = " + r.stpr_mm.toFixed(3) + " mm/yr | UPr = " + r.upr_mm.toFixed(3) + " mm/yr (" + displayBasis(r.upr_basis) + ")",
         "Remaining Life (Or,max): " + (r.life_max === null ? t("msg_nolimit") : r.life_max.toFixed(1) + " yr"),
-        "Interval (§6.4.2.2.1 / §6.4.2.1.1): " + displayInterval(r.interval)
+        "Interval (Sec. 6.4.2.2.1 / Sec. 6.4.2.1.1): " + displayInterval(r.interval)
       );
     } else if (r.missing) {
       lines.push("Missing inputs: " + r.missing);
@@ -2374,6 +2611,40 @@
     btn.addEventListener("click", () => {
       switchTool(btn.getAttribute("data-tool"));
     });
+    btn.addEventListener("keydown", onToolTabKeydown);
+  });
+
+  document.querySelectorAll(".cat-pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".cat-pill").forEach((pill) => {
+        const on = pill === btn;
+        pill.classList.toggle("active", on);
+        pill.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      applyToolFilter();
+    });
+  });
+
+  const toolSearch = $("toolSearch");
+  if (toolSearch) toolSearch.addEventListener("input", applyToolFilter);
+
+  const menuToggle = $("menuToggle");
+  if (menuToggle) {
+    menuToggle.addEventListener("click", () => {
+      setNavOpen(menuToggle.getAttribute("aria-expanded") !== "true");
+    });
+  }
+  document.querySelectorAll("#primaryNav a").forEach((link) => {
+    link.addEventListener("click", () => setNavOpen(false));
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") setNavOpen(false);
+  });
+  document.addEventListener("click", (event) => {
+    const header = document.querySelector(".topbar");
+    if (!header || !header.classList.contains("nav-open")) return;
+    if (header.contains(event.target)) return;
+    setNavOpen(false);
   });
 
   document.querySelectorAll("[data-tool-jump]").forEach((link) => {
@@ -2415,4 +2686,5 @@
   applyPreset("floor_fail");
   applyLanguage(currentLang);
   routeHash();
+  applyToolFilter();
 })();
