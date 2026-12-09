@@ -110,6 +110,99 @@ var hydro = eng.hydrotestMembrane({
 });
 eq("hydro screen returns PG-99.1", hydro.code, "PG-99.1");
 near("hydro test pressure", hydro.Ptest, 6.9, 1e-9);
+eq("hydro default E", hydro.E, 1.0);
+eq("hydro basis", hydro.basis, "thin-wall unpierced membrane");
+eq("hydro formula", hydro.formula, "P R / t");
+eq("hydro unpierced", hydro.unpierced, true);
+near("hydro default stress is P R / t", hydro.stress, 6.9 * 101.25 / 9.0125, 1e-9);
+
+var hydroHalf = eng.hydrotestMembrane({
+  P: 4.6,
+  Sy: 250,
+  R: 101.25,
+  tAvailable: 9.0125,
+  E: 0.5
+});
+near("hydro E 0.5 doubles stress", hydroHalf.stress, hydro.stress * 2, 1e-9);
+
+var bothUt = eng.availableThickness(10, 0.125, 0.3);
+eq("dual undertolerance rejected", bothUt.ok, false);
+
+var fracOnly = eng.availableThickness(10.3, 0.125, null);
+eq("fractional undertolerance still accepted", fracOnly.ok, true);
+near("fractional available thickness", fracOnly.tAvailable, 9.0125, 1e-9);
+
+var absOnly = eng.availableThickness(16, null, 0.3);
+eq("absolute undertolerance still accepted", absOnly.ok, true);
+near("absolute available thickness", absOnly.tAvailable, 15.7, 1e-9);
+
+var tZero = eng.availableThickness(0, null, null);
+eq("tNom 0 rejected", tZero.ok, false);
+var tNeg = eng.availableThickness(-1, null, null);
+eq("tNom below 0 rejected", tNeg.ok, false);
+
+var npsZero = eng.pw11Screen({
+  joint: "circumferential",
+  nps: 0,
+  thicknessMm: 10.3,
+  furnaceExposed: false,
+  contents: "water"
+});
+eq("nps 0 rejected", npsZero.ok, false);
+var npsNeg = eng.pw11Screen({
+  joint: "circumferential",
+  nps: -1,
+  thicknessMm: 10.3,
+  furnaceExposed: false,
+  contents: "water"
+});
+eq("nps below 0 rejected", npsNeg.ok, false);
+
+var thickZero = eng.pw11Screen({
+  joint: "circumferential",
+  nps: 8,
+  thicknessMm: 0,
+  furnaceExposed: false,
+  contents: "water"
+});
+eq("thickness 0 rejected", thickZero.ok, false);
+var thickNeg = eng.pw11Screen({
+  joint: "circumferential",
+  nps: 8,
+  thicknessMm: -2,
+  furnaceExposed: false,
+  contents: "water"
+});
+eq("thickness below 0 rejected", thickNeg.ok, false);
+eq("pw11 row", furnace.row, "pipes, tubes, and headers");
+
+var holeNeg = eng.fieldOpeningDiameter(-1, 2);
+eq("hole diameter below 0 rejected", holeNeg.ok, false);
+var ligNeg = eng.ligamentEfficiency(100, -1);
+eq("ligament opening below 0 rejected", ligNeg.ok, false);
+
+function wallCase(c) {
+  return eng.caseRatio({
+    P: 4.6,
+    S: 118,
+    E: 1,
+    y: 0.4,
+    D: 219.1,
+    tNom: 10,
+    c: c,
+    undertoleranceFraction: null,
+    undertoleranceAbsolute: null
+  });
+}
+eq("CA equal to available thickness rejected", wallCase(10).ok, false);
+eq("CA above available thickness rejected", wallCase(10.1).ok, false);
+eq("CA below available thickness accepted", wallCase(2).ok, true);
+
+eq("solid insert E", eng.solidInsertE.E, 1.0);
+eq("solid insert cites PG-27.4.1", eng.solidInsertE.code, "PG-27.4.1");
+eq("ligament scope names PG-52.4", eng.ligamentScope.indexOf("PG-52.4") > -1, true);
+eq("ligament scope names PG-52.2.1", eng.ligamentScope.indexOf("PG-52.2.1") > -1, true);
+eq("pw11 basis names PW-11.3", eng.pw11ThicknessBasis.indexOf("PW-11.3") === 0, true);
 
 if (fails > 0) {
   console.error("SUMMARY " + passes + " passed, " + fails + " failed");

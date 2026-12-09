@@ -2,13 +2,13 @@
  * ASME BPVC Section I (2025) header window insert screen.
  * Invented example only. No plant, tag, or report data.
  *
- * Checked on disk:
+ * Checked on disk (ASME BPVC.I-2025, local PDF):
+ *   PG-26 weld joint strength reduction factor w, Table PG-26
  *   PG-27.2.2, PG-27.3, PG-27.4.1, PG-27.4.3, PG-27.4.6, PG-27.4.7
- *   PG-52.1, PG-52.2.1
- *   Table PW-11 including General Notes (b) and (g), Note (2)
+ *   PG-52.1, PG-52.2, PG-52.2.1, PG-52.2.2, PG-52.4, PG-52.5
+ *   Table PW-11 pipes, tubes, and headers row, including PW-11.3
  *   PW-51, PW-52 titles and role
  *   PG-99.1
- * ASME BPVC.I-2025 PDF, local copy.
  *
  * NBIC Part 3 (2023) classification is not computed here.
  * Para. 4.4.1 and 4.4.2 are examination routes after the Inspector classes the work.
@@ -30,9 +30,14 @@
   }
 
   /**
-   * PG-52.2.1 longitudinal ligament efficiency for equal pitch on every row.
-   * E = (p - d) / p. d is the opening diameter. The paragraph does not add corrosion.
+   * PG-52.2.1 only: equal pitch on every row parallel to the vessel axis.
+   * E = (p - d) / p. The paragraph does not add corrosion.
+   * Diagonal ligaments are PG-52.4. PG-52.5 takes the lesser of the longitudinal
+   * efficiency and the equivalent longitudinal efficiency of a diagonal or
+   * circumferential ligament. PG-52.2.2 (unequal pitch on one row) is not evaluated.
    */
+  var LIGAMENT_SCOPE = "PG-52.2.1 equal pitch on every row parallel to the vessel axis. Diagonal ligaments are PG-52.4. PG-52.5 takes the lesser efficiency when a diagonal or circumferential ligament governs. PG-52.2.2 (unequal pitch on one row) is not evaluated.";
+
   function ligamentEfficiency(pitch, openingDiameter) {
     var p = num(pitch, "pitch");
     var d = num(openingDiameter, "opening diameter");
@@ -42,7 +47,12 @@
     if (d.value < 0 || d.value >= p.value) {
       return { ok: false, reason: "opening diameter must be between 0 and the pitch" };
     }
-    return { ok: true, E: (p.value - d.value) / p.value, code: "PG-52.2.1" };
+    return {
+      ok: true,
+      E: (p.value - d.value) / p.value,
+      code: "PG-52.2.1",
+      scope: LIGAMENT_SCOPE
+    };
   }
 
   /**
@@ -53,6 +63,7 @@
     var c = num(corrosionAllowance, "corrosion allowance");
     if (!d.ok) return d;
     if (!c.ok) return c;
+    if (d.value < 0) return { ok: false, reason: "hole diameter cannot be negative" };
     if (c.value < 0) return { ok: false, reason: "corrosion allowance cannot be negative" };
     return { ok: true, d: d.value + 2 * c.value, basis: "field practice" };
   }
@@ -107,6 +118,15 @@
   function availableThickness(tNom, undertoleranceFraction, undertoleranceAbsolute) {
     var t = num(tNom, "nominal thickness");
     if (!t.ok) return t;
+    if (t.value <= 0) {
+      return { ok: false, reason: "nominal thickness must be positive" };
+    }
+    if (undertoleranceFraction != null && undertoleranceAbsolute != null) {
+      return {
+        ok: false,
+        reason: "give either a fractional undertolerance or an absolute undertolerance, not both"
+      };
+    }
     var avail = t.value;
     if (undertoleranceFraction != null) {
       var f = num(undertoleranceFraction, "undertolerance fraction");
@@ -142,14 +162,22 @@
    *   not exposed, steam only: NPS greater than 16, or thickness greater than 41 mm
    * General Note (g): thickness below 13 mm forces RT (PW-51), not UT (PW-52).
    * Limits apply independently (General Note b).
+   * Row: pipes, tubes, and headers, separate from the drums and shells row.
+   * PW-11.3 uses the thicker of the two abutting edges after edge preparation,
+   * and the larger outside diameter. Pass that thickness, not a thinner nominal wall.
    * This is not the PWT-12 staybolted box-header exemption.
    */
+  var PW11_ROW = "pipes, tubes, and headers";
+  var PW11_THICKNESS_BASIS = "PW-11.3 uses the thicker of the two abutting edges after edge preparation, and the larger outside diameter.";
+
   function pw11Screen(input) {
     var joint = input.joint;
     var nps = num(input.nps, "NPS");
     var thickness = num(input.thicknessMm, "thickness");
     if (!nps.ok) return nps;
     if (!thickness.ok) return thickness;
+    if (nps.value <= 0) return { ok: false, reason: "NPS must be positive" };
+    if (thickness.value <= 0) return { ok: false, reason: "thickness must be positive" };
     if (joint !== "longitudinal" && joint !== "circumferential") {
       return { ok: false, reason: "joint must be longitudinal or circumferential" };
     }
@@ -189,29 +217,37 @@
       limitNps: limitNps,
       limitThicknessMm: limitT,
       rtForced: required && thickness.value < 13,
-      note: "Five or more tube rows between the weld and the furnace removes the furnace-exposed class (Table PW-11 Note 2)."
+      row: PW11_ROW,
+      thicknessBasis: PW11_THICKNESS_BASIS,
+      note: "Five or more tube rows between the weld and the furnace removes the furnace-exposed class (Table PW-11 Note 2). " + PW11_THICKNESS_BASIS
     };
   }
 
   /**
    * PG-99.1 screen for a completed boiler: test pressure at least 1.5 times MAWP,
    * general membrane stress not above 90 percent of yield at test temperature.
-   * sigma = Ptest * R / tAvailable. Repair tests follow NBIC 4.4.1, not this factor automatically.
+   * The stress used here is the thin-wall unpierced membrane P R / t.
+   * Optional E defaults to 1.0. A supplied E uses P R / (E t). PG-99.1 does not
+   * print this algebra. Repair tests follow NBIC 4.4.1, not this factor automatically.
    */
   function hydrotestMembrane(input) {
     var P = num(input.P, "MAWP");
     var Sy = num(input.Sy, "yield strength");
     var R = num(input.R, "inside radius");
     var t = num(input.tAvailable, "available thickness");
-    var parts = [P, Sy, R, t];
+    var E = input.E == null ? { ok: true, value: 1.0 } : num(input.E, "efficiency");
+    var parts = [P, Sy, R, t, E];
     for (var i = 0; i < parts.length; i++) {
       if (!parts[i].ok) return parts[i];
     }
     if (Sy.value <= 0 || t.value <= 0 || R.value <= 0 || P.value < 0) {
       return { ok: false, reason: "hydrotest inputs are out of range" };
     }
+    if (E.value <= 0 || E.value > 1) {
+      return { ok: false, reason: "efficiency must be greater than 0 and at most 1" };
+    }
     var Ptest = 1.5 * P.value;
-    var stress = (Ptest * R.value) / t.value;
+    var stress = (Ptest * R.value) / (E.value * t.value);
     var limit = 0.9 * Sy.value;
     return {
       ok: true,
@@ -219,6 +255,11 @@
       stress: stress,
       limit: limit,
       pass: stress <= limit,
+      E: E.value,
+      formula: "P R / t",
+      basis: "thin-wall unpierced membrane",
+      unpierced: true,
+      note: "Thin-wall unpierced membrane. E defaults to 1.0, so the stress is P R / t. A supplied E uses P R / (E t).",
       code: "PG-99.1"
     };
   }
@@ -228,6 +269,9 @@
     if (!req.ok) return req;
     var avail = availableThickness(spec.tNom, spec.undertoleranceFraction, spec.undertoleranceAbsolute);
     if (!avail.ok) return avail;
+    if (Number(spec.c) >= avail.tAvailable) {
+      return { ok: false, reason: "corrosion allowance must be below the available thickness" };
+    }
     var r = ratio(avail.tAvailable, req.t);
     if (!r.ok) return r;
     return {
@@ -299,17 +343,27 @@
       Efield: fieldE.E,
       fieldOpening: fieldD.d,
       piercedPipe: pipe(fieldE.E),
-      solidPipe: pipe(1),
+      solidPipe: pipe(SOLID_INSERT_E.E),
       piercedPipeCodeOpening: pipe(codeE.E),
-      plate13Solid: plate(13, 1),
-      plate16Solid: plate(16, 1),
+      plate13Solid: plate(13, SOLID_INSERT_E.E),
+      plate16Solid: plate(16, SOLID_INSERT_E.E),
       plate13PiercedField: plate(13, fieldE.E),
       plate16PiercedField: plate(16, fieldE.E)
     };
   }
 
+  var SOLID_INSERT_E = {
+    E: 1.0,
+    code: "PG-27.4.1",
+    scope: "E = 1.0 for a seamless cylinder with no openings spaced to form ligaments. A longitudinal seam weld uses w, the PG-26 weld joint strength reduction factor, where Table PG-26 applies."
+  };
+
   return {
     ligamentEfficiency: ligamentEfficiency,
+    ligamentScope: LIGAMENT_SCOPE,
+    solidInsertE: SOLID_INSERT_E,
+    pw11Row: PW11_ROW,
+    pw11ThicknessBasis: PW11_THICKNESS_BASIS,
     fieldOpeningDiameter: fieldOpeningDiameter,
     requiredThickness: requiredThickness,
     availableThickness: availableThickness,

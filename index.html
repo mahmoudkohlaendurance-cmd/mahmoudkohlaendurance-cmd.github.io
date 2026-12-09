@@ -2385,7 +2385,7 @@
               <span class="section-tag" data-i18n="hi_tag">Interactive Screening Tool</span>
               <h2 data-i18n="hi_title">ASME Section I Header Window Insert</h2>
               <p class="section-sub" data-i18n="hi_sub">
-                Compares a pierced pipe, a solid pipe, and a solid plate on PG-27.2.2 using PG-52.2.1 ligament efficiency. The 2 x corrosion allowance opening is field practice. Table PW-11 screens the butt weld. Invented inputs only.
+                Compares a pierced pipe, a solid pipe, and a solid plate on PG-27.2.2. Solid cases use E = 1.0 for a seamless cylinder with no ligaments (PG-27.4.1). Pierced efficiency is PG-52.2.1 only. The 2 x corrosion allowance opening is field practice. Table PW-11 screens the pipes, tubes, and headers row. Invented inputs only.
               </p>
             </div>
             <div class="presets-bar">
@@ -2468,6 +2468,7 @@
                 <p class="field-hint" data-i18n="hi_hint_stress">Allowable stresses are selected inputs. They are not a Section II, Part D lookup.</p>
                 <p class="field-hint" data-i18n="hi_hint_y">y = 0.4 only inside the matching PG-27.4.6 cell. Design temperature is not an input on this screen.</p>
                 <p class="field-hint" data-i18n="hi_hint_ut">12.5 percent and 0.3 mm are example undertolerances. PG-27.4.7 uses the pipe specification tolerance and does not print 12.5 percent.</p>
+                <p class="field-hint" data-i18n="hi_hint_e">Solid pipe and solid plate use E = 1.0 for a seamless cylinder with no openings spaced to form ligaments (PG-27.4.1). A longitudinal seam weld uses w, the PG-26 weld joint strength reduction factor, where Table PG-26 applies. This screen leaves w out.</p>
               </div>
 
               <div class="card">
@@ -2493,11 +2494,12 @@
                   </div>
                 </div>
                 <p class="field-hint" data-i18n="hi_hint_field">PG-52.2.1 does not add corrosion to the hole. Widening the opening by twice the corrosion allowance is field practice.</p>
+                <p class="field-hint" data-i18n="hi_hint_diag">This screen evaluates PG-52.2.1 only (equal pitch on every row). Diagonal ligaments are PG-52.4. PG-52.5 takes the lesser efficiency when a diagonal or circumferential ligament governs. Unequal pitch on one row is PG-52.2.2 and is not computed here.</p>
               </div>
 
               <div class="card">
                 <div class="card-title-row">
-                  <h3 data-i18n="hi_grp_pw">3. Table PW-11 Butt Weld</h3>
+                  <h3 data-i18n="hi_grp_pw">3. Table PW-11 Butt Weld (Pipes, Tubes, and Headers)</h3>
                   <span class="clause-pill" dir="ltr">Table PW-11</span>
                 </div>
                 <div class="grid-2">
@@ -2521,6 +2523,7 @@
                   <input type="checkbox" id="hiFurnace" checked />
                   <span data-i18n="hi_lbl_furnace">Furnace radiant heat</span>
                 </label>
+                <p class="field-hint" data-i18n="hi_hint_pwrow">Table PW-11 here is the pipes, tubes, and headers row, separate from the drums and shells row. PW-11.3 uses the thicker of the two abutting edges after edge preparation, and the larger outside diameter.</p>
               </div>
             </form>
 
@@ -2597,6 +2600,9 @@
                       <li data-i18n="hi_note_4">Example undertolerances are not printed in PG-27. Use the specification tolerance for a real part (PG-27.4.7).</li>
                       <li data-i18n="hi_note_5">Below 13 mm, Table PW-11 General Note (g) calls for radiography (PW-51), not ultrasonic examination (PW-52). Note (2): five or more tube rows between the weld and the furnace removes the furnace-exposed class.</li>
                       <li data-i18n="hi_note_6">NBIC Part 3 classification is not computed. Examination and test routes follow the Inspector after the work is classed.</li>
+                      <li data-i18n="hi_note_7">Solid pipe and solid plate use E = 1.0 for a seamless cylinder with no openings spaced to form ligaments (PG-27.4.1). A longitudinal seam weld uses w, the PG-26 weld joint strength reduction factor, where Table PG-26 applies. This screen leaves w out.</li>
+                      <li data-i18n="hi_note_8">Ligament efficiency on this screen is PG-52.2.1 only: equal pitch on every row parallel to the vessel axis. Diagonal ligaments are PG-52.4. PG-52.5 takes the lesser of the longitudinal efficiency and the equivalent longitudinal efficiency of any diagonal or circumferential ligament. Unequal pitch on one row is PG-52.2.2 and is not computed here.</li>
+                      <li data-i18n="hi_note_9">Table PW-11 on this screen is the pipes, tubes, and headers row, separate from the drums and shells row. PW-11.3 uses the thicker of the two abutting edges after edge preparation, and the larger outside diameter.</li>
                     </ul>
                   </div>
                 </div>
@@ -2802,7 +2808,7 @@
           <article class="series-card">
             <span class="status-badge" data-i18n="ser_hi_badge">Available Tool</span>
             <h3 data-i18n="ser_hi_t">ASME Section I Header Window Insert</h3>
-            <p data-i18n="ser_hi_b">Screening for a header window insert: PG-27.2.2 required thickness, PG-52.2.1 ligament efficiency, a field-practice opening widened by twice the corrosion allowance, and Table PW-11 volumetric examination. Invented example only.</p>
+            <p data-i18n="ser_hi_b">Screening for a header window insert: PG-27.2.2 required thickness, PG-52.2.1 ligament efficiency, a field-practice opening widened by twice the corrosion allowance, and Table PW-11 on the pipes, tubes, and headers row. Solid insert E = 1.0 is the seamless case in PG-27.4.1. Invented example only.</p>
             <div class="card-links">
               <a href="#headerinsert" data-tool-jump="headerinsert" class="card-link" data-i18n="link_open_tool">Open Calculator</a>
             </div>
