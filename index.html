@@ -4,16 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mahmoud Kohla | Asset Integrity &amp; Fitness-for-Service (FFS)</title>
-  <meta name="description" content="Code-faithful fitness-for-service workbench for Part 9 fracture and FAD, Annex 2C and L_msd, thermal and local PWHT, and API 653 storage tanks." />
+  <meta name="description" content="Code-faithful fitness-for-service workbench for Part 9 fracture and FAD, Annex 2C and L_msd, thermal and local PWHT, API 653 storage tanks, and ASME Section I header inserts." />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://gc.zgo.at; connect-src 'self' https://mahmoudkohlaendurance-cmd.goatcounter.com; img-src 'self' data: https://mahmoudkohlaendurance-cmd.goatcounter.com; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'self';" />
   <meta property="og:title" content="Mahmoud Kohla | Asset Integrity &amp; Fitness-for-Service" />
-  <meta property="og:description" content="Code-faithful fitness-for-service workbench: Part 9 fracture and FAD, Annex 2C and L_msd, thermal and local PWHT, and API 653 storage tanks." />
+  <meta property="og:description" content="Code-faithful fitness-for-service workbench: Part 9 fracture and FAD, Annex 2C and L_msd, thermal and local PWHT, API 653 storage tanks, and ASME Section I header inserts." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://mahmoudkohlaendurance-cmd.github.io/" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="Mahmoud Kohla | Asset Integrity &amp; Fitness-for-Service" />
-  <meta name="twitter:description" content="Code-faithful fitness-for-service workbench: Part 9 fracture and FAD, Annex 2C and L_msd, thermal and local PWHT, and API 653 storage tanks." />
+  <meta name="twitter:description" content="Code-faithful fitness-for-service workbench: Part 9 fracture and FAD, Annex 2C and L_msd, thermal and local PWHT, API 653 storage tanks, and ASME Section I header inserts." />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -54,7 +54,7 @@
           <h1 data-i18n="hero_title">Mahmoud Kohla</h1>
           <p class="cred-pill" dir="ltr">API 579-1 L1-L3 (Abaqus FEA) | API 510 · 570 · 653 · 571 · 580 | AWS CWI | NDT Level&nbsp;II</p>
           <p class="hero-desc" data-i18n="hero_desc">
-            Clause-faithful screening tools for inspection engineers and reliability teams. Eight calculators today, on a workbench built to pass fifty without a new way to open a tool.
+            Clause-faithful screening tools for inspection engineers and reliability teams. Nine calculators today, on a workbench built to pass fifty without a new way to open a tool.
           </p>
           <div class="hero-cta">
             <a href="#tools" class="btn btn-primary" data-i18n="hero_cta_tools">Open Tools Library</a>
@@ -62,7 +62,7 @@
           </div>
         </div>
         <div class="hero-card suite-card">
-          <p class="suite-kicker" data-i18n="suite_kicker">Four domains</p>
+          <p class="suite-kicker" data-i18n="suite_kicker">Five domains</p>
           <h2 class="suite-title" data-i18n="suite_title">Engineering Suite</h2>
           <ul class="suite-list">
             <li class="suite-item">
@@ -97,6 +97,13 @@
                 <a href="#settlement" data-tool-jump="settlement" data-i18n="pill_set">Annex B Settlement</a>
               </span>
             </li>
+            <li class="suite-item">
+              <strong data-i18n="suite_d5_t">ASME Section I Headers</strong>
+              <span class="suite-code" dir="ltr" data-i18n="suite_d5_c">PG-27.2.2 · PG-52.2.1 · Table PW-11</span>
+              <span class="suite-pills">
+                <a href="#headerinsert" data-tool-jump="headerinsert" data-i18n="pill_header">Header Insert</a>
+              </span>
+            </li>
           </ul>
         </div>
       </div>
@@ -112,20 +119,22 @@
         <span id="pwht"></span>
         <span id="fad"></span>
         <span id="cracklife"></span>
+        <span id="headerinsert"></span>
         <div class="section-header">
           <div>
             <span class="section-tag" data-i18n="tools_tag">Workbench</span>
             <h2 data-i18n="tools_title">Tools Library</h2>
-            <p class="section-sub" data-i18n="tools_sub">Eight screening calculators, grouped so the library can grow past fifty without a new navigation model.</p>
+            <p class="section-sub" data-i18n="tools_sub">Nine screening calculators, grouped so the library can grow past fifty without a new navigation model.</p>
           </div>
         </div>
         <div class="workbench-bar">
           <div class="cat-pills" role="toolbar" aria-label="Tool categories">
-            <button type="button" class="cat-pill active" data-category="all" aria-pressed="true" data-i18n="cat_all">All (8)</button>
+            <button type="button" class="cat-pill active" data-category="all" aria-pressed="true" data-i18n="cat_all">All (9)</button>
             <button type="button" class="cat-pill" data-category="fracture" aria-pressed="false" data-i18n="cat_fracture">Fracture &amp; FAD</button>
             <button type="button" class="cat-pill" data-category="vessels" aria-pressed="false" data-i18n="cat_vessels">Vessels &amp; Nozzles</button>
             <button type="button" class="cat-pill" data-category="thermal" aria-pressed="false" data-i18n="cat_thermal">Thermal &amp; PWHT</button>
             <button type="button" class="cat-pill" data-category="tanks" aria-pressed="false" data-i18n="cat_tanks">Storage Tanks</button>
+            <button type="button" class="cat-pill" data-category="boilers" aria-pressed="false" data-i18n="cat_boilers">Boilers and Piping</button>
           </div>
           <div class="tool-search-wrap">
             <label class="visually-hidden" for="toolSearch" data-i18n="search_label">Search tools</label>
@@ -165,6 +174,10 @@
           <button type="button" id="toolTabCracklife" class="tool-tab" role="tab" aria-selected="false" aria-controls="cracklifeToolPanel" tabindex="-1" data-tool="cracklife" data-category="fracture">
             <span class="tool-tab-title" data-i18n="tool_tab_cl_t">8. FAD a_crit &amp; Crack Life</span>
             <span class="tool-tab-sub" data-i18n="tool_tab_cl_s">Part 9 Bisection · Annex 9F Paris · da/dt · Para. 2.5.1</span>
+          </button>
+          <button type="button" id="toolTabHeader" class="tool-tab" role="tab" aria-selected="false" aria-controls="headerinsertToolPanel" tabindex="-1" data-tool="headerinsert" data-category="boilers">
+            <span class="tool-tab-title" data-i18n="tool_tab_hi_t">9. ASME Section I Header Window Insert</span>
+            <span class="tool-tab-sub" data-i18n="tool_tab_hi_s">PG-27.2.2 · PG-52.2.1 · Table PW-11 · PW-51 / PW-52</span>
           </button>
         </div>
 
@@ -2365,6 +2378,236 @@
             </aside>
           </div>
         </div>
+
+        <div id="headerinsertToolPanel" class="hidden" role="tabpanel" aria-labelledby="toolTabHeader">
+          <div class="section-header">
+            <div>
+              <span class="section-tag" data-i18n="hi_tag">Interactive Screening Tool</span>
+              <h2 data-i18n="hi_title">ASME Section I Header Window Insert</h2>
+              <p class="section-sub" data-i18n="hi_sub">
+                Compares a pierced pipe, a solid pipe, and a solid plate on PG-27.2.2 using PG-52.2.1 ligament efficiency. The 2 x corrosion allowance opening is field practice. Table PW-11 screens the butt weld. Invented inputs only.
+              </p>
+            </div>
+            <div class="presets-bar">
+              <span class="presets-label" data-i18n="presets_label">Generic Presets:</span>
+              <button type="button" class="btn-preset" data-hi-preset="nps8" data-i18n="hi_preset_1">Invented NPS 8 example</button>
+            </div>
+          </div>
+
+          <div class="calc-layout">
+            <form id="hiForm" class="calc-inputs" autocomplete="off">
+              <div class="card">
+                <div class="card-title-row">
+                  <h3 data-i18n="hi_grp_design">1. Pipe, Plate, and Design</h3>
+                  <span class="clause-pill" dir="ltr">PG-27.2.2</span>
+                </div>
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="hiNps" data-i18n="hi_lbl_nps">NPS (for Table PW-11 and outside diameter)</label>
+                    <select id="hiNps">
+                      <option value="0.5" data-od="21.3">NPS 1/2</option>
+                      <option value="0.75" data-od="26.7">NPS 3/4</option>
+                      <option value="1" data-od="33.4">NPS 1</option>
+                      <option value="1.5" data-od="48.3">NPS 1 1/2</option>
+                      <option value="2" data-od="60.3">NPS 2</option>
+                      <option value="3" data-od="88.9">NPS 3</option>
+                      <option value="4" data-od="114.3">NPS 4</option>
+                      <option value="5" data-od="141.3">NPS 5</option>
+                      <option value="6" data-od="168.3">NPS 6</option>
+                      <option value="8" data-od="219.1" selected>NPS 8</option>
+                      <option value="10" data-od="273.1">NPS 10</option>
+                      <option value="12" data-od="323.9">NPS 12</option>
+                      <option value="14" data-od="355.6">NPS 14</option>
+                      <option value="16" data-od="406.4">NPS 16</option>
+                      <option value="18" data-od="457">NPS 18</option>
+                      <option value="20" data-od="508">NPS 20</option>
+                      <option value="24" data-od="610">NPS 24</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="hiOd"><span data-i18n="hi_lbl_od">Outside diameter</span> <span dir="ltr">(mm)</span></label>
+                    <input type="number" id="hiOd" step="any" min="0" value="219.1" />
+                  </div>
+                  <div class="field">
+                    <label for="hiP"><span data-i18n="hi_lbl_p">Design pressure</span> <span dir="ltr">(MPa)</span></label>
+                    <input type="number" id="hiP" step="any" min="0" value="4.6" />
+                  </div>
+                  <div class="field">
+                    <label for="hiY" data-i18n="hi_lbl_y">Temperature coefficient y</label>
+                    <input type="number" id="hiY" step="any" min="0" max="0.99" value="0.4" />
+                  </div>
+                  <div class="field">
+                    <label for="hiSpipe"><span data-i18n="hi_lbl_spipe">Pipe allowable stress</span> <span dir="ltr">(MPa)</span></label>
+                    <input type="number" id="hiSpipe" step="any" min="0" value="118" />
+                  </div>
+                  <div class="field">
+                    <label for="hiSplate"><span data-i18n="hi_lbl_splate">Plate allowable stress</span> <span dir="ltr">(MPa)</span></label>
+                    <input type="number" id="hiSplate" step="any" min="0" value="115" />
+                  </div>
+                  <div class="field">
+                    <label for="hiTpipe"><span data-i18n="hi_lbl_tpipe">Pipe nominal thickness</span> <span dir="ltr">(mm)</span></label>
+                    <input type="number" id="hiTpipe" step="any" min="0" value="10.3" />
+                  </div>
+                  <div class="field">
+                    <label for="hiUtFrac" data-i18n="hi_lbl_utfrac">Pipe mill undertolerance fraction</label>
+                    <input type="number" id="hiUtFrac" step="any" min="0" max="0.99" value="0.125" />
+                  </div>
+                  <div class="field">
+                    <label for="hiTplate"><span data-i18n="hi_lbl_tplate">Plate nominal thickness</span> <span dir="ltr">(mm)</span></label>
+                    <input type="number" id="hiTplate" step="any" min="0" value="16" />
+                  </div>
+                  <div class="field">
+                    <label for="hiUtPlate"><span data-i18n="hi_lbl_utabs">Plate mill undertolerance</span> <span dir="ltr">(mm)</span></label>
+                    <input type="number" id="hiUtPlate" step="any" min="0" value="0.3" />
+                  </div>
+                  <div class="field">
+                    <label for="hiC"><span data-i18n="hi_lbl_c">Corrosion allowance</span> <span dir="ltr">(mm)</span></label>
+                    <input type="number" id="hiC" step="any" min="0" value="2" />
+                  </div>
+                </div>
+                <p class="field-hint" data-i18n="hi_hint_stress">Allowable stresses are selected inputs. They are not a Section II, Part D lookup.</p>
+                <p class="field-hint" data-i18n="hi_hint_y">y = 0.4 only inside the matching PG-27.4.6 cell. Design temperature is not an input on this screen.</p>
+                <p class="field-hint" data-i18n="hi_hint_ut">12.5 percent and 0.3 mm are example undertolerances. PG-27.4.7 uses the pipe specification tolerance and does not print 12.5 percent.</p>
+              </div>
+
+              <div class="card">
+                <div class="card-title-row">
+                  <h3 data-i18n="hi_grp_lig">2. Ligament and Opening</h3>
+                  <span class="clause-pill" dir="ltr">PG-52.2.1</span>
+                </div>
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="hiHole"><span data-i18n="hi_lbl_hole">Hole diameter</span> <span dir="ltr">(mm)</span></label>
+                    <input type="number" id="hiHole" step="any" min="0" value="42" />
+                  </div>
+                  <div class="field">
+                    <label for="hiPitch"><span data-i18n="hi_lbl_pitch">Longitudinal pitch</span> <span dir="ltr">(mm)</span></label>
+                    <input type="number" id="hiPitch" step="any" min="0" value="100" />
+                  </div>
+                </div>
+                <div class="field">
+                  <label data-i18n="hi_lbl_opening">Opening used for the pierced pipe</label>
+                  <div class="segmented" role="group" aria-label="Opening basis">
+                    <button type="button" class="seg-btn active" data-hi-open="field" data-i18n="hi_opt_field">Field practice: hole plus 2 x CA</button>
+                    <button type="button" class="seg-btn" data-hi-open="code" data-i18n="hi_opt_code">PG-52.2.1: hole diameter only</button>
+                  </div>
+                </div>
+                <p class="field-hint" data-i18n="hi_hint_field">PG-52.2.1 does not add corrosion to the hole. Widening the opening by twice the corrosion allowance is field practice.</p>
+              </div>
+
+              <div class="card">
+                <div class="card-title-row">
+                  <h3 data-i18n="hi_grp_pw">3. Table PW-11 Butt Weld</h3>
+                  <span class="clause-pill" dir="ltr">Table PW-11</span>
+                </div>
+                <div class="grid-2">
+                  <div class="field">
+                    <label for="hiJoint" data-i18n="hi_lbl_joint">Butt weld orientation</label>
+                    <select id="hiJoint">
+                      <option value="circumferential" data-i18n="hi_opt_circ">Circumferential</option>
+                      <option value="longitudinal" data-i18n="hi_opt_long">Longitudinal</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="hiContents" data-i18n="hi_lbl_contents">Contents when the weld is not furnace-exposed</label>
+                    <select id="hiContents">
+                      <option value="steam_or_water" data-i18n="hi_opt_sow">Steam or water or both</option>
+                      <option value="water" data-i18n="hi_opt_water">Water (also used when the part contains water)</option>
+                      <option value="steam" data-i18n="hi_opt_steam">Steam only</option>
+                    </select>
+                  </div>
+                </div>
+                <label class="check-row">
+                  <input type="checkbox" id="hiFurnace" checked />
+                  <span data-i18n="hi_lbl_furnace">Furnace radiant heat</span>
+                </label>
+              </div>
+            </form>
+
+            <aside class="calc-results" aria-live="polite">
+              <div class="card result-card">
+                <div class="result-top">
+                  <div>
+                    <span class="result-kicker" id="hiResMeta" dir="ltr">ASME Section I | PG-27.2.2 | PG-52.2.1 | Table PW-11</span>
+                    <h3 data-i18n="res_title">Evaluation Result</h3>
+                  </div>
+                  <span id="hiVerdictBadge" class="badge badge-fail">PIERCED RATIO UNDER 1</span>
+                </div>
+
+                <div class="result-actions">
+                  <button type="button" id="hiCopyBtn" class="btn btn-sm btn-outline" data-i18n="btn_copy">Copy Summary</button>
+                  <button type="button" id="hiPrintBtn" class="btn btn-sm btn-outline" data-i18n="btn_print">Print Report</button>
+                </div>
+
+                <div id="hiMissingAlert" class="alert-box hidden"></div>
+
+                <div id="hiResultsBody">
+                  <div class="kpi-grid">
+                    <div class="kpi-box kpi-primary">
+                      <span class="kpi-label" id="hiKpi1Lbl">-</span>
+                      <strong class="kpi-value" id="hiKpi1Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="hiKpi1Sub" dir="ltr">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="hiKpi2Lbl">-</span>
+                      <strong class="kpi-value" id="hiKpi2Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="hiKpi2Sub">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="hiKpi3Lbl">-</span>
+                      <strong class="kpi-value" id="hiKpi3Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="hiKpi3Sub">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="hiKpi4Lbl">-</span>
+                      <strong class="kpi-value" id="hiKpi4Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="hiKpi4Sub">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="hiKpi5Lbl">-</span>
+                      <strong class="kpi-value" id="hiKpi5Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="hiKpi5Sub">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="hiKpi6Lbl">-</span>
+                      <strong class="kpi-value" id="hiKpi6Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="hiKpi6Sub">-</span>
+                    </div>
+                    <div class="kpi-box">
+                      <span class="kpi-label" id="hiKpi7Lbl">-</span>
+                      <strong class="kpi-value" id="hiKpi7Val" dir="ltr">-</strong>
+                      <span class="kpi-sub" id="hiKpi7Sub">-</span>
+                    </div>
+                  </div>
+
+                  <div class="detail-list" id="hiDetailList"></div>
+
+                  <div class="svg-box">
+                    <canvas id="hiChart" class="hi-chart" width="640" height="260" role="img" aria-label="Available over required thickness"></canvas>
+                    <div class="svg-caption" id="hiChartReadout" data-i18n="hi_chart_hover">Move across a bar to read its ratio.</div>
+                    <div class="svg-caption" data-i18n="hi_chart_cap">Available thickness over required thickness for the pierced pipe, the solid pipe, and the solid plate. The line at 1.0 is the pass line.</div>
+                  </div>
+
+                  <div class="notes-box">
+                    <h4 data-i18n="hi_notes_hdr">What this screen does and does not do</h4>
+                    <ul>
+                      <li data-i18n="hi_note_1">PG-27.2.2 places the corrosion allowance on the inside. Threading allowance is taken as 0 for a welded insert (PG-27.4.3).</li>
+                      <li data-i18n="hi_note_2">The field opening (hole plus twice the corrosion allowance) is not a sentence in PG-52.2.1. The code efficiency is shown beside it.</li>
+                      <li data-i18n="hi_note_3">Pipe and plate allowable stresses are selected inputs, not a Section II, Part D lookup.</li>
+                      <li data-i18n="hi_note_4">Example undertolerances are not printed in PG-27. Use the specification tolerance for a real part (PG-27.4.7).</li>
+                      <li data-i18n="hi_note_5">Below 13 mm, Table PW-11 General Note (g) calls for radiography (PW-51), not ultrasonic examination (PW-52). Note (2): five or more tube rows between the weld and the furnace removes the furnace-exposed class.</li>
+                      <li data-i18n="hi_note_6">NBIC Part 3 classification is not computed. Examination and test routes follow the Inspector after the work is classed.</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="disclaimer-box" data-i18n="hi_disclaimer">
+                  Educational screening tool for ASME BPVC Section I. It does not replace the design calculations, the material specification, or the Authorized Inspector.
+                </div>
+              </div>
+            </aside>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -2557,6 +2800,15 @@
           </article>
 
           <article class="series-card">
+            <span class="status-badge" data-i18n="ser_hi_badge">Available Tool</span>
+            <h3 data-i18n="ser_hi_t">ASME Section I Header Window Insert</h3>
+            <p data-i18n="ser_hi_b">Screening for a header window insert: PG-27.2.2 required thickness, PG-52.2.1 ligament efficiency, a field-practice opening widened by twice the corrosion allowance, and Table PW-11 volumetric examination. Invented example only.</p>
+            <div class="card-links">
+              <a href="#headerinsert" data-tool-jump="headerinsert" class="card-link" data-i18n="link_open_tool">Open Calculator</a>
+            </div>
+          </article>
+
+          <article class="series-card">
             <span class="status-badge status-upcoming" data-i18n="ser2_badge">In preparation / Draft</span>
             <h3 data-i18n="ser2_t">API 579-1 Level 3 FE-Based FAD (Method C)</h3>
             <p data-i18n="ser2_b">Elastic-plastic vs. elastic J-integral extraction, reference load scaling, crack-tip mesh design, and Sec. 9G.3.8 contour convergence checks for complex geometries.</p>
@@ -2650,6 +2902,7 @@
         <a href="#pwht" data-tool-jump="pwht" data-i18n="nav_pwht">Local PWHT</a>
         <a href="#fad" data-tool-jump="fad" data-i18n="nav_fad">FAD &amp; MPT</a>
         <a href="#cracklife" data-tool-jump="cracklife" data-i18n="nav_cracklife">Crack Life</a>
+        <a href="#headerinsert" data-tool-jump="headerinsert" data-i18n="nav_headerinsert">Header Insert</a>
       </div>
       <div class="footer-links">
         <a href="tel:+201009641795" dir="ltr">+20 100 964 1795</a>
@@ -2669,6 +2922,7 @@
   <script src="pwht_engine.js"></script>
   <script src="fad_engine.js"></script>
   <script src="cracklife_engine.js"></script>
+  <script src="header_insert_engine.js"></script>
   <script src="publications_data.js"></script>
   <script src="app.js"></script>
   <script src="settlement_app.js"></script>
@@ -2678,6 +2932,7 @@
   <script src="pwht_app.js"></script>
   <script src="fad_app.js"></script>
   <script src="cracklife_app.js"></script>
+  <script src="header_insert_app.js"></script>
   <script src="publications_app.js"></script>
   <script data-goatcounter="https://mahmoudkohlaendurance-cmd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
   <script>
