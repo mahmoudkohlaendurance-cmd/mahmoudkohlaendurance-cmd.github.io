@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 330" fill="none" stroke="#b9e2db" stroke-width="1.5" stroke-linejoin="round">
+<defs>
+ <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M0 22V0H22" opacity=".12"/></pattern>
+ <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><path d="M0 0V7" opacity=".32" stroke-width="2"/></pattern>
+ <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#47888a"/><stop offset=".44" stop-color="#245c60"/><stop offset="1" stop-color="#0b353b"/></linearGradient>
+</defs>
+<rect width="520" height="330" fill="#073439" stroke="none"/><rect width="520" height="330" fill="url(#grid)" stroke="none"/>
+<path d="M17 31V17H31M489 17H503V31M17 299V313H31M489 313H503V299" opacity=".5"/>
+<path d="M65 44H455Q486 165 455 286H65Q36 165 65 44Z" fill="url(#steel)"/>
+<path d="M88 44Q59 165 88 286M432 44Q461 165 432 286" stroke-dasharray="8 4"/>
+<rect x="116" y="60" width="276" height="210" rx="73" stroke="#ffa960" stroke-dasharray="6 4" fill="url(#hatch)"/>
+<rect x="140" y="77" width="228" height="175" rx="50" fill="#205259" stroke="#ffb16a" stroke-width="4"/>
+<circle cx="245" cy="163" r="70" fill="url(#steel)"/><circle cx="245" cy="163" r="49"/><circle cx="245" cy="163" r="41" fill="#0b3034"/><circle cx="305.00" cy="163.00" r="4" fill="#184c50"/><circle cx="296.96" cy="193.00" r="4" fill="#184c50"/><circle cx="275.00" cy="214.96" r="4" fill="#184c50"/><circle cx="245.00" cy="223.00" r="4" fill="#184c50"/><circle cx="215.00" cy="214.96" r="4" fill="#184c50"/><circle cx="193.04" cy="193.00" r="4" fill="#184c50"/><circle cx="185.00" cy="163.00" r="4" fill="#184c50"/><circle cx="193.04" cy="133.00" r="4" fill="#184c50"/><circle cx="215.00" cy="111.04" r="4" fill="#184c50"/><circle cx="245.00" cy="103.00" r="4" fill="#184c50"/><circle cx="275.00" cy="111.04" r="4" fill="#184c50"/><circle cx="296.96" cy="133.00" r="4" fill="#184c50"/>
+<path d="M245 28V302M28 163H492" stroke-dasharray="12 3 2 3" opacity=".65"/>
+<path d="M361 93L411 30H463M383 238L422 300H460" stroke="#ffb16a"/><circle cx="361" cy="93" r="4" fill="#ffa960"/><circle cx="383" cy="238" r="4" fill="#ffa960"/></svg>

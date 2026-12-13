@@ -44,6 +44,20 @@ function buildModel(){
  }
  port(-1.66,.205,'y',.32);port(1.45,.29,'y',.29);port(.26,.39,'z',.21);
  for(let x of [-.82,.92])cyl(1.004,.018,trim,x,0,0,'x');
+ // Schematic surface indication on the shell. No measured flaw or computed stresses.
+ const flaw = new T.Group();
+ const marker = new T.MeshBasicMaterial({color:0x982c15});
+ const halo = new T.MeshBasicMaterial({color:0xffbf66});
+ const points = [[-.93,.07],[-.88,.15],[-.895,.19],[-.8,.26],[-.76,.34]]
+   .map(([x,y])=>new T.Vector3(x,y,Math.sqrt(1.016**2-y*y)));
+ const path = new T.CatmullRomCurve3(points);
+ flaw.add(new T.Mesh(new T.TubeGeometry(path,32,.025,8,false),marker));
+ const ring = new T.Mesh(new T.TorusGeometry(.32,.017,8,64),halo);
+ ring.position.set(-.84,.2,1.035);
+ ring.rotation.x=-.2;
+ flaw.add(ring);
+ group.add(flaw);
+ flaw.visible=false;
  let angle=.48,tilt=.28,mesh=false;
  // Render only when the view, container or material changes.
  function draw(){
@@ -58,6 +72,7 @@ function buildModel(){
  const palette=[0xe3e3dc,0x657e80,0x13434a,0xc56632];
  [metal,trim,dark,accent].forEach((m,i)=>{m.color.setHex(palette[i]);m.wireframe=mesh});draw()}
  function reset() {
+   flaw.visible = false;
    mesh = false;
    angle = -Math.PI / 4;
    tilt = Math.atan(1 / Math.sqrt(2));
@@ -71,6 +86,11 @@ function buildModel(){
  el.onkeydown=e=>{const d={ArrowUp:[0,-.1],ArrowDown:[0,.1],ArrowLeft:[-.14,0],ArrowRight:[.14,0]}[e.key];if(d){e.preventDefault();rotate(...d)}};
  resize();
  return {
+   indicate(on) {
+     flaw.visible = on;
+     if (on) {angle = 0; tilt = 0;}
+     draw();
+   },
    view(v) {
      angle = v === "front" ? 0 : v === "end" ? pi / 2 : -pi / 4;
      tilt = v === "iso" ? Math.atan(1 / Math.sqrt(2)) : 0;
@@ -88,6 +108,8 @@ function buildModel(){
 const viewport = document.getElementById("viewport");
 const controls = document.querySelector(".vessel figcaption");
 const fallback = viewport.querySelector("img");
+const flawButton = document.getElementById("vesselFlaw");
+const note = document.querySelector('[data-i18n="vessel_note"]');
 const wire = document.getElementById("vesselMesh");
 const views = document.querySelectorAll(".vessel [data-view]");
 const portal = window.MKPortal;
@@ -96,10 +118,14 @@ function markView(name) {
 }
 function translate() {
   if (controls.hidden) return;
+  const showing = flawButton.getAttribute("aria-pressed") === "true";
+  note.textContent = portal.t(showing ? "flaw_note" : "vessel_note");
+  flawButton.textContent = portal.t(showing ? "flaw_off" : "flaw_on");
   viewport.setAttribute("aria-label", portal.t("vessel_aria"));
   wire.textContent = portal.t(wire.getAttribute("aria-pressed") === "true" ? "vessel_solid" : "vessel_wire");
 }
 function showDrawing() {
+  if (portal) note.textContent = portal.t("vessel_note");
   fallback.hidden = false;
   controls.hidden = true;
   viewport.removeAttribute("tabindex");
@@ -115,6 +141,7 @@ try {
   fallback.hidden = true;
   function reset() {
     model.reset();
+    flawButton.setAttribute("aria-pressed","false");
     markView("iso");
     wire.setAttribute("aria-pressed","false");
     translate();
@@ -123,6 +150,13 @@ try {
     model.view(button.dataset.view);
     markView(button.dataset.view);
   });
+  flawButton.onclick = () => {
+    const on = flawButton.getAttribute("aria-pressed") !== "true";
+    model.indicate(on);
+    if (on) markView("front");
+    flawButton.setAttribute("aria-pressed", String(on));
+    translate();
+  };
   wire.onclick = () => {
     wire.setAttribute("aria-pressed", String(model.toggle()));
     translate();

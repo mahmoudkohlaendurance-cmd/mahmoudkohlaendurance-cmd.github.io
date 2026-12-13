@@ -3,19 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mahmoud Kohla | Asset Integrity &amp; Fitness-for-Service (FFS)</title>
-  <meta name="description" content="Code-faithful fitness-for-service workbench for Part 9 fracture and FAD, Annex 2C and L_msd, thermal and local PWHT, API 653 storage tanks, and ASME Section I header inserts." />
+  <title>Mahmoud Kohla | Fitness-for-Service &amp; Advanced Engineering</title>
+  <meta name="description" content="Mahmoud Kohla assesses damaged pressure equipment and storage tanks using API 579-1, fracture mechanics and Abaqus FEA to inform operating limits and repairs." />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://gc.zgo.at; connect-src 'self' https://mahmoudkohlaendurance-cmd.goatcounter.com; img-src 'self' data: https://mahmoudkohlaendurance-cmd.goatcounter.com; style-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'self';" />
-  <meta property="og:title" content="Mahmoud Kohla | Asset Integrity &amp; Fitness-for-Service" />
-  <meta property="og:description" content="Code-faithful fitness-for-service workbench: Part 9 fracture and FAD, Annex 2C and L_msd, thermal and local PWHT, API 653 storage tanks, and ASME Section I header inserts." />
+  <meta property="og:title" content="Mahmoud Kohla | Fitness-for-Service &amp; Advanced Engineering" />
+  <meta property="og:description" content="Mahmoud Kohla assesses damaged pressure equipment and storage tanks using API 579-1, fracture mechanics and Abaqus FEA to inform operating limits and repairs." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://mahmoudkohlaendurance-cmd.github.io/" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Mahmoud Kohla | Asset Integrity &amp; Fitness-for-Service" />
-  <meta name="twitter:description" content="Code-faithful fitness-for-service workbench: Part 9 fracture and FAD, Annex 2C and L_msd, thermal and local PWHT, API 653 storage tanks, and ASME Section I header inserts." />
+  <meta name="twitter:title" content="Mahmoud Kohla | Fitness-for-Service &amp; Advanced Engineering" />
+  <meta name="twitter:description" content="Mahmoud Kohla assesses damaged pressure equipment and storage tanks using API 579-1, fracture mechanics and Abaqus FEA to inform operating limits and repairs." />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="professional.css" />
+  <link rel="stylesheet" href="practice.css" />
 </head>
 <body>
   <a class="skip-link" href="#top" data-i18n="skip_main">Skip to main content</a>
@@ -28,10 +29,13 @@
       </a>
 
       <nav id="primaryNav" class="nav-links" aria-label="Primary Navigation">
-        <a href="#tools" data-i18n="nav_tools">Tools Library</a>
-        <a href="#writing" data-i18n="nav_field">Field Notes</a>
-        <a href="#worth-remembering" data-i18n="nav_tips">Worth Remembering</a>
+        <a href="#expertise" data-i18n="nav_expertise">Expertise</a>
+        <a href="#cases" data-i18n="nav_cases">Case studies</a>
+        <a href="#services" data-i18n="nav_services">Services</a>
+        <a href="#tools" data-i18n="nav_tools">Tools</a>
+        <a href="#writing" data-i18n="nav_field">Publications</a>
         <a href="#about" data-i18n="nav_about">About</a>
+        <a href="#contact" class="reach" data-i18n="nav_contact">Contact</a>
       </nav>
 
       <div class="topbar-actions">
@@ -51,14 +55,14 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-content">
-          <div class="hero-kicker" data-i18n="hero_kicker">Asset integrity / Fitness-for-service</div>
+          <div class="hero-kicker" data-i18n="hero_kicker">Fitness-for-Service &amp; Advanced Engineering</div>
           <h1><span data-i18n="hero_first">Mahmoud</span> <em data-i18n="hero_last">Kohla</em></h1>
-          <p class="hero-desc" data-i18n="hero_desc">I build screening tools and share field notes for engineers assessing pressure equipment and storage tanks.</p>
+          <p class="hero-desc" data-i18n="hero_desc">I assess cracks, corrosion and heat damage in pressure equipment. I help operators decide whether to continue operating, change operating limits or plan a repair.</p>
           <div class="hero-cta">
-            <a href="#tools" class="btn btn-primary" data-i18n="hero_cta_tools">Explore tools ↓</a>
-            <a href="https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/" target="_blank" rel="noopener noreferrer" class="btn btn-outline" data-i18n="hero_cta_li">LinkedIn ↗</a>
+            <a href="#cases" class="btn btn-primary" data-i18n="hero_cta_tools">View case studies ↓</a>
+            <a href="#contact" class="btn btn-outline" data-i18n="hero_cta_li">Discuss a project</a>
           </div>
-          <p class="cred-pill" dir="ltr">API 579-1 L1-L3 (Abaqus FEA) | API 510 · 570 · 653 · 571 · 580 | AWS CWI | NDT Level&nbsp;II</p>
+          <p class="cred-pill" data-i18n="specialties">Fracture mechanics · Abaqus FEA · Repair engineering</p>
         </div>
         <figure class="vessel">
           <div class="vessel-label"><span data-i18n="vessel_title">01 / Pressure vessel</span><span data-i18n="vessel_note">Illustration</span></div>
@@ -71,6 +75,7 @@
             </div>
             <div class="model-actions">
               <span data-i18n="vessel_hint">Drag to rotate</span>
+              <button type="button" id="vesselFlaw" aria-pressed="false">Show flaw</button>
               <button type="button" id="vesselMesh" aria-pressed="false">Wireframe</button>
               <button type="button" id="vesselReset" data-i18n="vessel_reset">Reset</button>
             </div>
@@ -79,6 +84,92 @@
       </div>
     </section>
 
+
+    <section id="expertise" class="practice">
+      <div class="container">
+        <div class="expert-line">
+          <h2 data-i18n="expert_title">Engineering expertise</h2>
+          <p><strong dir="ltr">105+</strong> <span data-i18n="expert_count">FFS assessments across multiple parts of API 579-1</span></p>
+        </div>
+        <div class="disciplines">
+          <article><span dir="ltr">API 579-1 / ASME FFS-1</span>
+            <h3 data-i18n="area0">Fitness-for-service</h3>
+            <p data-i18n="work0">I assess metal loss, cracking and thermal damage against the equipment’s operating history and inspection data.</p>
+          </article>
+          <article><span dir="ltr">LEVEL 3  /  ABAQUS</span>
+            <h3 data-i18n="area1">Fracture mechanics</h3>
+            <p data-i18n="work1">I use finite element models and J-integral analysis to study how geometry and loading affect a crack.</p>
+          </article>
+          <article><span dir="ltr">ASME PCC-2  /  API 653</span>
+            <h3 data-i18n="area2">Repair engineering</h3>
+            <p data-i18n="work2">I translate assessment findings into repair scopes, welding requirements and inspection hold points.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+    <section id="cases" class="practice">
+      <div class="container">
+        <h2 data-i18n="cases_title">Selected case studies</h2>
+        <p class="case-note" data-i18n="cases_note">Anonymized project summaries. The sketches illustrate the engineering questions and contain no field measurements or simulation results.</p>
+        <div class="case-picker">
+          <button type="button" aria-controls="study0" aria-pressed="true"><span>01</span> <b data-i18n="pick0">Fracture</b></button>
+          <button type="button" aria-controls="study1" aria-pressed="false"><span>02</span> <b data-i18n="pick1">Vessel repair</b></button>
+          <button type="button" aria-controls="study2" aria-pressed="false"><span>03</span> <b data-i18n="pick2">Storage tanks</b></button>
+        </div>
+        <article id="study0" class="study">
+          <img alt="" src="assets/study-0.svg" width="520" height="330" loading="lazy">
+          <div><span class="code-ref" dir="ltr">API 579-1  /  PART 9</span>
+            <h3 data-i18n="case_name0">An embedded flaw in a vessel weld</h3>
+            <p class="question" data-i18n="question0">How does the position of a flaw in a weld affect the fracture assessment?</p>
+            <p data-i18n="method0">I assessed individual weld indications as crack-like flaws. The Level 3 work used Abaqus to examine the crack front and relate the local response to the failure assessment diagram (FAD).</p>
+            <p data-i18n="scope0">The assessment distinguished the response of each flaw from the behaviour of the vessel as a whole.</p>
+            <a href="#fad" data-i18n="case_link0">Explore the FAD tool</a>
+          </div>
+        </article>
+        <article id="study1" class="study" hidden>
+          <img alt="" src="assets/study-1.svg" width="520" height="330" loading="lazy">
+          <div><span class="code-ref" dir="ltr">ASME PCC-2  /  API 510</span>
+            <h3 data-i18n="case_name1">An insert plate near a nozzle</h3>
+            <p class="question" data-i18n="question1">How can the repair specification account for a nearby nozzle and the geometry of the shell?</p>
+            <p data-i18n="method1">I prepared a repair specification covering insert plates and local weld build-up. I defined the scope of hydrogen bake-out and local postweld heat treatment around the repair.</p>
+            <p data-i18n="scope1">The specification brought the weld details, heat treatment zones and inspection hold points into one repair plan.</p>
+            <a href="#pwht" data-i18n="case_link1">Explore local PWHT</a>
+          </div>
+        </article>
+        <article id="study2" class="study" hidden>
+          <img alt="" src="assets/study-2.svg" width="520" height="330" loading="lazy">
+          <div><span class="code-ref" dir="ltr">API 653  /  API 579-1</span>
+            <h3 data-i18n="case_name2">Metal loss near a tank shell</h3>
+            <p class="question" data-i18n="question2">What does the thickness map show at the junction between the tank shell and the bottom?</p>
+            <p data-i18n="method2">I reviewed magnetic flux leakage scans and ultrasonic thickness measurements. I assessed flaws at the shell-to-bottom weld and projected the remaining thickness in the critical zone.</p>
+            <p data-i18n="scope2">The repair scope addressed bottom patches, weld spacing and inspection of the repaired areas.</p>
+            <a href="#calculator" data-i18n="case_link2">Explore tank bottom MRT</a>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section id="services" class="practice">
+      <div class="container">
+        <h2 data-i18n="services_title">Engineering consulting services</h2>
+        <div class="services-list">
+          <article>
+            <h3 data-i18n="service0">FFS assessment &amp; review</h3>
+            <p data-i18n="service_text0">Evaluation of inspection findings, operating limits and remaining life, with assumptions and data gaps documented.</p>
+            <a href="mailto:mahmoudkohla.endurance@gmail.com?subject=FFS%20assessment%20%26%20review" data-i18n="ask0">Enquire ↗</a>
+          </article>
+          <article>
+            <h3 data-i18n="service1">Advanced fracture analysis</h3>
+            <p data-i18n="service_text1">Abaqus modelling for crack-like flaws, review of loading scenarios and interpretation of fracture assessment results.</p>
+            <a href="mailto:mahmoudkohla.endurance@gmail.com?subject=Advanced%20fracture%20analysis" data-i18n="ask1">Enquire ↗</a>
+          </article>
+          <article>
+            <h3 data-i18n="service2">Repair specifications</h3>
+            <p data-i18n="service_text2">Repair methods, welding and heat treatment requirements, and inspection plans for pressure vessels and tanks.</p>
+            <a href="mailto:mahmoudkohla.endurance@gmail.com?subject=Repair%20specifications" data-i18n="ask2">Enquire ↗</a>
+          </article>
+        </div>
+      </div>
+    </section>
     <!-- Calculators Section -->
     <section id="tools" class="section" tabindex="-1">
       <div class="container">
@@ -2679,10 +2770,9 @@
         <div class="section-header">
           <div>
             <span class="section-tag" data-i18n="notes_tag">Knowledge Base &amp; Publications</span>
-            <h2 data-i18n="notes_title">Technical Notes &amp; LinkedIn Publications</h2>
-            <p class="section-sub" data-i18n="notes_sub">
-              Verified published LinkedIn articles, engineering posts, and open-source tools, strictly code-based and anonymized.
-            </p>
+            <h2 data-i18n="notes_title">Technical publications</h2>
+            <p class="section-sub" data-i18n="notes_sub">Field notes and articles on equipment damage, assessment methods and repair decisions.</p>
+            <a class="field-link" href="#worth-remembering" data-i18n="field_link">Inspection reminders ↑</a>
           </div>
         </div>
 
@@ -2838,10 +2928,8 @@
         <div class="section-header">
           <div>
             <span class="section-tag" data-i18n="about_tag">Credentials &amp; Experience</span>
-            <h2 data-i18n="about_title">About &amp; Certifications</h2>
-            <p class="section-sub" data-i18n="about_sub">
-              100+ API 579-1 Fitness-for-Service assessments delivered across Levels 1-3, alongside API 510 / 570 / 653 inspection, RBI, and welding engineering.
-            </p>
+            <h2 data-i18n="about_title">About &amp; credentials</h2>
+            <p class="section-sub" data-i18n="about_sub">I have carried out more than 105 fitness-for-service assessments across multiple parts of API 579-1. My work spans Levels 1 to 3, from field inspection and damage characterization to elastic-plastic fracture analysis in Abaqus. I also prepare repair specifications and inspection plans for pressure equipment and storage tanks.</p>
           </div>
           <a href="https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="about_li">Connect on LinkedIn</a>
         </div>
@@ -2884,9 +2972,20 @@
           </div>
           <div class="cred-card cred-highlight">
             <span class="cred-code">API 579-1 / ASME FFS-1</span>
-            <strong>100+</strong>
-            <span class="cred-role" data-i18n="cred_ffs">Level 1-3 FFS &amp; Abaqus FEA</span>
+            <strong>105+</strong>
+            <span class="cred-role" data-i18n="cred_ffs">FFS assessments across multiple parts · Levels 1–3</span>
           </div>
+        </div>
+      </div>
+    </section>
+    <section id="contact" class="practice">
+      <div class="container">
+        <div><h2 data-i18n="contact_title">What decision are you facing?</h2>
+          <p data-i18n="contact_desc">Start with the equipment type, the damage observed and the decision you need to make. Please leave out confidential details, drawings and reports in your first message.</p>
+        </div>
+        <div class="contact-links">
+          <a href="mailto:mahmoudkohla.endurance@gmail.com" dir="ltr">mahmoudkohla.endurance@gmail.com</a>
+          <a href="https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/" target="_blank" rel="noopener noreferrer" data-i18n="li_contact">Connect on LinkedIn ↗</a>
         </div>
       </div>
     </section>
@@ -2933,7 +3032,7 @@
   <script src="cracklife_engine.js"></script>
   <script src="header_insert_engine.js"></script>
   <script src="publications_data.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=ffs1"></script>
   <script src="settlement_app.js"></script>
   <script src="bakeout_app.js"></script>
   <script src="lmsd_app.js"></script>
@@ -2943,8 +3042,9 @@
   <script src="cracklife_app.js"></script>
   <script src="header_insert_app.js"></script>
   <script src="publications_app.js"></script>
+  <script defer src="practice.js"></script>
   <script defer src="assets/three/three.min.js"></script>
-  <script defer src="vessel.js"></script>
+  <script defer src="vessel.js?v=ffs1"></script>
   <script data-goatcounter="https://mahmoudkohlaendurance-cmd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
   <script>
     window.addEventListener("hashchange", function () {
