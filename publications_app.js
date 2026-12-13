@@ -153,11 +153,6 @@
       toolLink.className = "card-link";
       toolLink.href = toolHref;
       toolLink.textContent = t("link_open_tool");
-      toolLink.addEventListener("click", () => {
-        if (toolHref === "#settlement") Portal.switchTool("settlement");
-        else if (toolHref === "#bakeout") Portal.switchTool("bakeout");
-        else if (toolHref === "#calculator") Portal.switchTool("mrt");
-      });
       links.appendChild(toolLink);
     }
 

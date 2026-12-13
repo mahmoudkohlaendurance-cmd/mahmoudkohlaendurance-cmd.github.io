@@ -20,6 +20,7 @@
       nav_notes: "Technical Notes",
       nav_about: "About",
       nav_tools: "Tools Library",
+      back_library: "Back to tools",
       nav_field: "Field Notes",
       nav_menu: "Menu",
       nav_menu_close: "Close",
@@ -27,7 +28,7 @@
       hero_kicker: "Fitness-for-Service Engineering",
       hero_title: "Mahmoud Kohla",
       hero_desc:
-        "Clause-faithful screening tools for inspection engineers and reliability teams. Nine calculators today, on a workbench built to pass fifty without a new way to open a tool.",
+        "Screen equipment for damage, check repair options and trace each calculation to its code reference.",
       hero_cta_tools: "Open Tools Library",
       suite_kicker: "Five domains",
       suite_title: "Engineering Suite",
@@ -49,14 +50,14 @@
       pill_set: "Annex B Settlement",
       tools_tag: "Workbench",
       tools_title: "Tools Library",
-      tools_sub: "Nine screening calculators, grouped so the library can grow past fifty without a new navigation model.",
+      tools_sub: "Choose a screening tool by code or equipment type.",
       cat_all: "All ({n})",
       cat_fracture: "Fracture & FAD",
       cat_vessels: "Vessels & Nozzles",
       cat_thermal: "Thermal & PWHT",
       cat_tanks: "Storage Tanks",
       search_label: "Search tools",
-      search_ph: "Search by code, equation, or damage mechanism, e.g. API 579, FAD, PWHT, Annex 2C, API 653, Section I...",
+      search_ph: "Search by code or topic",
       search_empty: "No tools match that search.",
       hero_cta_calc: "Open API 653 MRT Calculator",
       hero_cta_settlement: "Open Annex B Settlement Calculator",
@@ -1033,6 +1034,7 @@
       nav_notes: "ملاحظات فنية",
       nav_about: "الاعتمادات والخبرة",
       nav_tools: "مكتبة الأدوات",
+      back_library: "العودة إلى مكتبة الأدوات",
       nav_field: "ملاحظات ميدانية",
       nav_menu: "القائمة",
       nav_menu_close: "إغلاق",
@@ -1040,7 +1042,7 @@
       hero_kicker: "هندسة الصلاحية للخدمة",
       hero_title: "محمود كحلة",
       hero_desc:
-        "أدوات فحص مطابقة لبنود الكود لمهندسي التفتيش والموثوقية. تسع حاسبات اليوم، على طاولة عمل جاهزة لتجاوز خمسين أداة دون تغيير طريقة فتح الأداة.",
+        "افحص مؤشرات التلف، وراجع خيارات الإصلاح، وارجع إلى بند الكود المرتبط بكل حساب.",
       hero_cta_tools: "افتح مكتبة الأدوات",
       suite_kicker: "خمسة مجالات",
       suite_title: "الحزمة الهندسية",
@@ -1062,14 +1064,14 @@
       pill_set: "هبوط Annex B",
       tools_tag: "طاولة العمل",
       tools_title: "مكتبة الأدوات",
-      tools_sub: "تسع حاسبات فحص، مجمّعة بحيث تكبر المكتبة إلى ما بعد خمسين أداة دون نموذج تنقل جديد.",
+      tools_sub: "اختر أداة الفحص المبدئي حسب الكود أو نوع المعدّة.",
       cat_all: "الكل ({n})",
       cat_fracture: "الكسر و FAD",
       cat_vessels: "الأوعية والفوهات",
       cat_thermal: "الحراريات و PWHT",
       cat_tanks: "خزانات التخزين",
       search_label: "بحث في الأدوات",
-      search_ph: "ابحث بالكود أو المعادلة أو آلية التلف، مثل API 579 أو FAD أو PWHT أو Annex 2C أو API 653 أو Section I...",
+      search_ph: "ابحث بالكود أو الموضوع",
       search_empty: "لا توجد أداة تطابق هذا البحث.",
       hero_cta_calc: "افتح حاسبة API 653 MRT",
       hero_cta_settlement: "افتح حاسبة هبوط القاع (Annex B)",
@@ -2842,24 +2844,47 @@
     setNavOpen(false);
   });
 
-  document.querySelectorAll("[data-tool-jump]").forEach((link) => {
-    link.addEventListener("click", () => {
-      switchTool(link.getAttribute("data-tool-jump"));
-    });
-  });
+  function openToolHash(hash) {
+    const name = {
+      "#calculator": "mrt",
+      "#settlement": "settlement",
+      "#bakeout": "bakeout",
+      "#lmsd": "lmsd",
+      "#nozzle": "nozzle",
+      "#pwht": "pwht",
+      "#fad": "fad",
+      "#cracklife": "cracklife",
+      "#headerinsert": "headerinsert"
+    }[hash];
+    if (!name) return false;
+    const tab = document.querySelector('.tool-tab[data-tool="' + name + '"]');
+    if (tab && tab.classList.contains("is-filtered")) {
+      if (toolSearch) toolSearch.value = "";
+      const all = document.querySelector('.cat-pill[data-category="all"]');
+      if (all) all.click();
+    }
+    switchTool(name);
+    const panel = $(name + "ToolPanel");
+    if (panel) {
+      panel.focus({ preventScroll: true });
+      panel.scrollIntoView({ block: "start" });
+    }
+    return true;
+  }
 
   function routeHash() {
-    const h = window.location.hash;
-    if (h === "#settlement") switchTool("settlement");
-    else if (h === "#bakeout") switchTool("bakeout");
-    else if (h === "#lmsd") switchTool("lmsd");
-    else if (h === "#nozzle") switchTool("nozzle");
-    else if (h === "#pwht") switchTool("pwht");
-    else if (h === "#fad") switchTool("fad");
-    else if (h === "#cracklife") switchTool("cracklife");
-    else if (h === "#headerinsert") switchTool("headerinsert");
-    else if (h === "#calculator") switchTool("mrt");
+    openToolHash(window.location.hash);
   }
+
+  // Reopening the current URL does not emit hashchange.
+  document.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey ||
+        event.shiftKey || event.altKey) return;
+    const link = event.target.closest('a[href^="#"]');
+    if (link && link.hash === window.location.hash && openToolHash(link.hash)) {
+      event.preventDefault();
+    }
+  });
 
   window.addEventListener("hashchange", routeHash);
 
