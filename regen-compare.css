@@ -1,0 +1,12 @@
+.rg-compare .pair{aspect-ratio:10/7;background:#fff}
+.rg-compare .pair img{max-width:none}
+.rg-compare .plate>p{font:16px/1.7 Arial,Tahoma,sans-serif;color:#21494a;margin:14px 0}
+.rg-compare .compare-tabs button{min-height:56px}
+.rg-compare .compare-tabs .rg-thumb{width:33%;overflow:hidden;aspect-ratio:1.5;position:relative;display:block;border-radius:3px}
+.rg-compare .compare-tabs .rg-thumb img{position:absolute;max-width:none;width:100%;height:auto;left:50%;top:50%;transform:translate(-50%,-50%)}
+.rg-compare [id^=panel-field] .pair{max-width:540px;margin:auto;aspect-ratio:1920/1800}
+.rg-compare #panel-fieldC .pair{aspect-ratio:2070/1800}
+.rg-compare [id^=panel-field] .pair>div:is(.mesh,.stress){overflow:hidden}
+.rg-compare [id^=panel-field] .pair img{display:block;width:100%;height:100%}
+.rg-compare .pair b{font-size:13px}
+@media(max-width:720px){.rg-compare .compare-tabs .rg-thumb{width:26%}.rg-compare .compare-tabs button{font-size:13px;min-height:44px}.rg-compare .pair b{font-size:11px}}

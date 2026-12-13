@@ -151,7 +151,7 @@
     if (toolHref) {
       const toolLink = document.createElement("a");
       toolLink.className = "card-link";
-      toolLink.href = toolHref;
+      toolLink.href = toolHref.charAt(0) === "#" ? "tools.html" + toolHref : toolHref;
       toolLink.textContent = t("link_open_tool");
       links.appendChild(toolLink);
     }
@@ -200,7 +200,7 @@
     document.querySelectorAll(".pub-filter-btn[data-pub-filter]").forEach((btn) => {
       const active = btn.getAttribute("data-pub-filter") === currentFilter;
       btn.classList.toggle("active", active);
-      btn.setAttribute("aria-selected", String(active));
+      btn.setAttribute("aria-pressed", String(active));
     });
     render();
   }

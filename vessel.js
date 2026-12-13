@@ -125,7 +125,7 @@ function buildModel(){
 const equipment=document.getElementById("equipment");
 const title=document.querySelector('[data-i18n="vessel_title"]');
 const related=document.getElementById("related");
-const caseIds=[1,0,3,5,4,8];
+const casePages=["case-regenerator.html","case-reactor.html","#heater","#tank-settlement","repair-engineering.html","#reboiler"];
 const viewport = document.getElementById("viewport");
 const controls = document.querySelector(".vessel figcaption");
 const fallback = viewport.querySelector("img");
@@ -167,14 +167,11 @@ try {
   equipment.onchange=()=>{
     const id=Number(equipment.value);
     model.choose(id);
+    related.href=casePages[id];
     flawButton.hidden=id!==0;
     reset();
   };
-  related.onclick=()=>{
-    const target=document.querySelector('[aria-controls="study'+caseIds[equipment.value]+'"]');
-    target.click();
-    target.focus({preventScroll:true});
-  };
+  related.href=casePages[0];
   controls.hidden = false;
   fallback.hidden = true;
   function reset() {

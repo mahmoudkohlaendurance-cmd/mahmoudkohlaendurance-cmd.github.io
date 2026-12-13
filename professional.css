@@ -20,7 +20,7 @@
 .hero-kicker,.vessel-label {text-transform:uppercase;letter-spacing:.105em;color:var(--copper);font-weight:bold}
 .hero-kicker {display:flex;gap:12px;align-items:center}
 .hero-kicker:before {content:"";width:30px;height:2px;background:currentColor}
-.hero h1,.catalog-head h2 {font-family:Georgia,serif;letter-spacing:-.045em;font-weight:400;color:var(--petrol)}
+.hero h1,.catalog-head h1 {font-family:Georgia,serif;letter-spacing:-.045em;font-weight:400;color:var(--petrol)}
 .hero h1 {font-size:clamp(60px,7vw,100px);line-height:.96;margin:16px 0}
 .hero h1 em {display:block;color:var(--copper);font-style:normal}
 .hero-desc {font-size:1.1rem;max-width:47ch;color:#21494a;line-height:1.6}
@@ -46,7 +46,7 @@
 .vessel button[aria-pressed=true] {color:white;background:var(--petrol)}
 .vessel :focus-visible,.hero a:focus-visible,.topbar :focus-visible {outline:3px solid var(--copper);outline-offset:3px}
 .catalog-head {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--petrol);padding-bottom:18px}
-.catalog-head h2 {margin:0;font-size:clamp(28px,3vw,40px)}
+.catalog-head h1 {margin:0;font-size:clamp(28px,3vw,40px)}
 .catalog-head .tool-search-wrap {flex:0 1 340px;min-width:0}
 .catalog-head #toolSearch {background:transparent;border-color:#90a6a6;border-radius:6px;color:var(--petrol)}
 .tool-catalog {margin-bottom:36px}
@@ -55,8 +55,8 @@
 .tool-copy .tool-tab-sub,.tool-tab.active .tool-copy .tool-tab-sub {color:#486666;margin-top:5px;line-height:1.5}
 .tool-icon {width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
 .jump-icon {font-size:20px;color:var(--copper)}
-[dir=rtl] :is(.hero h1,.catalog-head h2,.hero-kicker,.vessel-label,.model-actions) {font-family:Tahoma,Arial,sans-serif;letter-spacing:normal;line-height:1.45}
-[dir=rtl] .hero h1,[dir=rtl] .catalog-head h2 {font-weight:bold}
+[dir=rtl] :is(.hero h1,.catalog-head h1,.hero-kicker,.vessel-label,.model-actions) {font-family:Tahoma,Arial,sans-serif;letter-spacing:normal;line-height:1.45}
+[dir=rtl] .hero h1,[dir=rtl] .catalog-head h1 {font-weight:bold}
 [dir=rtl] .hero h1 {font-size:clamp(46px,5.4vw,78px)}
 [dir=rtl] .hero h1 em {display:inline}
 @media(max-width:980px){

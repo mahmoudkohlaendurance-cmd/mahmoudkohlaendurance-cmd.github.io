@@ -1,0 +1,52 @@
+/* Tokens, page header and footer. Shared by every page, including the calculators. */
+:root {
+  --paper: #faf9f5;
+  --sand: #f2ede2;
+  --petrol: #073f40;
+  --petrol-soft: #3d5f5f;
+  --copper: #a3451b;
+  --copper-light: #ffc197;
+  --line: #073f4030;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: "Segoe UI", system-ui, -apple-system, "Noto Sans Arabic", Tahoma, sans-serif;
+  --code: "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+}
+.wrap { width: min(100% - 48px, 1240px); margin-inline: auto; }
+.skip-link { position: absolute; inset-inline-start: 12px; top: -60px; z-index: 100; background: var(--petrol); color: #fff; padding: 10px 16px; }
+.skip-link:focus { top: 10px; }
+.site-head { position: sticky; top: 0; z-index: 60; background: var(--paper); border-bottom: 1px solid var(--line); font: 600 15px/1.4 var(--sans); color: var(--petrol); }
+.site-head .wrap { display: flex; align-items: center; gap: 10px; min-height: 68px; }
+.site-head a { color: inherit; text-decoration: none; }
+.site-head .brand { display: flex; align-items: center; gap: 11px; margin-inline-end: auto; font-size: 17px; white-space: nowrap; }
+.site-head .mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--petrol); color: #fff; font: 700 16px/1 Georgia, serif; }
+.site-head nav { display: flex; gap: clamp(13px, 1.55vw, 25px); margin-inline-end: 14px; }
+.site-head nav a { padding: 10px 0; white-space: nowrap; }
+.site-head nav a:hover, .site-head nav a[aria-current] { color: var(--copper); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 8px; }
+.site-head .reach { color: var(--copper); }
+.site-head .ghost { font: inherit; color: inherit; background: none; border: 1px solid var(--line); border-radius: 4px; min-height: 42px; padding: 6px 14px; cursor: pointer; white-space: nowrap; }
+.site-head .ghost:hover { border-color: var(--copper); color: var(--copper); }
+.site-head #menuToggle { display: none; }
+.site-head :focus-visible, .site-foot :focus-visible { outline: 3px solid #c76d36; outline-offset: 3px; }
+.site-foot { background: var(--petrol); color: #dcebe6; font: 15px/1.7 var(--sans); padding: 30px 0 34px; border-top: 1px solid #ffffff2e; }
+.site-foot p { margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 4px 22px; }
+.site-foot strong { color: #fff; }
+.site-foot a { color: #fff; text-underline-offset: 4px; padding: 3px 0; }
+.site-foot .fine { font-size: 14px; color: #b9d0ca; margin: 14px 0 0; }
+@media (max-width: 1060px) {
+  .site-head #menuToggle { display: block; }
+  .site-head nav { display: none; position: absolute; inset: 100% 0 auto; flex-direction: column; gap: 0; margin: 0; padding: 6px 24px 16px; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 14px 22px #073f401c; }
+  .site-head.nav-open nav { display: flex; }
+  .site-head nav a { padding: 13px 0; border-bottom: 1px solid var(--line); }
+}
+@media (max-width: 480px) {
+  .wrap { width: min(100% - 36px, 1240px); }
+  .site-head .wrap { gap: 7px; min-height: 62px; }
+  .site-head .brand { font-size: 15px; gap: 8px; }
+  .site-head .mark { width: 36px; height: 36px; font-size: 14px; }
+  .site-head .ghost { padding: 5px 10px; font-size: 14px; }
+}
+@media (max-width: 350px) { .site-head .brand > span:last-child { display: none; } }
+/* Calculator page: line its containers up with the header. */
+main .container { max-width: none; width: min(100% - 48px, 1240px); padding: 0; }
+@media (max-width: 480px) { main .container { width: min(100% - 36px, 1240px); } }
+@media print { .site-head, .site-foot, .skip-link { display: none; } }
