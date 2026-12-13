@@ -15,6 +15,7 @@
   <meta name="twitter:title" content="Mahmoud Kohla | Asset Integrity &amp; Fitness-for-Service" />
   <meta name="twitter:description" content="Code-faithful fitness-for-service workbench: Part 9 fracture and FAD, Annex 2C and L_msd, thermal and local PWHT, API 653 storage tanks, and ASME Section I header inserts." />
   <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="professional.css" />
 </head>
 <body>
   <a class="skip-link" href="#top" data-i18n="skip_main">Skip to main content</a>
@@ -50,34 +51,45 @@
     <section class="hero">
       <div class="container hero-grid">
         <div class="hero-content">
-          <div class="hero-kicker" data-i18n="hero_kicker">Fitness-for-Service Engineering</div>
-          <h1 data-i18n="hero_title">Mahmoud Kohla</h1>
-          <p class="cred-pill" dir="ltr">API 579-1 L1-L3 (Abaqus FEA) | API 510 · 570 · 653 · 571 · 580 | AWS CWI | NDT Level&nbsp;II</p>
-          <p class="hero-desc" data-i18n="hero_desc">Screen equipment for damage, check repair options and trace each calculation to its code reference.</p>
+          <div class="hero-kicker" data-i18n="hero_kicker">Asset integrity / Fitness-for-service</div>
+          <h1><span data-i18n="hero_first">Mahmoud</span> <em data-i18n="hero_last">Kohla</em></h1>
+          <p class="hero-desc" data-i18n="hero_desc">I build screening tools and share field notes for engineers assessing pressure equipment and storage tanks.</p>
           <div class="hero-cta">
-            <a href="#tools" class="btn btn-primary" data-i18n="hero_cta_tools">Open Tools Library</a>
-            <a href="https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/" target="_blank" rel="noopener noreferrer" class="btn btn-outline" data-i18n="hero_cta_li">LinkedIn Profile</a>
+            <a href="#tools" class="btn btn-primary" data-i18n="hero_cta_tools">Explore tools ↓</a>
+            <a href="https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/" target="_blank" rel="noopener noreferrer" class="btn btn-outline" data-i18n="hero_cta_li">LinkedIn ↗</a>
           </div>
+          <p class="cred-pill" dir="ltr">API 579-1 L1-L3 (Abaqus FEA) | API 510 · 570 · 653 · 571 · 580 | AWS CWI | NDT Level&nbsp;II</p>
         </div>
-        <img class="vessel-art" src="assets/vessel.svg" width="500" height="310" alt="" />
+        <figure class="vessel">
+          <div class="vessel-label"><span data-i18n="vessel_title">01 / Pressure vessel</span><span data-i18n="vessel_note">Illustration</span></div>
+          <div id="viewport" role="group"><img src="assets/vessel.svg" alt="" width="500" height="310"></div>
+          <figcaption hidden>
+            <div class="viewbar">
+              <button type="button" data-view="iso" data-i18n="vessel_iso">Isometric</button>
+              <button type="button" data-view="front" data-i18n="vessel_front">Front</button>
+              <button type="button" data-view="end" data-i18n="vessel_end">End</button>
+            </div>
+            <div class="model-actions">
+              <span data-i18n="vessel_hint">Drag to rotate</span>
+              <button type="button" id="vesselMesh" aria-pressed="false">Wireframe</button>
+              <button type="button" id="vesselReset" data-i18n="vessel_reset">Reset</button>
+            </div>
+          </figcaption>
+        </figure>
       </div>
     </section>
 
     <!-- Calculators Section -->
     <section id="tools" class="section" tabindex="-1">
       <div class="container">
-        <div class="section-header">
-          <div>
-            <span class="section-tag" data-i18n="tools_tag">Workbench</span>
-            <h2 data-i18n="tools_title">Tools Library</h2>
-            <p class="section-sub" data-i18n="tools_sub">Choose a screening tool by code or equipment type.</p>
-          </div>
-        </div>
-        <div class="workbench-bar">
+        <div class="catalog-head">
+          <h2 data-i18n="tools_title">Engineering tools</h2>
           <div class="tool-search-wrap">
             <label class="visually-hidden" for="toolSearch" data-i18n="search_label">Search tools</label>
             <input type="search" id="toolSearch" name="toolSearch" autocomplete="off" enterkeyhint="search" data-i18n-placeholder="search_ph" placeholder="Search by code or topic" />
           </div>
+        </div>
+        <div class="tool-catalog">
           <div class="cat-pills" role="toolbar" aria-label="Tool categories">
             <button type="button" class="cat-pill active" data-category="all" aria-pressed="true" data-i18n="cat_all">All (9)</button>
             <button type="button" class="cat-pill" data-category="fracture" aria-pressed="false" data-i18n="cat_fracture">Fracture &amp; FAD</button>
@@ -86,46 +98,82 @@
             <button type="button" class="cat-pill" data-category="tanks" aria-pressed="false" data-i18n="cat_tanks">Storage Tanks</button>
             <button type="button" class="cat-pill" data-category="boilers" aria-pressed="false" data-i18n="cat_boilers">Boilers and Piping</button>
           </div>
+          <div class="tool-switcher" role="tablist" aria-label="Engineering Calculators">
+            <button type="button" id="toolTabMrt" class="tool-tab active" role="tab" aria-selected="true" aria-controls="mrtToolPanel" tabindex="0" data-tool="mrt" data-category="tanks">
+              <svg class="tool-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 11Q20 2 35 11V29Q20 38 5 29ZM5 11Q20 19 35 11M5 25Q20 33 35 25M11 14V27M29 14V27"/></svg>
+              <span class="tool-copy">
+                <span class="tool-tab-title" data-i18n="tool_tab_mrt_t">1. API 653 Tank Bottom MRT</span>
+                <span class="tool-tab-sub" data-i18n="tool_tab_mrt_s">Sec. 4.4.5.1 · Table 4.4 · Sec. 4.4.5.4 · Sec. 4.4.6 · Sec. 6.4.2</span>
+              </span>
+              <span class="jump-icon" aria-hidden="true">↓</span>
+            </button>
+            <button type="button" id="toolTabSettlement" class="tool-tab" role="tab" aria-selected="false" aria-controls="settlementToolPanel" tabindex="-1" data-tool="settlement" data-category="tanks">
+              <svg class="tool-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 27Q12 17 20 26T36 27M4 32H36M6 21V10Q20 4 34 10V23M6 10Q20 17 34 10"/></svg>
+              <span class="tool-copy">
+                <span class="tool-tab-title" data-i18n="tool_tab_set_t">2. API 653 Annex B Settlement</span>
+                <span class="tool-tab-sub" data-i18n="tool_tab_set_s">B.2.1 · B.3.2.1 Cosine · B.3.3 Bulge · B.3.4 Edge · 9.11.1.1 d)</span>
+              </span>
+              <span class="jump-icon" aria-hidden="true">↓</span>
+            </button>
+            <button type="button" id="toolTabBakeout" class="tool-tab" role="tab" aria-selected="false" aria-controls="bakeoutToolPanel" tabindex="-1" data-tool="bakeout" data-category="thermal">
+              <svg class="tool-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 31H35M5 35H35M11 25C4 19 17 15 11 8M20 25C13 19 26 15 20 5M29 25C22 19 35 15 29 8"/></svg>
+              <span class="tool-copy">
+                <span class="tool-tab-title" data-i18n="tool_tab_bo_t">3. Hydrogen Bake-Out (AWS D10.10)</span>
+                <span class="tool-tab-sub" data-i18n="tool_tab_bo_s">NACE SP0296 Para. 4.3 · API 945 · AWS D10.10 Sec. 6.1.3 / Table 6.5</span>
+              </span>
+              <span class="jump-icon" aria-hidden="true">↓</span>
+            </button>
+            <button type="button" id="toolTabLmsd" class="tool-tab" role="tab" aria-selected="false" aria-controls="lmsdToolPanel" tabindex="-1" data-tool="lmsd" data-category="vessels">
+              <svg class="tool-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 28H36M9 29V9H13V29M28 29V9H32V29M14 17H27M18 14L14 17L18 20M23 14L27 17L23 20"/></svg>
+              <span class="tool-copy">
+                <span class="tool-tab-title" data-i18n="tool_tab_lm_t">4. General L_msd &amp; Nozzle Flowchart</span>
+                <span class="tool-tab-sub" data-i18n="tool_tab_lm_s">Para. 5.4.2.2 Eq. (5.10) · All Discontinuities · Fig. 4.13 · Para. 4.4.3.3</span>
+              </span>
+              <span class="jump-icon" aria-hidden="true">↓</span>
+            </button>
+            <button type="button" id="toolTabNozzle" class="tool-tab" role="tab" aria-selected="false" aria-controls="nozzleToolPanel" tabindex="-1" data-tool="nozzle" data-category="vessels">
+              <svg class="tool-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M3 25H14V11H26V25H37M3 30H18V15H22V30H37M10 11H30V7H10ZM8 25V22H14M26 22H32V25"/></svg>
+              <span class="tool-copy">
+                <span class="tool-tab-title" data-i18n="tool_tab_noz_t">5. Nozzle Annex 2C Area &amp; MAWP</span>
+                <span class="tool-tab-sub" data-i18n="tool_tab_noz_s">Para. 2C.3.4 / 2C.5.7 · Fig. 2C.6-2C.7 · Weld Paths · MAWP</span>
+              </span>
+              <span class="jump-icon" aria-hidden="true">↓</span>
+            </button>
+            <button type="button" id="toolTabPwht" class="tool-tab" role="tab" aria-selected="false" aria-controls="pwhtToolPanel" tabindex="-1" data-tool="pwht" data-category="thermal">
+              <svg class="tool-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M3 12H37M3 28H37M11 8V32M17 8V32M23 8V32M29 8V32"/></svg>
+              <span class="tool-copy">
+                <span class="tool-tab-title" data-i18n="tool_tab_pw_t">6. Local PWHT &amp; Gradient</span>
+                <span class="tool-tab-sub" data-i18n="tool_tab_pw_s">NACE SP0472 · API 945 · AWS D10.10 · NB-23 · UCS-56-1</span>
+              </span>
+              <span class="jump-icon" aria-hidden="true">↓</span>
+            </button>
+            <button type="button" id="toolTabFad" class="tool-tab" role="tab" aria-selected="false" aria-controls="fadToolPanel" tabindex="-1" data-tool="fad" data-category="fracture">
+              <svg class="tool-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M6 5V34H35M6 10Q24 10 28 26L29 34M17 18H21M19 16V20"/></svg>
+              <span class="tool-copy">
+                <span class="tool-tab-title" data-i18n="tool_tab_fad_t">7. Part 9 Option A FAD &amp; MPT</span>
+                <span class="tool-tab-sub" data-i18n="tool_tab_fad_s">Para. 9.4.3.2 · Table 9.3 Phi · Annex 9F Eq. (9F.44) · K_IH</span>
+              </span>
+              <span class="jump-icon" aria-hidden="true">↓</span>
+            </button>
+            <button type="button" id="toolTabCracklife" class="tool-tab" role="tab" aria-selected="false" aria-controls="cracklifeToolPanel" tabindex="-1" data-tool="cracklife" data-category="fracture">
+              <svg class="tool-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 8H17L21 16L17 21L25 32H5ZM23 8H35V32H29L23 22L27 16Z"/></svg>
+              <span class="tool-copy">
+                <span class="tool-tab-title" data-i18n="tool_tab_cl_t">8. FAD a_crit &amp; Crack Life</span>
+                <span class="tool-tab-sub" data-i18n="tool_tab_cl_s">Part 9 Bisection · Annex 9F Paris · da/dt · Para. 2.5.1</span>
+              </span>
+              <span class="jump-icon" aria-hidden="true">↓</span>
+            </button>
+            <button type="button" id="toolTabHeader" class="tool-tab" role="tab" aria-selected="false" aria-controls="headerinsertToolPanel" tabindex="-1" data-tool="headerinsert" data-category="boilers">
+              <svg class="tool-icon" viewBox="0 0 40 40" aria-hidden="true"><path d="M4 13H36V27H4ZM11 13V27M29 13V27M16 13V6H24V13M16 27V34H24V27"/></svg>
+              <span class="tool-copy">
+                <span class="tool-tab-title" data-i18n="tool_tab_hi_t">9. ASME Section I Header Window Insert</span>
+                <span class="tool-tab-sub" data-i18n="tool_tab_hi_s">PG-27.2.2 · PG-52.2.1 · Table PW-11 · PW-51 / PW-52</span>
+              </span>
+              <span class="jump-icon" aria-hidden="true">↓</span>
+            </button>
+          </div>
         </div>
         <p id="toolSearchEmpty" class="tool-search-empty hidden" role="status" data-i18n="search_empty">No tools match that search.</p>
-        <div class="tool-switcher" role="tablist" aria-label="Engineering Calculators">
-          <button type="button" id="toolTabMrt" class="tool-tab active" role="tab" aria-selected="true" aria-controls="mrtToolPanel" tabindex="0" data-tool="mrt" data-category="tanks">
-            <span class="tool-tab-title" data-i18n="tool_tab_mrt_t">1. API 653 Tank Bottom MRT</span>
-            <span class="tool-tab-sub" data-i18n="tool_tab_mrt_s">Sec. 4.4.5.1 · Table 4.4 · Sec. 4.4.5.4 · Sec. 4.4.6 · Sec. 6.4.2</span>
-          </button>
-          <button type="button" id="toolTabSettlement" class="tool-tab" role="tab" aria-selected="false" aria-controls="settlementToolPanel" tabindex="-1" data-tool="settlement" data-category="tanks">
-            <span class="tool-tab-title" data-i18n="tool_tab_set_t">2. API 653 Annex B Settlement</span>
-            <span class="tool-tab-sub" data-i18n="tool_tab_set_s">B.2.1 · B.3.2.1 Cosine · B.3.3 Bulge · B.3.4 Edge · 9.11.1.1 d)</span>
-          </button>
-          <button type="button" id="toolTabBakeout" class="tool-tab" role="tab" aria-selected="false" aria-controls="bakeoutToolPanel" tabindex="-1" data-tool="bakeout" data-category="thermal">
-            <span class="tool-tab-title" data-i18n="tool_tab_bo_t">3. Hydrogen Bake-Out (AWS D10.10)</span>
-            <span class="tool-tab-sub" data-i18n="tool_tab_bo_s">NACE SP0296 Para. 4.3 · API 945 · AWS D10.10 Sec. 6.1.3 / Table 6.5</span>
-          </button>
-          <button type="button" id="toolTabLmsd" class="tool-tab" role="tab" aria-selected="false" aria-controls="lmsdToolPanel" tabindex="-1" data-tool="lmsd" data-category="vessels">
-            <span class="tool-tab-title" data-i18n="tool_tab_lm_t">4. General L_msd &amp; Nozzle Flowchart</span>
-            <span class="tool-tab-sub" data-i18n="tool_tab_lm_s">Para. 5.4.2.2 Eq. (5.10) · All Discontinuities · Fig. 4.13 · Para. 4.4.3.3</span>
-          </button>
-          <button type="button" id="toolTabNozzle" class="tool-tab" role="tab" aria-selected="false" aria-controls="nozzleToolPanel" tabindex="-1" data-tool="nozzle" data-category="vessels">
-            <span class="tool-tab-title" data-i18n="tool_tab_noz_t">5. Nozzle Annex 2C Area &amp; MAWP</span>
-            <span class="tool-tab-sub" data-i18n="tool_tab_noz_s">Para. 2C.3.4 / 2C.5.7 · Fig. 2C.6-2C.7 · Weld Paths · MAWP</span>
-          </button>
-          <button type="button" id="toolTabPwht" class="tool-tab" role="tab" aria-selected="false" aria-controls="pwhtToolPanel" tabindex="-1" data-tool="pwht" data-category="thermal">
-            <span class="tool-tab-title" data-i18n="tool_tab_pw_t">6. Local PWHT &amp; Gradient</span>
-            <span class="tool-tab-sub" data-i18n="tool_tab_pw_s">NACE SP0472 · API 945 · AWS D10.10 · NB-23 · UCS-56-1</span>
-          </button>
-          <button type="button" id="toolTabFad" class="tool-tab" role="tab" aria-selected="false" aria-controls="fadToolPanel" tabindex="-1" data-tool="fad" data-category="fracture">
-            <span class="tool-tab-title" data-i18n="tool_tab_fad_t">7. Part 9 Option A FAD &amp; MPT</span>
-            <span class="tool-tab-sub" data-i18n="tool_tab_fad_s">Para. 9.4.3.2 · Table 9.3 Phi · Annex 9F Eq. (9F.44) · K_IH</span>
-          </button>
-          <button type="button" id="toolTabCracklife" class="tool-tab" role="tab" aria-selected="false" aria-controls="cracklifeToolPanel" tabindex="-1" data-tool="cracklife" data-category="fracture">
-            <span class="tool-tab-title" data-i18n="tool_tab_cl_t">8. FAD a_crit &amp; Crack Life</span>
-            <span class="tool-tab-sub" data-i18n="tool_tab_cl_s">Part 9 Bisection · Annex 9F Paris · da/dt · Para. 2.5.1</span>
-          </button>
-          <button type="button" id="toolTabHeader" class="tool-tab" role="tab" aria-selected="false" aria-controls="headerinsertToolPanel" tabindex="-1" data-tool="headerinsert" data-category="boilers">
-            <span class="tool-tab-title" data-i18n="tool_tab_hi_t">9. ASME Section I Header Window Insert</span>
-            <span class="tool-tab-sub" data-i18n="tool_tab_hi_s">PG-27.2.2 · PG-52.2.1 · Table PW-11 · PW-51 / PW-52</span>
-          </button>
-        </div>
 
         <!-- PANEL 1: MRT CALCULATOR -->
         <div id="mrtToolPanel" role="tabpanel" aria-labelledby="toolTabMrt" tabindex="-1">
@@ -2895,6 +2943,8 @@
   <script src="cracklife_app.js"></script>
   <script src="header_insert_app.js"></script>
   <script src="publications_app.js"></script>
+  <script defer src="assets/three/three.min.js"></script>
+  <script defer src="vessel.js"></script>
   <script data-goatcounter="https://mahmoudkohlaendurance-cmd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
   <script>
     window.addEventListener("hashchange", function () {

@@ -25,11 +25,22 @@
       nav_menu: "Menu",
       nav_menu_close: "Close",
       skip_main: "Skip to main content",
-      hero_kicker: "Fitness-for-Service Engineering",
-      hero_title: "Mahmoud Kohla",
-      hero_desc:
-        "Screen equipment for damage, check repair options and trace each calculation to its code reference.",
-      hero_cta_tools: "Open Tools Library",
+      hero_kicker: "Asset integrity / Fitness-for-service",
+      hero_first: "Mahmoud",
+      hero_last: "Kohla",
+      hero_desc: "I build screening tools and share field notes for engineers assessing pressure equipment and storage tanks.",
+      hero_cta_tools: "Explore tools ↓",
+      hero_cta_li: "LinkedIn ↗",
+      vessel_title: "01 / Pressure vessel",
+      vessel_note: "Illustration",
+      vessel_hint: "Drag to rotate",
+      vessel_aria: "Pressure vessel. Drag or use arrow keys to rotate.",
+      vessel_iso: "Isometric",
+      vessel_front: "Front",
+      vessel_end: "End",
+      vessel_wire: "Wireframe",
+      vessel_solid: "Solid",
+      vessel_reset: "Reset",
       suite_kicker: "Five domains",
       suite_title: "Engineering Suite",
       suite_d1_t: "Part 9 Fracture & FAD",
@@ -49,7 +60,7 @@
       pill_mrt: "Tank Bottom MRT",
       pill_set: "Annex B Settlement",
       tools_tag: "Workbench",
-      tools_title: "Tools Library",
+      tools_title: "Engineering tools",
       tools_sub: "Choose a screening tool by code or equipment type.",
       cat_all: "All ({n})",
       cat_fracture: "Fracture & FAD",
@@ -67,7 +78,6 @@
       hero_cta_pwht: "Open Local PWHT Calculator",
       hero_cta_fad: "Open FAD & MPT Calculator",
       hero_cta_cracklife: "Open Crack Life Calculator",
-      hero_cta_li: "LinkedIn Profile",
       hero_stat_ffs: "API 579-1 FFS Assessments (L1-L3)",
       hero_stat_ed: "Ed. 5 Add. 1-4 (Thickness & Annex B Settlement)",
       tool_tab_mrt_t: "1. API 653 Tank Bottom MRT",
@@ -1039,11 +1049,22 @@
       nav_menu: "القائمة",
       nav_menu_close: "إغلاق",
       skip_main: "تخطي إلى المحتوى الرئيسي",
-      hero_kicker: "هندسة الصلاحية للخدمة",
-      hero_title: "محمود كحلة",
-      hero_desc:
-        "افحص مؤشرات التلف، وراجع خيارات الإصلاح، وارجع إلى بند الكود المرتبط بكل حساب.",
-      hero_cta_tools: "افتح مكتبة الأدوات",
+      hero_kicker: "سلامة المعدات / الصلاحية للخدمة",
+      hero_first: "محمود",
+      hero_last: "كحلة",
+      hero_desc: "أطوّر أدوات للفحص المبدئي وأشارك ملاحظاتي الميدانية مع مهندسي تقييم معدات الضغط والخزانات.",
+      hero_cta_tools: "تصفّح الأدوات ↓",
+      hero_cta_li: "لينكدإن ↗",
+      vessel_title: "٠١ / وعاء ضغط",
+      vessel_note: "رسم توضيحي",
+      vessel_hint: "اسحب للتدوير",
+      vessel_aria: "وعاء ضغط. اسحب أو استخدم مفاتيح الأسهم للتدوير.",
+      vessel_iso: "مجسّم",
+      vessel_front: "أمامي",
+      vessel_end: "جانبي",
+      vessel_wire: "شبكي",
+      vessel_solid: "مصمت",
+      vessel_reset: "إعادة ضبط",
       suite_kicker: "خمسة مجالات",
       suite_title: "الحزمة الهندسية",
       suite_d1_t: "Part 9 الكسر و FAD",
@@ -1063,7 +1084,7 @@
       pill_mrt: "سمك قاع الخزان",
       pill_set: "هبوط Annex B",
       tools_tag: "طاولة العمل",
-      tools_title: "مكتبة الأدوات",
+      tools_title: "الأدوات الهندسية",
       tools_sub: "اختر أداة الفحص المبدئي حسب الكود أو نوع المعدّة.",
       cat_all: "الكل ({n})",
       cat_fracture: "الكسر و FAD",
@@ -1081,7 +1102,6 @@
       hero_cta_pwht: "افتح حاسبة المعالجة الحرارية PWHT",
       hero_cta_fad: "افتح حاسبة FAD و MPT",
       hero_cta_cracklife: "افتح حاسبة العمر المتبقي للشروخ",
-      hero_cta_li: "ملف LinkedIn",
       hero_stat_ffs: "تقييم API 579-1 FFS (Levels 1-3)",
       hero_stat_ed: "Ed. 5 Add. 1-4 (السمك وهبوط Annex B)",
       tool_tab_mrt_t: "1. حاسبة API 653 Tank Bottom MRT",
@@ -2806,7 +2826,10 @@
 
   document.querySelectorAll(".tool-tab[data-tool]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      switchTool(btn.getAttribute("data-tool"));
+      const tool = btn.getAttribute("data-tool");
+      const hash = tool === "mrt" ? "#calculator" : "#" + tool;
+      if (window.location.hash === hash) openToolHash(hash);
+      else window.location.hash = hash;
     });
     btn.addEventListener("keydown", onToolTabKeydown);
   });
