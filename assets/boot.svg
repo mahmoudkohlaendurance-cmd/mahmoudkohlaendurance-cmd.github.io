@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 330">
+ <defs>
+ <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><path d="M26 0H0V26" fill="none" stroke="#13434a" opacity=".09"/></pattern>
+ <linearGradient id="steel"><stop stop-color="#48686c"/><stop offset=".32" stop-color="#f3fbfa"/><stop offset=".7" stop-color="#97b2b4"/><stop offset="1" stop-color="#35595d"/></linearGradient>
+ </defs>
+ <path fill="#e7ede9" d="M0 0H520V330H0Z"/><path fill="url(#grid)" d="M0 0H520V330H0Z"/>
+ <g fill="none" stroke="#113f48" stroke-width="2"><path fill="url(#steel)" d="M165 119H335V221C335 308 165 308 165 221Z"/>
+<rect x="46" y="35" width="408" height="117" rx="59" fill="url(#steel)"/>
+<path d="M110 35V152M390 35V152M165 221Q250 244 335 221M165 215Q250 238 335 215"/>
+<path stroke="#ad461c" stroke-width="6" d="M284 229l11 -6 8 3 13 -6"/>
+<circle cx="299" cy="224" r="32" stroke="#ad461c"/><path stroke="#ad461c" d="M326 206L403 171H471"/></g></svg>

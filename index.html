@@ -16,7 +16,7 @@
   <meta name="twitter:description" content="Mahmoud Kohla assesses damaged pressure equipment and storage tanks using API 579-1, fracture mechanics and Abaqus FEA to inform operating limits and repairs." />
   <link rel="stylesheet" href="styles.css" />
   <link rel="stylesheet" href="professional.css" />
-  <link rel="stylesheet" href="practice.css" />
+  <link rel="stylesheet" href="practice.css?v=portfolio2" />
 </head>
 <body>
   <a class="skip-link" href="#top" data-i18n="skip_main">Skip to main content</a>
@@ -57,15 +57,22 @@
         <div class="hero-content">
           <div class="hero-kicker" data-i18n="hero_kicker">Fitness-for-Service &amp; Advanced Engineering</div>
           <h1><span data-i18n="hero_first">Mahmoud</span> <em data-i18n="hero_last">Kohla</em></h1>
-          <p class="hero-desc" data-i18n="hero_desc">I assess cracks, corrosion and heat damage in pressure equipment. I help operators decide whether to continue operating, change operating limits or plan a repair.</p>
+          <p class="signature" data-i18n="signature">From Inspection Findings to Engineering Decisions</p>
+          <p class="hero-desc" data-i18n="hero_desc">I assess cracks, corrosion and heat damage in pressure equipment to help operators decide when to keep running, revise operating limits or repair.</p>
           <div class="hero-cta">
             <a href="#cases" class="btn btn-primary" data-i18n="hero_cta_tools">View case studies ↓</a>
             <a href="#contact" class="btn btn-outline" data-i18n="hero_cta_li">Discuss a project</a>
           </div>
-          <p class="cred-pill" data-i18n="specialties">Fracture mechanics · Abaqus FEA · Repair engineering</p>
+          <p class="cred-pill" data-i18n="specialties">Fracture mechanics · High-temperature damage · Repair engineering</p>
         </div>
         <figure class="vessel">
-          <div class="vessel-label"><span data-i18n="vessel_title">01 / Pressure vessel</span><span data-i18n="vessel_note">Illustration</span></div>
+          <div class="vessel-label"><select id="equipment" hidden><option value="0" data-i18n="model0">01 / Pressure vessel</option>
+<option value="1" data-i18n="model1">02 / Thick-wall reactor</option>
+<option value="2" data-i18n="model2">03 / Fired heater</option>
+<option value="3" data-i18n="model3">04 / Storage tank</option>
+<option value="4" data-i18n="model4">05 / Clad vessel</option>
+<option value="5" data-i18n="model5">06 / Heat exchanger</option>
+</select><span data-i18n="vessel_title">01 / Pressure vessel</span><span data-i18n="vessel_note">Illustration</span></div>
           <div id="viewport" role="group"><img src="assets/vessel.svg" alt="" width="500" height="310"></div>
           <figcaption hidden>
             <div class="viewbar">
@@ -79,6 +86,7 @@
               <button type="button" id="vesselMesh" aria-pressed="false">Wireframe</button>
               <button type="button" id="vesselReset" data-i18n="vessel_reset">Reset</button>
             </div>
+            <a id="related" href="#cases" data-i18n="related">View related case ↓</a>
           </figcaption>
         </figure>
       </div>
@@ -110,40 +118,106 @@
     <section id="cases" class="practice">
       <div class="container">
         <h2 data-i18n="cases_title">Selected case studies</h2>
-        <p class="case-note" data-i18n="cases_note">Anonymized project summaries. The sketches illustrate the engineering questions and contain no field measurements or simulation results.</p>
+        <p class="case-note" data-i18n="cases_note">The first three cases show Level 3 fracture assessments under API 579-1 Part 9. All nine cases are anonymized. Illustrations contain no field data or simulation results.</p>
         <div class="case-picker">
-          <button type="button" aria-controls="study0" aria-pressed="true"><span>01</span> <b data-i18n="pick0">Fracture</b></button>
-          <button type="button" aria-controls="study1" aria-pressed="false"><span>02</span> <b data-i18n="pick1">Vessel repair</b></button>
-          <button type="button" aria-controls="study2" aria-pressed="false"><span>03</span> <b data-i18n="pick2">Storage tanks</b></button>
+          <button type="button" aria-controls="study0" aria-pressed="true"><span>01</span><b data-i18n="pick0">Thick-wall reactor</b></button>
+          <button type="button" aria-controls="study1" aria-pressed="false"><span>02</span><b data-i18n="pick1">Regenerator weld</b></button>
+          <button type="button" aria-controls="study2" aria-pressed="false"><span>03</span><b data-i18n="pick2">Drain drum boot</b></button>
+          <button type="button" aria-controls="study3" aria-pressed="false"><span>04</span><b data-i18n="pick3">Heater coils</b></button>
+          <button type="button" aria-controls="study4" aria-pressed="false"><span>05</span><b data-i18n="pick4">Clad vessel</b></button>
+          <button type="button" aria-controls="study5" aria-pressed="false"><span>06</span><b data-i18n="pick5">Tank settlement</b></button>
+          <button type="button" aria-controls="study6" aria-pressed="false"><span>07</span><b data-i18n="pick6">Pipeline loss</b></button>
+          <button type="button" aria-controls="study7" aria-pressed="false"><span>08</span><b data-i18n="pick7">Superheater</b></button>
+          <button type="button" aria-controls="study8" aria-pressed="false"><span>09</span><b data-i18n="pick8">Reboiler</b></button>
         </div>
         <article id="study0" class="study">
-          <img alt="" src="assets/study-0.svg" width="520" height="330" loading="lazy">
-          <div><span class="code-ref" dir="ltr">API 579-1  /  PART 9</span>
-            <h3 data-i18n="case_name0">An embedded flaw in a vessel weld</h3>
-            <p class="question" data-i18n="question0">How does the position of a flaw in a weld affect the fracture assessment?</p>
-            <p data-i18n="method0">I assessed individual weld indications as crack-like flaws. The Level 3 work used Abaqus to examine the crack front and relate the local response to the failure assessment diagram (FAD).</p>
-            <p data-i18n="scope0">The assessment distinguished the response of each flaw from the behaviour of the vessel as a whole.</p>
+          <img alt="" src="assets/model1.png" width="520" height="330" loading="lazy">
+          <div><span class="code-ref" dir="ltr">PART 9  /  LEVEL 3  /  METHOD C</span>
+            <h3 data-i18n="case_name0">Fracture in a thick-wall vessel</h3>
+            <p class="question" data-i18n="question0">How much did uncertainty in flaw size affect the decision to repair?</p>
+            <p data-i18n="method0">I built bounding 3D elastic-plastic models in Abaqus and used the J-integral to assess the crack front.</p>
+            <p data-i18n="scope0">I compared the scenarios on a failure assessment diagram (FAD) to show how the repair decision depended on the assumed flaw geometry.</p>
             <a href="#fad" data-i18n="case_link0">Explore the FAD tool</a>
           </div>
         </article>
         <article id="study1" class="study" hidden>
-          <img alt="" src="assets/study-1.svg" width="520" height="330" loading="lazy">
-          <div><span class="code-ref" dir="ltr">ASME PCC-2  /  API 510</span>
-            <h3 data-i18n="case_name1">An insert plate near a nozzle</h3>
-            <p class="question" data-i18n="question1">How can the repair specification account for a nearby nozzle and the geometry of the shell?</p>
-            <p data-i18n="method1">I prepared a repair specification covering insert plates and local weld build-up. I defined the scope of hydrogen bake-out and local postweld heat treatment around the repair.</p>
-            <p data-i18n="scope1">The specification brought the weld details, heat treatment zones and inspection hold points into one repair plan.</p>
-            <a href="#pwht" data-i18n="case_link1">Explore local PWHT</a>
+          <img alt="" src="assets/study-0.svg" width="520" height="330" loading="lazy">
+          <div><span class="code-ref" dir="ltr">PART 9  /  LEVEL 3  /  METHOD A</span>
+            <h3 data-i18n="case_name1">Embedded weld flaws in an amine regenerator</h3>
+            <p class="question" data-i18n="question1">Would the assessment change under different residual stress assumptions?</p>
+            <p data-i18n="method1">I extracted linearized stresses from a linear-elastic Abaqus model of the full vessel and assessed each flaw analytically.</p>
+            <p data-i18n="scope1">I compared the FAD positions across residual stress scenarios and identified indications for follow-up inspection.</p>
+            <a href="#fad" data-i18n="case_link1">Explore the FAD tool</a>
           </div>
         </article>
         <article id="study2" class="study" hidden>
-          <img alt="" src="assets/study-2.svg" width="520" height="330" loading="lazy">
-          <div><span class="code-ref" dir="ltr">API 653  /  API 579-1</span>
-            <h3 data-i18n="case_name2">Metal loss near a tank shell</h3>
-            <p class="question" data-i18n="question2">What does the thickness map show at the junction between the tank shell and the bottom?</p>
-            <p data-i18n="method2">I reviewed magnetic flux leakage scans and ultrasonic thickness measurements. I assessed flaws at the shell-to-bottom weld and projected the remaining thickness in the critical zone.</p>
-            <p data-i18n="scope2">The repair scope addressed bottom patches, weld spacing and inspection of the repaired areas.</p>
-            <a href="#calculator" data-i18n="case_link2">Explore tank bottom MRT</a>
+          <img alt="" src="assets/boot.svg" width="520" height="330" loading="lazy">
+          <div><span class="code-ref" dir="ltr">PART 9  /  LEVEL 3  /  METHOD C</span>
+            <h3 data-i18n="case_name2">Local corrosion at a drain drum boot weld</h3>
+            <p class="question" data-i18n="question2">How should a groove at the shell-to-head weld be represented in a fracture assessment?</p>
+            <p data-i18n="method2">I represented the local metal loss as an equivalent surface crack in a 3D elastic-plastic model of the boot and evaluated it on a Part 9 failure assessment diagram.</p>
+            <p data-i18n="scope2">The assessment made continued service conditional on follow-up inspection and no further flaw growth.</p>
+            <a href="#fad" data-i18n="case_link2">Explore the FAD tool</a>
+          </div>
+        </article>
+        <article id="study3" class="study" hidden>
+          <img alt="" src="assets/model2.png" width="520" height="330" loading="lazy">
+          <div><span class="code-ref" dir="ltr">API 579-1  /  PART 10</span>
+            <h3 data-i18n="case_name3">Creep in a fired heater coil</h3>
+            <p class="question" data-i18n="question3">How much creep life remained in the regeneration heater tubes?</p>
+            <p data-i18n="method3">I reviewed service temperatures and metallographic replicas alongside MPC Omega and Larson–Miller life estimates.</p>
+            <p data-i18n="scope3">I distinguished long-term creep from wall loss and the effects of fire exposure in the heater review.</p>
+            <a href="#contact" data-i18n="case_link3">Discuss a similar case</a>
+          </div>
+        </article>
+        <article id="study4" class="study" hidden>
+          <img alt="" src="assets/model4.png" width="520" height="330" loading="lazy">
+          <div><span class="code-ref" dir="ltr">ASME PCC-2  /  PWHT</span>
+            <h3 data-i18n="case_name4">Local repair inside a clad amine absorber</h3>
+            <p class="question" data-i18n="question4">How could the repair team protect the stainless steel overlay during local heating?</p>
+            <p data-i18n="method4">I prepared a repair method covering hydrogen bake-out before welding and internal local postweld heat treatment.</p>
+            <p data-i18n="scope4">The method specified ceramic blanket shielding for the overlay and inspection points for the repair team.</p>
+            <a href="#pwht" data-i18n="case_link4">Explore local PWHT</a>
+          </div>
+        </article>
+        <article id="study5" class="study" hidden>
+          <img alt="" src="assets/model3.png" width="520" height="330" loading="lazy">
+          <div><span class="code-ref" dir="ltr">API 653  /  EEMUA 159</span>
+            <h3 data-i18n="case_name5">Settlement and annular plate replacement</h3>
+            <p class="question" data-i18n="question5">How did uneven settlement affect the scope of a tank bottom repair?</p>
+            <p data-i18n="method5">I reviewed settlement around the shell and the work needed to replace annular plates on an amine storage tank.</p>
+            <p data-i18n="scope5">The repair scope covered tank jacking, local heat treatment and inspection of the repaired joints.</p>
+            <a href="#contact" data-i18n="case_link5">Discuss a similar case</a>
+          </div>
+        </article>
+        <article id="study6" class="study" hidden>
+          <img alt="" src="assets/line.svg" width="520" height="330" loading="lazy">
+          <div><span class="code-ref" dir="ltr">LRUT  /  API 579-1</span>
+            <h3 data-i18n="case_name6">Metal loss along a pipeline</h3>
+            <p class="question" data-i18n="question6">Which sections deserved priority for replacement?</p>
+            <p data-i18n="method6">I used long-range ultrasonic testing (LRUT) to locate areas of concern and reviewed the available wall thickness data for those sections.</p>
+            <p data-i18n="scope6">The fitness-for-service review helped rank the affected sections for replacement planning.</p>
+            <a href="#contact" data-i18n="case_link6">Discuss a similar case</a>
+          </div>
+        </article>
+        <article id="study7" class="study" hidden>
+          <img alt="" src="assets/coil.svg" width="520" height="330" loading="lazy">
+          <div><span class="code-ref" dir="ltr">API 579-1  /  PART 11</span>
+            <h3 data-i18n="case_name7">Thermal softening in boiler superheater tubes</h3>
+            <p class="question" data-i18n="question7">Did the original pressure rating still reflect the strength of the exposed tubes?</p>
+            <p data-i18n="method7">I reviewed the loss of material strength and its effect on maximum allowable working pressure (MAWP).</p>
+            <p data-i18n="scope7">The follow-up scope included hardness testing and metallographic replication to check the condition of the tube material.</p>
+            <a href="#contact" data-i18n="case_link7">Discuss a similar case</a>
+          </div>
+        </article>
+        <article id="study8" class="study" hidden>
+          <img alt="" src="assets/model5.png" width="520" height="330" loading="lazy">
+          <div><span class="code-ref" dir="ltr">FFS  /  UT</span>
+            <h3 data-i18n="case_name8">A repaired amine reboiler</h3>
+            <p class="question" data-i18n="question8">What evidence would support continued service after repair?</p>
+            <p data-i18n="method8">I assessed the repaired shell and nozzle areas using the available inspection findings and thickness records.</p>
+            <p data-i18n="scope8">I linked the continued-service assessment to periodic ultrasonic thickness monitoring at the affected locations.</p>
+            <a href="#contact" data-i18n="case_link8">Discuss a similar case</a>
           </div>
         </article>
       </div>
@@ -166,6 +240,11 @@
             <h3 data-i18n="service2">Repair specifications</h3>
             <p data-i18n="service_text2">Repair methods, welding and heat treatment requirements, and inspection plans for pressure vessels and tanks.</p>
             <a href="mailto:mahmoudkohla.endurance@gmail.com?subject=Repair%20specifications" data-i18n="ask2">Enquire ↗</a>
+          </article>
+          <article>
+            <h3 data-i18n="service3">Technical training</h3>
+            <p data-i18n="service_text3">Training for inspection and welding teams on interpreting findings, assessing damage and reviewing repair plans.</p>
+            <a href="mailto:mahmoudkohla.endurance@gmail.com?subject=Technical%20training" data-i18n="ask3">Enquire ↗</a>
           </article>
         </div>
       </div>
@@ -2934,6 +3013,12 @@
           <a href="https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/" target="_blank" rel="noopener noreferrer" class="btn btn-primary" data-i18n="about_li">Connect on LinkedIn</a>
         </div>
 
+        <div class="experience">
+          <article><h3 data-i18n="field_title">Field leadership</h3>
+          <p data-i18n="field_copy">My field work spans Egypt, Iraq and Libya. In 2022 I led the heat exchanger inspection scope during a plant turnaround, from equipment-specific plans and NDT supervision through final reports.</p></article>
+          <article><h3 data-i18n="teach_title">Teaching and qualification</h3>
+          <p data-i18n="teach_copy">At the Egyptian Welding Society (2018–2022), I combined technical instruction with plant inspection and welding engineering. In Basra, I trained welders and assessed their qualifications.</p></article>
+        </div>
         <div class="cred-grid" dir="ltr">
           <div class="cred-card">
             <span class="cred-code">API 510</span>
@@ -3032,7 +3117,7 @@
   <script src="cracklife_engine.js"></script>
   <script src="header_insert_engine.js"></script>
   <script src="publications_data.js"></script>
-  <script src="app.js?v=ffs1"></script>
+  <script src="app.js?v=portfolio2"></script>
   <script src="settlement_app.js"></script>
   <script src="bakeout_app.js"></script>
   <script src="lmsd_app.js"></script>
@@ -3044,7 +3129,8 @@
   <script src="publications_app.js"></script>
   <script defer src="practice.js"></script>
   <script defer src="assets/three/three.min.js"></script>
-  <script defer src="vessel.js?v=ffs1"></script>
+  <script defer src="equipment.js?v=portfolio2"></script>
+  <script defer src="vessel.js?v=portfolio2"></script>
   <script data-goatcounter="https://mahmoudkohlaendurance-cmd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
   <script>
     window.addEventListener("hashchange", function () {

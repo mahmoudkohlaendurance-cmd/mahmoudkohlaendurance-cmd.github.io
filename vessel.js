@@ -58,6 +58,11 @@ function buildModel(){
  flaw.add(ring);
  group.add(flaw);
  flaw.visible=false;
+ const vessel=new T.Group();
+ vessel.add(...group.children.slice());
+ group.add(vessel);
+ const models=[vessel];
+ let active=0;
  let angle=.48,tilt=.28,mesh=false;
  // Render only when the view, container or material changes.
  function draw(){
@@ -69,6 +74,9 @@ function buildModel(){
  function resize(){if(!el.clientWidth || !el.clientHeight)return;renderer.setSize(el.clientWidth,el.clientHeight);draw()}
  new ResizeObserver(resize).observe(el);
  function color(){
+ if(active) models[active].traverse(obj=>{
+   if(obj.isMesh) obj.material.wireframe=mesh || !!obj.userData.lattice;
+ });
  const palette=[0xe3e3dc,0x657e80,0x13434a,0xc56632];
  [metal,trim,dark,accent].forEach((m,i)=>{m.color.setHex(palette[i]);m.wireframe=mesh});draw()}
  function reset() {
@@ -86,6 +94,15 @@ function buildModel(){
  el.onkeydown=e=>{const d={ArrowUp:[0,-.1],ArrowDown:[0,.1],ArrowLeft:[-.14,0],ArrowRight:[.14,0]}[e.key];if(d){e.preventDefault();rotate(...d)}};
  resize();
  return {
+   choose(id) {
+     if(!models[id]){
+       models[id]=equipmentDrawing(T,id);
+       group.add(models[id]);
+     }
+     models[active].visible=false;
+     active=id;
+     models[id].visible=true;
+   },
    indicate(on) {
      flaw.visible = on;
      if (on) {angle = 0; tilt = 0;}
@@ -105,6 +122,10 @@ function buildModel(){
  };
 }
 
+const equipment=document.getElementById("equipment");
+const title=document.querySelector('[data-i18n="vessel_title"]');
+const related=document.getElementById("related");
+const caseIds=[1,0,3,5,4,8];
 const viewport = document.getElementById("viewport");
 const controls = document.querySelector(".vessel figcaption");
 const fallback = viewport.querySelector("img");
@@ -118,14 +139,17 @@ function markView(name) {
 }
 function translate() {
   if (controls.hidden) return;
+  equipment.setAttribute("aria-label",portal.t("choose_model"));
   const showing = flawButton.getAttribute("aria-pressed") === "true";
   note.textContent = portal.t(showing ? "flaw_note" : "vessel_note");
   flawButton.textContent = portal.t(showing ? "flaw_off" : "flaw_on");
-  viewport.setAttribute("aria-label", portal.t("vessel_aria"));
+  viewport.setAttribute("aria-label", portal.t("model"+equipment.value)+" · "+portal.t("vessel_aria"));
   wire.textContent = portal.t(wire.getAttribute("aria-pressed") === "true" ? "vessel_solid" : "vessel_wire");
 }
 function showDrawing() {
   if (portal) note.textContent = portal.t("vessel_note");
+  equipment.hidden=true;
+  title.hidden=false;
   fallback.hidden = false;
   controls.hidden = true;
   viewport.removeAttribute("tabindex");
@@ -137,6 +161,20 @@ try {
   const model = buildModel();
   viewport.querySelector("canvas").addEventListener("webglcontextlost", showDrawing);
   viewport.tabIndex = 0;
+  title.hidden=true;
+  equipment.value="0";
+  equipment.hidden=false;
+  equipment.onchange=()=>{
+    const id=Number(equipment.value);
+    model.choose(id);
+    flawButton.hidden=id!==0;
+    reset();
+  };
+  related.onclick=()=>{
+    const target=document.querySelector('[aria-controls="study'+caseIds[equipment.value]+'"]');
+    target.click();
+    target.focus({preventScroll:true});
+  };
   controls.hidden = false;
   fallback.hidden = true;
   function reset() {

@@ -28,10 +28,27 @@
 .disciplines h3 {margin:9px 0;font-size:21px;line-height:1.35}
 .disciplines p {font-size:16px;color:#d1e5df}
 #cases .case-note {margin-top:12px;max-width:80ch;color:#476462}
-.case-picker {display:flex;border-bottom:1px solid var(--rule);margin:25px 0 28px;gap:clamp(12px,3vw,48px)}
-.case-picker button {padding:12px 0;color:var(--petrol);background:none;border:0;border-bottom:3px solid transparent}
-.case-picker button[aria-pressed=true],.case-picker button:hover {color:var(--copper);border-color:var(--copper)}
-.case-picker span {font:13px var(--font-mono);margin-inline-end:6px}
+.case-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+@media(min-width:48rem){.case-picker{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.case-picker button{display:flex;flex-direction:row;align-items:center;gap:.7rem;min-inline-size:0;margin:0;padding-block:.8rem;padding-inline:.65rem;border:1px solid #073f40;border-inline-start:.2rem solid #aa4a1e;border-radius:.3rem;background:#faf9f5;color:#073f40;font:inherit;text-align:start;cursor:pointer}
+.case-picker span{color:#aa4a1e;font-size:.72rem;font-variant-numeric:tabular-nums}
+.case-picker b{font-size:.88rem;font-weight:600;line-height:1.2;overflow-wrap:anywhere}
+.case-picker button[aria-pressed=true]{background:#073f40;color:#faf9f5}
+
+.case-picker button:focus-visible{outline:2px solid #aa4a1e;outline-offset:2px}
+.case-picker{margin:24px 0 28px}
+.case-picker button[aria-pressed=true] span{color:#ffbd88}
+.case-picker button:hover{border-color:var(--copper)}
+@media(max-width:47.99rem){.case-picker button:last-child{grid-column:1/-1}}
+.vessel [hidden]{display:none!important}
+#equipment{font-family:inherit;font-size:14px;font-weight:bold;max-width:65%;min-width:0;border:1px solid var(--rule);color:var(--petrol);border-radius:4px;background:var(--paper);padding:7px;cursor:pointer}
+#related{display:block;text-align:center;font-size:14px;font-weight:650;color:var(--copper);margin-top:10px}
+.signature{text-wrap:balance;font:italic clamp(20px,1.8vw,29px)/1.35 Georgia,serif;color:var(--copper);margin:18px 0 0}
+[dir=rtl] .signature{font:700 clamp(18px,1.6vw,24px)/1.6 Tahoma,Arial,sans-serif}
+.experience{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:26px;margin:30px 0;color:var(--petrol)}
+.experience article{border-inline-start:3px solid var(--copper);padding-inline-start:18px}
+.experience h3{margin:0 0 8px}
+.experience p{margin:0;line-height:1.7}
 .study:not([hidden]) {display:grid;grid-template-columns:46% minmax(0,1fr);align-items:center;gap:5%}
 .study img {display:block;width:100%;height:auto}
 .study .code-ref {color:var(--copper)}
