@@ -1,0 +1,34 @@
+
+.rg-compare [id^=panel-] .pair{aspect-ratio:3/2}
+#legacy .rg-compare .plate .pair{aspect-ratio:10/7}
+#legacy #panel-fieldA .pair{aspect-ratio:1920/1800}
+#legacy #panel-fieldC .pair{aspect-ratio:2070/1800}
+.routejump{display:inline-block;color:#984014;font-weight:bold;padding:8px 0}
+#routes{background:#f4f1e9;padding:48px 0;color:#133f41;scroll-margin-top:72px;font:18px/1.55 Arial,Tahoma,sans-serif}
+#routes h2{font-size:clamp(26px,4vw,44px);line-height:1.2;margin:12px 0}
+#routes p{max-width:78ch;margin:14px 0 24px}
+.routegrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(260px,1fr);gap:28px;align-items:center}
+.routegrid svg{display:block;width:100%;background:white;border-radius:8px;padding:8px;box-sizing:border-box}
+.switch{display:flex;gap:5px;margin-bottom:10px}
+.switch button{font:600 clamp(13px,2vw,16px) Arial,Tahoma,sans-serif;padding:11px 12px;background:white;color:#063e40;border:1px solid #abc3bc;border-radius:5px;cursor:pointer}
+.switch button[aria-pressed=true]{background:#063e40;color:white}
+.metric{background:#fff;border-inline-start:5px solid currentColor;padding:13px 18px;margin-bottom:14px;color:#a03f12;font-variant-numeric:tabular-nums}
+.metric+.metric{color:#006963}
+#routes summary,#legacy>summary{cursor:pointer;padding:18px 0;font-weight:700}
+#legacy>summary{max-width:90%;margin:auto;font-size:21px}
+#routes td,#routes th{padding:8px;border-bottom:1px solid #aebfb7}
+@media(max-width:780px){.routegrid{display:block}.metric{margin-top:12px}#routes{font-size:16px}}
+.case>#regen-compare{width:min(92%,1100px);margin:32px auto}#routes svg text{font-family:Arial,sans-serif}
+#regen-compare{scroll-margin-top:90px}
+#regen-compare [hidden]{display:none!important}
+#regen-compare .rg-compare{width:100%;margin:22px auto}
+#regen-compare #method-c .pair{aspect-ratio:3/2}
+#regen-compare #panel-fieldA .pair{aspect-ratio:1920/1800}
+#regen-compare #panel-fieldC .pair{aspect-ratio:2070/1800}
+#regen-compare #routes{scroll-margin-top:165px;border-radius:10px;padding:26px 0}
+#regen-compare #routes .wrap{width:94%;margin:auto}
+.rg-switch{display:grid;grid-template-columns:1fr 1fr 1.7fr 1.4fr;gap:6px;background:#e5ece8;border-radius:10px;padding:6px}
+.rg-switch button{min-width:0;min-height:48px;padding:8px;border:0;border-radius:6px;background:transparent;font:600 16px/1.35 Arial,Tahoma,sans-serif;color:#123f40;cursor:pointer}
+.rg-switch button[aria-selected=true]{background:#ad481a;color:white}
+.rg-switch button:hover,.rg-switch button:focus-visible{outline:2px solid #b95422;outline-offset:1px}
+@media(max-width:760px){.rg-switch{grid-template-columns:1fr 1fr}.rg-switch button{font-size:14px;padding:4px}.rg-compare .compare-tabs button:last-child:nth-child(odd){grid-column:1/-1}.rg-compare .compare-tabs button:last-child:nth-child(odd) img{max-width:48px}}
