@@ -44,13 +44,16 @@
     const total = allPublications.length;
     const articles = allPublications.filter((p) => p.type === "article").length;
     const posts = allPublications.filter((p) => p.type === "post").length;
+    const briefs = allPublications.filter((p) => Boolean(p.pdf_url)).length;
 
     const cAll = $("pubCountAll");
     const cArt = $("pubCountArticles");
     const cPost = $("pubCountPosts");
+    const cBrief = $("pubCountBriefs");
     if (cAll) cAll.textContent = "(" + total + ")";
     if (cArt) cArt.textContent = "(" + articles + ")";
     if (cPost) cPost.textContent = "(" + posts + ")";
+    if (cBrief) cBrief.textContent = "(" + briefs + ")";
   }
 
   function buildCard(item, lang) {
@@ -136,6 +139,17 @@
     const links = document.createElement("div");
     links.className = "card-links";
 
+    const pdfHref = allowedPublicationUrl(item.pdf_url);
+    if (pdfHref) {
+      const pdfLink = document.createElement("a");
+      pdfLink.className = "card-link";
+      pdfLink.href = pdfHref;
+      pdfLink.target = "_blank";
+      pdfLink.rel = "noopener noreferrer";
+      pdfLink.textContent = t("link_download_pdf") || "Download PDF Brief";
+      links.appendChild(pdfLink);
+    }
+
     const liHref = allowedPublicationUrl(item.linkedin_url);
     if (liHref) {
       const liLink = document.createElement("a");
@@ -179,7 +193,9 @@
     const lang = Portal.getLang();
     const filtered = currentFilter === "all"
       ? allPublications
-      : allPublications.filter((p) => p.type === currentFilter);
+      : currentFilter === "brief"
+        ? allPublications.filter((p) => Boolean(p.pdf_url))
+        : allPublications.filter((p) => p.type === currentFilter);
 
     grid.innerHTML = "";
     if (filtered.length === 0) {
