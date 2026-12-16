@@ -2,12 +2,32 @@
   "schema_version": 1,
   "profile_url": "https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/",
   "counts": {
-    "total": 12,
+    "total": 13,
     "articles": 2,
-    "posts": 10,
-    "briefs": 7
+    "posts": 11,
+    "briefs": 8
   },
   "publications": [
+    {
+      "id": "local-pwht-thermal-gradient-2026-12-17",
+      "type": "post",
+      "date": "2026-12-17",
+      "featured": true,
+      "title_en": "Local PWHT and Thermal Gradient Control (NACE SP0472 / API RP 945 / AWS D10.10 / API 510)",
+      "title_ar": "المعالجة الحرارية الموضعية بعد اللحام والتحكم في التدرج الحراري (NACE SP0472 / API RP 945 / API 510)",
+      "summary_en": "8-page Technical Field Brief covering NACE SP0472 Table 4 360-degree vessel band sizing (SB, HB = SB + 4√(Rt), GCB = SB + 8√(Rt)), wet H2S and amine soak/hardness rules, API 510 Sec. 8.5.2 local PWHT requirements, and ASME PCC-2 Art. 211 cladding protection.",
+      "summary_ar": "دليل فني من 8 صفحات يغطي حساب نطاقات المعالجة الحرارية الموضعية وفق NACE SP0472 Table 4 وحدود الصلادة ودرجات التثبيت لخدمة H2S والأمين ومتطلبات API 510 Sec. 8.5.2 وحماية الكلادينج وفق ASME PCC-2 Art. 211.",
+      "tags": [
+        "Local PWHT",
+        "NACE SP0472",
+        "API 510",
+        "PDF Brief"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/recent-activity/all/",
+      "tool_anchor": "#pwht",
+      "image": "assets/publications/local-pwht-thermal-gradient-2026-12-17.png",
+      "pdf_url": "assets/briefs/Local_PWHT_Thermal_Gradient_Control_v3.pdf"
+    },
     {
       "id": "api579-cold-startup-mpt-2026-12-15",
       "type": "post",
