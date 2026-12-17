@@ -2,12 +2,52 @@
   "schema_version": 1,
   "profile_url": "https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/",
   "counts": {
-    "total": 13,
+    "total": 15,
     "articles": 2,
-    "posts": 11,
-    "briefs": 8
+    "posts": 13,
+    "briefs": 10
   },
   "publications": [
+    {
+      "id": "clad-amine-absorber-6gate-repair-2026-12-21",
+      "type": "post",
+      "date": "2026-12-21",
+      "featured": true,
+      "title_en": "Clad Amine Absorber 6-Gate Repair (API 510 / ASME PCC-2 Art. 211 / NACE SP0472)",
+      "title_ar": "إصلاح مبطن برج امتصاص الأمين عبر 6 بوابات هندسية (API 510 / ASME PCC-2 Art. 211 / NACE SP0472)",
+      "summary_en": "9-page Technical Field Brief covering chloride SCC PT/UT screening, opened-clad OD hydrogen bake-out, copper sulfate check, ER309LMo/ER316L weld restoration, FN 3 to 10 pre-PWHT verification, protected local PWHT, and ASTM A380 passivation.",
+      "summary_ar": "دليل فني من 9 صفحات يغطي فحص الشروخ بالـ PT/UT، والتحميص الحراري بعد فتح الكلادينج، واختبار كبريتات النحاس، وترميم اللحام بـ ER309LMo/ER316L، وفحص الفيريت FN 3 إلى 10 قبل الـ PWHT، والمعالجة الحرارية المحمية، والتخميل وفق ASTM A380.",
+      "tags": [
+        "Amine Service",
+        "Clad Repair",
+        "ASME PCC-2",
+        "PDF Brief"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/recent-activity/all/",
+      "tool_anchor": "#pwht",
+      "image": "assets/publications/clad-amine-absorber-6gate-repair-2026-12-21.png",
+      "pdf_url": "assets/briefs/Clad_Amine_Absorber_6Gate_Repair_v3.pdf"
+    },
+    {
+      "id": "api579-embedded-vs-surface-cracks-2026-12-19",
+      "type": "post",
+      "date": "2026-12-19",
+      "featured": true,
+      "title_en": "Embedded vs. Surface Cracks on the API 579-1 FAD (Para. 9.3.6.6 and Annex 9B Bounds)",
+      "title_ar": "الشروخ المدفونة مقابل السطحية في API 579-1 Part 9 (قاعدة إعادة التصنيف وحدود Annex 9B)",
+      "summary_en": "8-page Technical Field Brief under API 579-1/ASME FFS-1 (2021): the d < 0.4·ab mandatory surface recategorization gate (Eq. 9.8 and 9.9), Annex 9B KPECE1/KPECE2/KPECL dimensional limits, deep-flaw bounds (as/t > 0.8), and explicit 3D Level 3 FEA modeling.",
+      "summary_ar": "دليل فني من 8 صفحات وفق API 579-1/ASME FFS-1 (2021): بوابة إعادة التصنيف الإلزامية d < 0.4·ab، وحدود حلول Annex 9B للشروخ المدفونة، ومعالجة الشروخ العميقة as/t > 0.8، ومتى ننتقل إلى النمذجة الصريحة ثلاثية الأبعاد Level 3 FEA.",
+      "tags": [
+        "API 579-1",
+        "Part 9 FAD",
+        "NDE",
+        "PDF Brief"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/recent-activity/all/",
+      "tool_anchor": "#fad",
+      "image": "assets/publications/api579-embedded-vs-surface-cracks-2026-12-19.png",
+      "pdf_url": "assets/briefs/API579_Embedded_vs_Surface_Cracks_v2.pdf"
+    },
     {
       "id": "local-pwht-thermal-gradient-2026-12-17",
       "type": "post",
