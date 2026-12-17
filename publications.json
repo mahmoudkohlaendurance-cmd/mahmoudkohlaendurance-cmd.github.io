@@ -2,12 +2,92 @@
   "schema_version": 1,
   "profile_url": "https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/",
   "counts": {
-    "total": 15,
+    "total": 19,
     "articles": 2,
-    "posts": 13,
-    "briefs": 10
+    "posts": 17,
+    "briefs": 14
   },
   "publications": [
+    {
+      "id": "api650-annex-n-nonidentified-plates-2027-01-07",
+      "type": "post",
+      "date": "2027-01-07",
+      "featured": true,
+      "title_en": "Nonidentified Tank Plates Under API 650 (14th Ed., Aug 2025) Annex N",
+      "title_ar": "تأهيل ألواح الخزانات غير المعرّفة بالكامل وفق API 650 (الطبعة 14، أغسطس 2025) Annex N",
+      "summary_en": "7-page Technical Field Brief covering API 650 Annex N (N.1 to N.2.7): authentic record checks, per-plate C/Mn check analysis, perpendicular corner tension tests, Charpy V-notch group/acceptance tables, serial S marking, and Purchaser approval.",
+      "summary_ar": "دليل فني من 7 صفحات يغطي ملحق API 650 Annex N من N.1 إلى N.2.7: السجلات الأصلية، تحليل الكربون والمنجنيز، اختبارات الشد المتعامدة، جداول الصدم، الترقيم بحرف S وموافقة المشتري.",
+      "tags": [
+        "API 650",
+        "Annex N",
+        "Storage Tanks",
+        "PDF Brief"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/recent-activity/all/",
+      "tool_anchor": "",
+      "image": "assets/publications/api650-annex-n-nonidentified-plates-2027-01-07.png",
+      "pdf_url": "assets/briefs/API650_Annex_N_Nonidentified_Plates_v5.pdf"
+    },
+    {
+      "id": "api579-part11-post-fire-mawp-2027-01-04",
+      "type": "post",
+      "date": "2027-01-04",
+      "featured": true,
+      "title_en": "Post-Fire MAWP Recalculation Inputs Under API 579-1 Part 11 and Annex 2C",
+      "title_ar": "مدخلات إعادة حساب أقصى ضغط تشغيل (MAWP) بعد الحريق وفق API 579-1 Part 11 و Annex 2C",
+      "summary_en": "7-page Technical Field Brief covering Part 11 Eq. (11.1) allowable stress carryover, Annex 2C MAWP equations, avoiding metal-loss double-counting (Para. 2C.2.9), E and Y_B31 justification, thickness limits, and the original MAWP ceiling.",
+      "summary_ar": "دليل فني من 7 صفحات يغطي نقل الإجهاد المسموح من Part 11، معادلات Annex 2C، تجنب حساب الفقد المعدني مرتين، تبرير معاملات E وY_B31، حدود السماكة، وسقف الضغط التصميمي الأصلي.",
+      "tags": [
+        "API 579-1",
+        "Part 11",
+        "Fire Damage",
+        "PDF Brief"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/recent-activity/all/",
+      "tool_anchor": "",
+      "image": "assets/publications/api579-part11-post-fire-mawp-2027-01-04.png",
+      "pdf_url": "assets/briefs/API579_Part11_Post_Fire_MAWP_v5.pdf"
+    },
+    {
+      "id": "api579-part11-fire-hardness-toughness-2027-01-02",
+      "type": "post",
+      "date": "2027-01-02",
+      "featured": true,
+      "title_en": "Fire-Damaged Steel: Hardness Is Not Toughness (API 579-1 Part 11 and Annex 2E)",
+      "title_ar": "الصلب المتعرض للحريق: الصلادة ليست بديلاً عن المتانة (API 579-1 Part 11 و Annex 2E)",
+      "summary_en": "7-page Technical Field Brief covering API 579-1 Part 11 Heat Exposure Zones I to IV, dimensional checks (425 C reference), Annex 2E hardness-to-strength limits, 0.5 mm surface preparation (Annex 11B), and allowable stress ceilings.",
+      "summary_ar": "دليل فني من 7 صفحات يغطي مناطق التعرض الحراري I إلى IV، فحص الأبعاد عند مرجع 425 مئوية، حدود التحويل في Annex 2E، تحضير السطح 0.5 مم في Annex 11B، وحدود الإجهاد المسموح.",
+      "tags": [
+        "API 579-1",
+        "Part 11",
+        "Metallurgy",
+        "PDF Brief"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/recent-activity/all/",
+      "tool_anchor": "",
+      "image": "assets/publications/api579-part11-fire-hardness-toughness-2027-01-02.png",
+      "pdf_url": "assets/briefs/API579_Part11_Fire_Hardness_Toughness_v5.pdf"
+    },
+    {
+      "id": "asme-pcc2-raised-face-machining-2026-12-31",
+      "type": "post",
+      "date": "2026-12-31",
+      "featured": true,
+      "title_en": "Flange Raised-Face Machining: Height Check Before the First Cut (ASME PCC-2 Para. 305)",
+      "title_ar": "تشغيل وجه الفلانشة (Raised Face): فحص الارتفاع قبل القطع الأول وفق ASME PCC-2 Para. 305",
+      "summary_en": "7-page Technical Field Brief comparing two Class 150 flanges under ASME PCC-2-2022 Para. 305: the 0.8 mm minimum finished height gate (305-3.1), full-seating-surface machining (305-4.1), finish/flatness (305-3.3), and ASME VIII-1 Appendix 2 evaluation.",
+      "summary_ar": "دليل فني من 7 صفحات يقارن فلانشتين Class 150 وفق ASME PCC-2-2022 Para. 305: حد الارتفاع النهائي الأدنى 0.8 مم، التشغيل بدون لحام، فحص النعومة والاستواء، والتقييم عبر ASME VIII-1 Appendix 2.",
+      "tags": [
+        "ASME PCC-2",
+        "Flange Repair",
+        "Asset Integrity",
+        "PDF Brief"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/recent-activity/all/",
+      "tool_anchor": "",
+      "image": "assets/publications/asme-pcc2-raised-face-machining-2026-12-31.png",
+      "pdf_url": "assets/briefs/ASME_PCC2_Raised_Face_Machining_v11.pdf"
+    },
     {
       "id": "clad-amine-absorber-6gate-repair-2026-12-21",
       "type": "post",
