@@ -153,10 +153,10 @@
       "type": "post",
       "date": "2026-12-15",
       "featured": true,
-      "title_en": "Cold Start-Up MPT and Weld Residual Stress on the API 579-1 FAD (SA-516 Gr. 70 vs. Heavy-Wall Cr-Mo)",
-      "title_ar": "التشغيل البارد (MPT) والإجهاد المتبقي للحام على منحنى FAD وفق API 579-1 (مقارنة SA-516 Gr. 70 مع Cr-Mo)",
-      "summary_en": "8-page Technical Field Brief under API 579-1/ASME FFS-1 (2021) Part 9 and Annex 9F: why thin normalized SA-516 Gr. 70 runs cold safely while heavy-wall or embrittled Cr-Mo vessels with as-welded flaws face a residual-stress toughness floor, plus the 110 vs. 220 MPa√m chemistry caps.",
-      "summary_ar": "دليل فني من 8 صفحات وفق API 579-1/ASME FFS-1 (2021) Part 9 و Annex 9F: لماذا تعمل أوعية SA-516 Gr. 70 الرقيقة بأمان في الشتاء بينما تواجه أوعية Cr-Mo السميكة أو المتقصفة أرضية متانة بسبب الإجهاد المتبقي، مع حدود 110 مقابل 220 MPa√m.",
+      "title_en": "Cold Startup and Weld Residual Stress on the API 579-1 FAD",
+      "title_ar": "بدء التشغيل البارد والإجهاد المتبقي للحام على مخطط FAD في API 579-1",
+      "summary_en": "Why lower pressure does not remove residual stress, how to turn a load step into a metal temperature, and when the toughness cap can rise from 110 to 220 MPa√m.",
+      "summary_ar": "لماذا لا يلغي خفض الضغط الإجهاد المتبقي، وكيف تتحول خطوة الحمل إلى درجة حرارة للمعدن، ومتى يمكن رفع حد المتانة من 110 إلى ⁦220 MPa√m⁩.",
       "tags": [
         "API 579-1",
         "Part 9 FAD",
@@ -166,36 +166,36 @@
       "linkedin_url": "https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/recent-activity/all/",
       "tool_anchor": "#fad",
       "image": "assets/publications/api579-cold-startup-mpt-2026-12-15.png",
-      "pdf_url": "assets/briefs/API579_Cold_Startup_MPT_Residual_Stress_v3.pdf"
+      "pdf_url": "assets/briefs/API579_Cold_Startup_MPT_Residual_Stress_v4.pdf"
     },
     {
       "id": "clad-vessel-bakeout-thermal-control-2026-12-12",
       "type": "post",
       "date": "2026-12-12",
       "featured": false,
-      "title_en": "Clad Vessel Hydrogen Bake-Out and Thermal Control (API RP 934-H / NACE SP0296)",
-      "title_ar": "التحميص الحراري للأوعية المبطنة والتحكم الحراري قبل اللحام",
-      "summary_en": "Technical Field Brief covering austenitic cladding hydrogen diffusion barrier physics, opening cladding at the repair zone before heating from the ferritic OD side, and thermal ramp controls.",
-      "summary_ar": "دليل فني يوضح تأثير التبطين الأوستنيتي كحاجز لانتشار الهيدروجين، وضرورة فتح التبطين في منطقة الإصلاح والتسخين من جهة الصلب الكربوني الخارجية.",
+      "title_en": "Clad Vessel Hydrogen Bakeout and Thermal Control",
+      "title_ar": "إزالة الهيدروجين والتحكم الحراري في الأوعية المبطنة",
+      "summary_en": "What changes when the cladding is open, how much sound cladding must remain, and which side to heat, based on API TR 934-H.",
+      "summary_ar": "ما الذي يتغير عند فتح التبطين، وكم يجب أن يبقى من التبطين السليم، ومن أي جهة يكون التسخين، وفق API TR 934-H.",
       "tags": [
         "Hydrogen Bake-Out",
         "Clad Vessels",
-        "API RP 934-H",
+        "API TR 934-H",
         "PDF Brief"
       ],
       "linkedin_url": "https://www.linkedin.com/posts/mahmoud-kohla-integrity-ffs_clad-vessel-bake-out-thermal-control-api-ugcPost-7534854669286719488-sBJO/",
       "tool_anchor": "#bakeout",
-      "pdf_url": "assets/briefs/Clad_Vessel_Bakeout_Thermal_Control.pdf"
+      "pdf_url": "assets/briefs/Clad_Vessel_Bakeout_Thermal_Control_v2.pdf"
     },
     {
       "id": "api579-part9-methodc-fad-5-traps-2026-12-10",
       "type": "post",
       "date": "2026-12-10",
       "featured": false,
-      "title_en": "5 Traps in API 579-1 Part 9 Level 3 Method C FEA and FAD Construction",
-      "title_ar": "5 أخطاء شائعة في تحليل العناصر المحدودة Level 3 Method C وبناء منحنى FAD",
-      "summary_en": "Technical Field Brief covering elastic-plastic J-integral extraction, Je = c·P^2 through the origin, mesh refinement near crack tips, and Option A vs. Method C FAD validation.",
-      "summary_ar": "دليل فني حول استخلاص معامل J-integral المرن واللدن، وتصحيح Je عبر نقطة الأصل، وتدقيق الشبكة حول قمة الشرخ ومقارنة Option A مع Method C.",
+      "title_en": "Five Traps in API 579-1 Level 3 Method C",
+      "title_ar": "خمسة أخطاء شائعة في الطريقة C من المستوى الثالث في API 579-1",
+      "summary_en": "Load mix, elastic line, material cutoff, cold cases and uncertainty, with a sign-off table.",
+      "summary_ar": "توزيع الأحمال والخط المرن وحد القطع للمادة والحالات الباردة وعدم اليقين، مع جدول للمراجعة قبل الاعتماد.",
       "tags": [
         "API 579-1",
         "Method C FEA",
@@ -204,17 +204,17 @@
       ],
       "linkedin_url": "https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/recent-activity/all/",
       "tool_anchor": "#fad",
-      "pdf_url": "assets/briefs/API579_Part9_MethodC_FAD_5_Traps.pdf"
+      "pdf_url": "assets/briefs/API579_Part9_MethodC_FAD_5_Traps_v2.pdf"
     },
     {
       "id": "why-6-hours-315-350c-bakeout-2026-12-08",
       "type": "post",
       "date": "2026-12-08",
       "featured": false,
-      "title_en": "Why 6 Hours at 315 to 350 C for Pre-Weld Hydrogen Bake-Out",
-      "title_ar": "لماذا 6 ساعات عند 315 إلى 350 درجة مئوية في التحميص الحراري لإزالة الهيدروجين",
-      "summary_en": "8-slide Technical Field Brief explaining Fickian hydrogen diffusion kinetics, wall-thickness soak timing, and temperature ceilings below temper embrittlement and creep thresholds.",
-      "summary_ar": "دليل فني من 8 شرائح يشرح حركية انتشار الهيدروجين، وعلاقة زمن التثبيت بسماكة الجدار، والحدود العليا لدرجة الحرارة.",
+      "title_en": "Why Six Hours at 315 °C? Reading the Hydrogen Bakeout Example",
+      "title_ar": "لماذا ست ساعات عند ⁦315 °C⁩؟ قراءة مثال إزالة الهيدروجين",
+      "summary_en": "One plate, one target. How thickness changes the time, what four sources say, and where the 400 °C limit comes from.",
+      "summary_ar": "مثال للوح واحد وهدف واحد. كيف يغيّر السمك زمن النقع، وماذا تقول أربعة مصادر، ومن أين يأتي حد ⁦400 °C⁩.",
       "tags": [
         "Hydrogen Bake-Out",
         "NACE SP0296",
@@ -223,17 +223,17 @@
       ],
       "linkedin_url": "https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/recent-activity/all/",
       "tool_anchor": "#bakeout",
-      "pdf_url": "assets/briefs/Why_6_Hours_315_350C_Bakeout.pdf"
+      "pdf_url": "assets/briefs/Why_6_Hours_315_350C_Bakeout_v2.pdf"
     },
     {
       "id": "api579-part9-crack-remaining-life-2026-12-07",
       "type": "post",
       "date": "2026-12-07",
       "featured": true,
-      "title_en": "API 579-1 Part 9: Calculating Crack Remaining Life & Critical Depth Directly from the FAD Curve",
-      "title_ar": "API 579-1 Part 9: حساب العمر المتبقي للشرخ والعمق الحرج مباشرة من منحنى الـ FAD",
-      "summary_en": "Coupling crack growth directly to the API 579-1 FAD (Para. 9.5.1.2, Annex 9F Paris law Eq. 9F.175, Para. 2.5.1 margins) and knowing when NOT to claim a deterministic remaining life under unvalidated EAC / amine-SCC (2-D FAD flaw-tolerance comparison ruler + PAUT/TOFD gate).",
-      "summary_ar": "ربط نمو الشرخ مباشرة بمنحنى الـ FAD وفق API 579-1 (Para. 9.5.1.2 وParis Law Eq. 9F.175 ومعامل الأمان Para. 2.5.1)، ومتى نرفض ادعاء عمر متبقٍ غير موثق في حالات EAC / Amine-SCC ونستخدم مسطرة قياس حدود الـ FAD مع فحص PAUT/TOFD.",
+      "title_en": "Crack Remaining Life Coupled to the API 579-1 FAD",
+      "title_ar": "العمر المتبقي للشرخ المرتبط بمخطط FAD في API 579-1",
+      "summary_en": "Step by step growth, three stopping limits, five conditions for continued operation, and why no fixed fraction of life sets the interval.",
+      "summary_ar": "حساب نمو الشرخ خطوة بخطوة، وثلاثة حدود للتوقف، وخمسة شروط لاستمرار التشغيل، ولماذا لا تحدد نسبة ثابتة من العمر فترة الفحص.",
       "tags": [
         "API 579-1",
         "Part 9 FAD",
@@ -242,18 +242,17 @@
       ],
       "linkedin_url": "https://www.linkedin.com/feed/update/urn:li:activity:7535605605018009601/",
       "tool_anchor": "#cracklife",
-      "image": "assets/publications/api579-part9-crack-remaining-life-2026-12-07.png",
-      "pdf_url": "assets/briefs/API579_Part9_FAD_Coupled_Crack_Remaining_Life.pdf"
+      "pdf_url": "assets/briefs/API579_Part9_FAD_Coupled_Crack_Remaining_Life_v2.pdf"
     },
     {
       "id": "api579-nozzle-lmsd-annex2c-2026-12-06",
       "type": "post",
       "date": "2026-12-06",
       "featured": true,
-      "title_en": "API 579-1 Nozzle Discontinuity Spacing (Lmsd) vs. Annex 2C Reinforcement Zone Decision Guide",
-      "title_ar": "دليل قرار API 579-1 للتفرقة بين مسافة الـ Lmsd ونطاق تدعيم النوزل Annex 2C",
-      "summary_en": "Two geometric gates under API 579-1 (2021): Discontinuity Distance Gate (Para. 5.4.2.2 Eq. 5.10 Lmsd) and Figure 4.13 reinforcement box separating Annex 2C area replacement & weld load-path checks (Para. 2C.3.4 / 2C.3.4.3) from clamped CTP averaging (min[L, Lv]).",
-      "summary_ar": "بوابتان هندسيتان وفق API 579-1 (2021): بوابة المسافة Lmsd (Para. 5.4.2.2 Eq. 5.10) وصندوق التدعيم Figure 4.13 للفصل بين حسابات Annex 2C ومسارات لحام النوزل وبين التوسيط المحكوم min[L, Lv].",
+      "title_en": "Metal Loss Near a Nozzle: Spacing Check and Reinforcement Zone",
+      "title_ar": "فقد المعدن قرب الفوهة: فحص المسافة ونطاق التدعيم",
+      "summary_en": "How to measure Lmsd and the Fig. 4.13 zone, which question comes first, and when Part 4, Part 5 or Level 3 applies.",
+      "summary_ar": "كيف تُقاس مسافة Lmsd ونطاق الشكل 4.13، وأي سؤال يأتي أولاً، ومتى يُستخدم Part 4 أو Part 5 أو Level 3.",
       "tags": [
         "API 579-1",
         "Annex 2C",
@@ -262,17 +261,17 @@
       ],
       "linkedin_url": "https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/recent-activity/all/",
       "tool_anchor": "#lmsd",
-      "pdf_url": "assets/briefs/API579_Nozzle_Lmsd_Annex2C.pdf"
+      "pdf_url": "assets/briefs/API579_Nozzle_Lmsd_Annex2C_v2.pdf"
     },
     {
       "id": "hydrogen-bakeout-method-statement-2026-12-04",
       "type": "post",
       "date": "2026-12-04",
       "featured": true,
-      "title_en": "Hydrogen Bake-Out Before Welding: Method Statement & Code Basis",
-      "title_ar": "التحميص الحراري لإزالة الهيدروجين قبل اللحام: الأساس الكودي والميثود ستيتمنت",
-      "summary_en": "Code-verified pre-weld hydrogen bake-out limits (315 to 350 C, 6 hr hold per NACE SP0296 Para. 4.3, wider Soak Band per AWS D10.10 Sec. 6.1.3, opened cladding OD heating, and 3-Tier Code Hierarchy).",
-      "summary_ar": "ضوابط التحميص الحراري قبل اللحام الموثقة بالأكواد (315 إلى 350 درجة مئوية لمدة 6 ساعات وفق NACE SP0296 Para. 4.3 واتساع Soak Band وفق AWS D10.10 Sec. 6.1.3 والتسخين من الجهة المقابلة للكلادينج والهرمية الكودية الثلاثية).",
+      "title_en": "Hydrogen Bakeout Before Weld Repair: Method Statement Guide",
+      "title_ar": "إزالة الهيدروجين قبل إصلاح اللحام: دليل إعداد إجراء العمل",
+      "summary_en": "Six lines every method statement needs, soak band sizing for pipe from AWS D10.10, and the full context of the SP0296 example.",
+      "summary_ar": "ستة بنود يحتاجها كل إجراء عمل، ومقاس نطاق النقع للأنابيب وفق AWS D10.10، والسياق الكامل لمثال SP0296.",
       "tags": [
         "Hydrogen Bake-Out",
         "AWS D10.10",
@@ -282,7 +281,7 @@
       "linkedin_url": "https://lnkd.in/p/dbJqEtbD",
       "tool_anchor": "#bakeout",
       "image": "assets/publications/hydrogen-bakeout-method-statement-2026-12-04.jpg",
-      "pdf_url": "assets/briefs/Hydrogen_Bakeout_Method_Statement.pdf"
+      "pdf_url": "assets/briefs/Hydrogen_Bakeout_Method_Statement_v2.pdf"
     },
     {
       "id": "settlement-calculator-launch",

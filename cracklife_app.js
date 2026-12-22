@@ -102,6 +102,7 @@
   function updateFieldVisibility() {
     const smodel = $("cl_scaling").value;
     $("clBetaWrap").classList.toggle("hidden", smodel !== "power_law");
+    $("clSqrtWarn").classList.toggle("hidden", smodel !== "sqrt_a");
 
     const gmode = $("cl_growth_mode").value;
     const showFat = gmode === "fatigue" || gmode === "combined";

@@ -209,3 +209,33 @@
 }
 .study .report-figure a span {font-size:14px;font-weight:600;color:var(--copper);padding-top:8px}
 .study .report-figure figcaption {font-size:14px;line-height:1.6;width:100%}
+
+/* 2026-12 refresh */
+@media screen {
+  #tools { --steel: #073f40; --navy: #073f40; --accent: #a3451b; --accent-dark: #073f40; --border: #073f4059; --muted: #476462; --text: #173f40; --surface-alt: #f2ede2; }
+  .calc-layout .card, .calc-results .result-card { border: 1px solid #073f4066; border-radius: 4px; box-shadow: none; }
+  .calc-results .result-card { border-top: 4px solid #073f40; background: #fff; }
+  .card-title-row { border-bottom-color: #073f4033; }
+  .card-title-row h3, .result-top h3 { color: #073f40; }
+  .field input[type="number"], .field select, .field textarea { border: 1.5px solid #5d7f7f; border-radius: 3px; }
+  .field input[type="number"]:focus, .field select:focus, .field textarea:focus { border-color: #a3451b; box-shadow: 0 0 0 3px #a3451b33; }
+  .clause-pill { background: #f2ede2; color: #073f40; border-radius: 3px; }
+  .btn-preset, .repo-pill, .sub-tab, .result-actions .btn-outline { border: 1px solid #5d7f7f; border-radius: 3px; background: #fff; color: #073f40; }
+  .btn-preset:hover, .btn-preset.active, .sub-tab.active, .repo-pill:hover { background: #073f40; border-color: #073f40; color: #fff; }
+  .sub-tab:hover:not(.active), .result-actions .btn-outline:hover { background: #f2ede2; }
+  .segmented { background: #fff; border: 1.5px solid #5d7f7f; border-radius: 3px; }
+  .seg-btn { border-radius: 2px; color: #073f40; }
+  .seg-btn.active { background: #073f40; color: #fff; box-shadow: none; }
+  .formula-banner { background: #faf9f5; border-radius: 3px; }
+  .subpanel { background: #faf9f5; border-color: #073f4033; border-radius: 3px; }
+  .badge, .interval-pill { border-radius: 3px; }
+  .kpi-box { background: #fff; border: 1px solid #073f4059; border-radius: 3px; }
+  .kpi-primary { background: #f2ede2; border: 1.5px solid #a3451b; }
+  .kpi-value { font-size: 1.3rem; }
+  .limit-item { border-radius: 3px; background: #faf9f5; border-color: #073f4033; }
+  .limit-item.governing { background: #f2ede2; border-color: #a3451b; }
+  .kpi-value.margin-pos { color: var(--pass-fg); }
+  .kpi-value.margin-neg { color: var(--fail-fg); }
+}
+
+.field-warn { grid-column: 1 / -1; margin: 0; padding: 12px 14px; background: #fff4ec; border-inline-start: 4px solid #a3451b; color: #073f40; font-size: 15px; line-height: 1.6; }

@@ -27,8 +27,9 @@
   const DEFAULT_BAKEOUT_TEMP_C = 315.0;
   const FIELD_SETUP_RANGE_C = [315.0, 320.0];
   const RECOMMENDED_FIELD_WINDOW_C = [315.0, 350.0];
-  const REVERSE_H2_CHARGING_LIMIT_C = 400.0;
-  const DEFAULT_HOLD_HOURS = 6.0;
+  const PROJECT_LIMIT_C = 400.0; // project limit, not a code limit
+  const DEFAULT_HOLD_HOURS = 6.0; // SP0296 example value, not a requirement
+  const EXAMPLE_PLATE_MM = 25.4; // 25 mm (1 in.) plate in the SP0296 example
   const DEFAULT_MAX_HEAT_RATE_C_HR = 150.0;
   const DEFAULT_MAX_COOL_RATE_C_HR = 100.0;
   const CLAD_MAX_RAMP_RATE_C_HR = 60.0; // Field Practice 50 to 60 C/hr (108 F/hr) for austenitic clad CTE mismatch
@@ -67,23 +68,23 @@
   const SERVICE_PROFILES = {
     amine: {
       label: "Amine Service (Rich / Lean Amine)",
-      clause: "API RP 945-2022 Sec. 6.4.3 / Sec. 5.2.3.3, NACE SP0296-2016 Para. 4.3",
-      note: "API 945: specifies 232 to 316 C (450 to 600 F) for 2 to 4 hr. NACE SP0296-2016 Para. 4.3 prints 6 hr at 315 C (600 F) as the 25 mm (1 in.) plate example when steel H2 is unmeasured; the standard gives no thickness-independent hold time. PWHT below 593 C (1100 F) is ineffective for amine cracking.",
+      clause: "API RP 945-2022 Sec. 6.4.3, NACE SP0296-2016 Para. 4.3",
+      note: "API RP 945 calls for consideration of a bakeout before welding and gives no cycle. It refers to NACE SP0296, where 6 hr at 315 C is an example for a 25 mm plate.",
     },
     wet_h2s: {
       label: "Wet H2S (HIC / SOHIC / SSC)",
-      clause: "NACE SP0472 Sec. 3.5, NACE SP0296-2016 Para. 4.3, API 571-2020 Art. 3.40.6 d,e",
-      note: "API 571-2020 Art. 3.40.6 d,e (>= 205 C / 400 F, typically 315 C to 350 C). NACE SP0296-2016 Para. 4.3 prints 6 hr at 315 C (600 F) as the 25 mm (1 in.) plate example when steel H2 is unmeasured; the standard gives no thickness-independent hold time.",
+      clause: "NACE SP0296-2016 Para. 4.3, API 571-2020 Sec. 3.40.6(e)",
+      note: "NACE SP0296 gives 6 hr at 315 C or 3 hr at 426 C as examples for a 25 mm plate and a 1 ppm target. API 571 gives 205 C or higher, typically around 315 C.",
     },
     high_temp_h2: {
       label: "High-Temperature Hydrogen (Hydroprocessing)",
-      clause: "API 571-2020 Sec. 3.3.6 / Art. 3.40.6, API 582, NACE SP0296-2016 Para. 4.3",
-      note: "API 571 / API 582: bake out dissolved atomic hydrogen below 400 C prior to weld repair and verify against prior PWHT history.",
+      clause: "API 571-2020 Sec. 3.36 and Sec. 3.40.6(e), API TR 934-H-2022 Sec. 10.3",
+      note: "API 571 gives 205 C or higher, typically around 315 C, before maintenance welding. API TR 934-H gives 300 to 350 C for four hours as an example for heavy wall Cr-Mo reactors.",
     },
     sour_water: {
       label: "Sour Water / NH4HS / Aqueous H2S",
-      clause: "NACE SP0472 Sec. 3.5, API 571-2020 Art. 3.40.6, API 582",
-      note: "NACE SP0472 / API 571: apply 315 C (600 F) x 6.0 hr conservative bake-out where aqueous H2S charging or blistering is present.",
+      clause: "NACE SP0296-2016 Para. 4.3, API 571-2020 Sec. 3.40.6(e)",
+      note: "The hold time needs a written basis. The 6 hr at 315 C example in NACE SP0296 is for a 25 mm plate.",
     },
   };
 
@@ -96,7 +97,7 @@
     crmo_reactor: {
       label: "Cr-Mo Hydroprocessing Reactor (> 235 HB)",
       risk: "HIGH",
-      note: "High H2 susceptibility (> 235 HB): bake-out mandatory; keep strictly < 370 C to avoid temper embrittlement.",
+      note: "Assess the need for bakeout from the service history, and state the source of the temperature and the hold.",
     },
     wet_h2s_cs: {
       label: "Wet H2S Carbon Steel (> 200 HB)",
@@ -106,7 +107,7 @@
     rich_amine: {
       label: "Rich Amine Vessel / Contactor",
       risk: "HIGH",
-      note: "High-risk rich amine service (API 945): bake-out required before welding; PWHT 593 to 649 C (API 945 Sec. 5.2.3.1; < 593 C ineffective) or >= 620 C / 1,150 F min 1 hr (NACE SP0472-2020 Para. 2.3.5.1.2).",
+      note: "API RP 945 Sec. 6.4.3 calls for consideration of a bakeout before welding and gives no cycle. For PWHT, Sec. 5.2.3.3 gives 635 +/- 15 C.",
     },
     high_strength_sphere: {
       label: "High-Strength Sphere (> 90 ksi)",
@@ -212,18 +213,16 @@
     const guardrailCodes = [];
     let verdict = "PASS";
 
-    if (targetC >= REVERSE_H2_CHARGING_LIMIT_C - 1e-6) {
+    if (targetC >= PROJECT_LIMIT_C - 1e-6) {
       verdict = "FAIL";
       guardrails.push(
-        "CRITICAL (< 400 C limit violated): Target temperature " + targetC.toFixed(1) + " C (" + cToF(targetC).toFixed(1) +
-        " F) reaches or exceeds 400 C (752 F). Keep bake-out within 315 C to 350 C and strictly below 400 C to prevent thermal distortion, blister rupture, and reverse hydrogen charging."
+        "Target " + targetC.toFixed(1) + " C (" + cToF(targetC).toFixed(1) + " F) reaches the 400 C (752 F) project limit used by this tool. It is not a code limit: AWS D10.10 defines bakeout as below 427 C. A higher value needs a written basis covering high temperature hydrogen attack, temper embrittlement, distortion and strength."
       );
       guardrailCodes.push({ code: "over_400", tc: targetC.toFixed(1), tf: cToF(targetC).toFixed(1) });
     } else if (targetC > hardCapC + 1e-6) {
       verdict = "FAIL";
       guardrails.push(
-        "CRITICAL: Target temperature " + targetC.toFixed(1) + " C (" + cToF(targetC).toFixed(1) +
-        " F) exceeds " + mat.label + " screening cap of " + hardCapC.toFixed(0) + " C (" + cToF(hardCapC).toFixed(0) + " F)."
+        "Target " + targetC.toFixed(1) + " C (" + cToF(targetC).toFixed(1) + " F) is above the " + hardCapC.toFixed(0) + " C (" + cToF(hardCapC).toFixed(0) + " F) project limit set here for this material."
       );
       guardrailCodes.push({ code: "over_mat_cap", tc: targetC.toFixed(1), tf: cToF(targetC).toFixed(1), capC: hardCapC.toFixed(0), capF: cToF(hardCapC).toFixed(0) });
     }
@@ -231,8 +230,7 @@
     if (targetC < mat.min_temp_c - 1e-6) {
       verdict = "FAIL";
       guardrails.push(
-        "CRITICAL: Target temperature " + targetC.toFixed(1) + " C (" + cToF(targetC).toFixed(1) +
-        " F) is below minimum effective bake-out temperature " + mat.min_temp_c.toFixed(0) + " C (" + cToF(mat.min_temp_c).toFixed(0) + " F)."
+        "Target " + targetC.toFixed(1) + " C (" + cToF(targetC).toFixed(1) + " F) is below " + mat.min_temp_c.toFixed(0) + " C (" + cToF(mat.min_temp_c).toFixed(0) + " F). API 571 (2020) Sec. 3.40.6 gives 205 C or higher, typically around 315 C."
       );
       guardrailCodes.push({ code: "below_min", tc: targetC.toFixed(1), tf: cToF(targetC).toFixed(1), minC: mat.min_temp_c.toFixed(0), minF: cToF(mat.min_temp_c).toFixed(0) });
     }
@@ -246,7 +244,7 @@
       if (capC <= mat.min_temp_c) {
         verdict = "FAIL";
         guardrails.push(
-          "CRITICAL: Supplied prior tempering/PWHT cap (" + capC.toFixed(0) + " C) is at or below minimum effective bake-out threshold (" + mat.min_temp_c.toFixed(0) + " C)."
+          "Supplied prior tempering/PWHT cap (" + capC.toFixed(0) + " C) is at or below minimum effective bake-out threshold (" + mat.min_temp_c.toFixed(0) + " C)."
         );
         guardrailCodes.push({ code: "pwht_cap_fail", capC: capC.toFixed(0), minC: mat.min_temp_c.toFixed(0) });
       } else if (targetC > capC - 25.0) {
@@ -263,20 +261,29 @@
     if (!h2Measured && holdHours < DEFAULT_HOLD_HOURS - 1e-6) {
       if (verdict === "PASS") verdict = "WARN";
       guardrails.push(
-        "Short hold caution (NACE SP0296-2016 Para. 4.3 / API 945 Sec. 6.4.3): specified " + holdHours.toFixed(1) +
-        " hr is below 6.0 hr (360 min). Para. 4.3 prints 6 hr at 315 C (600 F) as the 25 mm (1 in.) plate example; the standard gives no thickness-independent hold time, and thicker plate may need a longer hold."
+        "The " + holdHours.toFixed(1) + " hr hold is shorter than the 6 hr example in NACE SP0296 (2016) Para. 4.3. State the basis for the shorter time."
       );
       guardrailCodes.push({ code: "short_hold", hr: holdHours.toFixed(1) });
     }
 
+    // The SP0296 example is a carbon steel plate, 25 mm, 315 C. Outside it the hold needs its own basis.
+    const insideExample = cfg.material_group === "carbon_steel" && tMm <= EXAMPLE_PLATE_MM + 1e-6 && targetC >= DEFAULT_BAKEOUT_TEMP_C - 1e-6;
+    if (!h2Measured && !insideExample) {
+      if (verdict === "PASS") verdict = "WARN";
+      guardrails.push(
+        "The SP0296 example covers a 25 mm plate at 315 C and a 1 ppm target. These inputs are outside it, so the hold time needs its own written basis. In simple diffusion, twice the thickness takes about four times as long."
+      );
+      guardrailCodes.push({ code: "hold_basis" });
+    }
+
     if (cfg.material_group === "cr_mo") {
       guardrails.push(
-        "Cr-Mo guardrail: stay strictly below 370 C (700 F) to avoid temper-embrittlement range and keep clear of prior tempering/PWHT temperature."
+        "Cr-Mo: the 370 C (700 F) limit here is a project limit for temper embrittlement. API TR 934-H (2022) Sec. 10.3 gives 300 to 350 C for four hours as an example for heavy wall reactors, longer for thick walls."
       );
       guardrailCodes.push({ code: "crmo_guard" });
     } else if (cfg.material_group === "clad_cs") {
       guardrails.push(
-        "Clad CS execution (API RP 934-A/B/C & API RP 582): keep bake-out strictly < 400 C (750 F), limit heating/cooling to 50 to 60 C/hr (Field Practice: 60 C/hr [108 F/hr] max) for austenitic clad CTE mismatch, perform bake-out AFTER cutting/opening the cladding at the repair zone, and heat from the opposite (non-clad / OD) side so atomic H2 escapes freely."
+        "Clad vessel (API TR 934-H Sec. 10.3): removing the overlay first is beneficial when defects are in or directly under it. With the cavity open, heat the opposite face. If the overlay stays in place, heating is normally from the overlay side. A ramp of 50 to 60 C/hr is field practice, not a code value."
       );
       guardrailCodes.push({ code: "clad_guard" });
     }
@@ -284,7 +291,7 @@
     const liningPresent = Boolean(cfg.lining_present);
     if (liningPresent || cfg.material_group === "clad_cs") {
       guardrails.push(
-        "Lining/cladding diffusion trap: if internal lining/cladding holds higher H2 concentration than the base metal, bake-out can drive H2 into the base metal; open cladding at the repair zone (or remove lining >= 150 mm [6 in.] each side) and heat from the opposite (non-clad / OD) side."
+        "Cladding or lining can hold more hydrogen than the steel behind it and slows its escape. Decide whether it stays or goes before choosing the heating side."
       );
       guardrailCodes.push({ code: "lining_trap" });
     }
@@ -322,19 +329,19 @@
 
     if (cfg.service_mechanism === "amine") {
       guardrails.push(
-        "API 945 & NACE SP0472-2020 PWHT/hardness reference: API 945 specifies 232 to 316 C (450 to 600 F) for 2 to 4 hr bake-out. NACE SP0296-2016 Para. 4.3 prints 6 hr at 315 C (600 F) as the 25 mm (1 in.) plate example when steel H2 is unmeasured; the standard gives no thickness-independent hold time. API 945 also specifies 593 to 649 C PWHT (Sec. 5.2.3.1; < 593 C ineffective); NACE SP0472-2020 specifies >= 620 C (1,150 F) min PWHT for 1 hr min (Para. 2.3.5.1.2), <= 200 HBW weld deposit (Para. 2.2.1), and <= 248 HV10 HAZ hardness (Para. 2.3.5.3.5)."
+        "Bakeout does not replace PWHT. API RP 945 (2022) Sec. 5.2.3.3 gives 635 +/- 15 C for amine service. NACE SP0472 (2020) covers carbon steel only: at least 620 C and one hour (Para. 2.3.5.1.2), weld deposit up to 200 HBW (Para. 2.2.1), HAZ up to 248 HV10 (Para. 2.3.5.3.5)."
       );
       guardrailCodes.push({ code: "pwht_amine" });
     } else {
       guardrails.push(
-        "NACE SP0472-2020 PWHT & hardness reference (where PWHT is required): >= 620 C (1,150 F) min PWHT for 1 hr min (Para. 2.3.5.1.2), <= 200 HBW weld deposit hardness (Para. 2.2.1), and <= 248 HV10 HAZ hardness (Para. 2.3.5.3.5)."
+        "Bakeout does not replace PWHT. Where PWHT is required, NACE SP0472 (2020) covers carbon steel only: at least 620 C and one hour (Para. 2.3.5.1.2), weld deposit up to 200 HBW (Para. 2.2.1), HAZ up to 248 HV10 (Para. 2.3.5.3.5)."
       );
       guardrailCodes.push({ code: "pwht_general" });
     }
 
     guardrails.push(
-      "AWS D10.10-2021 Sec. 3 & Sec. 5.1 / NACE SP0296-2016 Para. 4.3 basis: AWS D10.10 defines bake-out < 427 C (800 F), lists 7 quantitative parameters rarely applied in field practice, and warns against HTHA and temper embrittlement. NACE SP0296-2016 Para. 4.3 prints 6 hr at 315 C (600 F) as the 25 mm (1 in.) plate example and gives no thickness-independent hold time. The same paragraph notes that no standard Fickian calculation determines bake-out efficacy without measuring steel H2 concentration."
-    );
+        "AWS D10.10 (2021) defines bakeout as below 427 C (800 F). NACE SP0296 (2016) Para. 4.3 notes that no standard calculation proves the result. Hydrogen flux measurement can help decide when the hold is sufficient."
+      );
     guardrailCodes.push({ code: "fick_basis" });
 
     guardrails.push(
@@ -344,12 +351,12 @@
 
     const notes = [
       srv.note,
-      "Field Method Statement baseline (API RP 945-2022 Sec. 6.4.3 / API 571-2020 Art. 3.40.6 d,e / NACE SP0296-2016 Para. 4.3): 315 C to 350 C (< 400 C guardrail; typical setup 315 to 320 C). The 6.0 hr (360 min) figure in NACE SP0296-2016 Para. 4.3 is the printed 25 mm (1 in.) plate example at 315 C (600 F); the standard gives no thickness-independent hold time. Record the hold continuously on calibrated charts.",
+      "Working range 315 to 350 C is site practice and needs a written basis. The hold counts only while the whole soak band is in range.",
     ];
 
     return {
       module: "hydrogen_bakeout_v2",
-      clause: srv.clause + ", AWS D10.10-2021 Sec. 3 & Sec. 5.1, NACE SP0472-2020 Para. 2.2.1 / Para. 2.3.5.1.2 / Para. 2.3.5.3.5, API RP 934-A/B/C, ASME PCC-2-2022, API 510 Sec. 8.5.2 / Sec. 8.6.2.2, API 570, API 582, NBIC Part 3",
+      clause: srv.clause + ", AWS D10.10-2021 Sec. 3 & Sec. 5.1, NACE SP0472-2020 Para. 2.2.1 / Para. 2.3.5.1.2 / Para. 2.3.5.3.5, API TR 934-H-2022 Sec. 10.3, ASME PCC-2-2022, API 510 Sec. 8.5.2 / Sec. 8.6.2.2, API 570, API 582, NBIC Part 3",
       units: u,
       basis_type: "service_driven_method_statement",
       material_group: cfg.material_group,
@@ -368,8 +375,8 @@
       field_setup_range_c: FIELD_SETUP_RANGE_C.slice(),
       field_setup_range_f: FIELD_SETUP_RANGE_C.map((x) => _round(cToF(x), 1)),
       recommended_field_window_c: RECOMMENDED_FIELD_WINDOW_C.slice(),
-      reverse_h2_charging_ceiling_c: REVERSE_H2_CHARGING_LIMIT_C,
-      reverse_h2_charging_ceiling_f: _round(cToF(REVERSE_H2_CHARGING_LIMIT_C), 1),
+      reverse_h2_charging_ceiling_c: PROJECT_LIMIT_C,
+      reverse_h2_charging_ceiling_f: _round(cToF(PROJECT_LIMIT_C), 1),
       hard_cap_c: _round(hardCapC, 1),
       hard_cap_f: _round(cToF(hardCapC), 1),
       hold_hours: _round(holdHours, 2),
@@ -445,13 +452,13 @@
     if (cfg.zone_type === "local_patch") {
       minSbTcs = 4;
       tcGuide =
-        "Local repair zone (WRC 452 Sec. 5.3 / NB-23 Para. 2.5.2.c): place minimum 4 TCs at SB edges (hold 315 to 320 C for 6.0 hr) + minimum 2 TCs at HB edges (maintain >= 150 C for 6.0 hr), continuously recorded on temperature charts.";
+        "Local repair zone (WRC 452 Sec. 5.3 / NB-23 Para. 2.5.2.c): place minimum 4 TCs at SB edges (at the bakeout temperature for the full hold) + minimum 2 TCs at HB edges (150 C or higher), continuously recorded on temperature charts.";
     } else {
       const bySpacing = Math.ceil(circMm / 900.0);
       minSbTcs = Math.max(4, bySpacing % 2 === 0 ? bySpacing : bySpacing + 1);
       tcGuide =
         "Circumferential band (OD ~ " + odMm.toFixed(0) + " mm / " + odIn.toFixed(1) + " in.): minimum " +
-        minSbTcs + " TCs at SB edges (4 TCs min; 315 to 320 C) + minimum " + minHbTcs +
+        minSbTcs + " TCs at SB edges (4 TCs min, at the bakeout temperature) + minimum " + minHbTcs +
         " TCs at HB edges (>= 150 C), continuously recorded on temperature charts.";
     }
 
@@ -568,24 +575,21 @@
     const warnings = [];
     let verdict = "PASS";
 
-    if (targetC >= REVERSE_H2_CHARGING_LIMIT_C - 1e-6) {
+    if (targetC >= PROJECT_LIMIT_C - 1e-6) {
       verdict = "FAIL";
       warnings.push(
-        "Target temperature " + targetC.toFixed(1) + " C (" + cToF(targetC).toFixed(1) +
-        " F) reaches or exceeds 400 C (752 F): risk of thermal distortion, HTHA/temper embrittlement, and reverse hydrogen charging."
+        "Target " + targetC.toFixed(1) + " C" + " reaches the 400 C (752 F) project limit used by this tool. It is not a code limit. A higher value needs a written basis."
       );
     } else if (targetC > mat.hard_cap_c + 1e-6) {
       verdict = "FAIL";
       warnings.push(
-        "Target temperature " + targetC.toFixed(1) + " C (" + cToF(targetC).toFixed(1) +
-        " F) exceeds " + mat.label + " cap (" + mat.hard_cap_c.toFixed(0) + " C)."
+        "Target " + targetC.toFixed(1) + " C" + " is above the project limit set here for this material (" + mat.hard_cap_c.toFixed(0) + " C" + ")."
       );
     }
     if (targetC < mat.min_temp_c - 1e-6) {
       verdict = "FAIL";
       warnings.push(
-        "Target temperature " + targetC.toFixed(1) + " C (" + cToF(targetC).toFixed(1) +
-        " F) is below minimum 205 C (400 F) bake-out threshold."
+        "Target is below 205 C (400 F), the lower value given in API 571 (2020) Sec. 3.40.6."
       );
     }
 
@@ -623,7 +627,7 @@
 
     return {
       module: "thermal_cycle_limits_v2",
-      clause: "API RP 945-2022 Sec. 6.4.3, NACE SP0296-2016 Para. 4.3, NACE SP0472 Sec. 3.5, AWS D10.10-2021 Sec. 3 & Sec. 5.1, ASME PCC-2-2022 Art. 210-5.2, API 571, API 510 Sec. 8.5.2.c",
+      clause: "API RP 945-2022 Sec. 6.4.3, NACE SP0296-2016 Para. 4.3, AWS D10.10-2021 Sec. 3 & Sec. 5.1, ASME PCC-2-2022 Art. 210-5.2, API 571, API 510 Sec. 8.5.2.c",
       units: u,
       material_group: cfg.material_group,
       target_temp_c: _round(targetC, 1),
@@ -689,7 +693,7 @@
     DEFAULT_BAKEOUT_TEMP_C,
     FIELD_SETUP_RANGE_C,
     RECOMMENDED_FIELD_WINDOW_C,
-    REVERSE_H2_CHARGING_LIMIT_C,
+    PROJECT_LIMIT_C,
     DEFAULT_HOLD_HOURS,
     DEFAULT_MAX_HEAT_RATE_C_HR,
     DEFAULT_MAX_COOL_RATE_C_HR,

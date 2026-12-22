@@ -50,3 +50,15 @@
 main .container { max-width: none; width: min(100% - 48px, 1240px); padding: 0; }
 @media (max-width: 480px) { main .container { width: min(100% - 36px, 1240px); } }
 @media print { .site-head, .site-foot, .skip-link { display: none; } }
+
+/* 2026-12 refresh */
+.site-head nav { align-items: center; gap: clamp(12px, 1.35vw, 22px); }
+.site-head nav a.reach { background: var(--copper); color: #fff; padding: 9px 17px; border-radius: 3px; }
+.site-head nav a.reach:hover { background: #873713; color: #fff; text-decoration: none; }
+@media (max-width: 1160px) {
+  .site-head #menuToggle { display: block; }
+  .site-head nav { display: none; position: absolute; inset: 100% 0 auto; flex-direction: column; align-items: stretch; gap: 0; margin: 0; padding: 6px 24px 16px; background: var(--paper); border-bottom: 1px solid var(--line); box-shadow: 0 14px 22px #073f401c; }
+  .site-head.nav-open nav { display: flex; }
+  .site-head nav a { padding: 13px 0; border-bottom: 1px solid var(--line); }
+  .site-head nav a.reach { margin-top: 14px; padding: 13px 17px; border: 0; text-align: center; }
+}

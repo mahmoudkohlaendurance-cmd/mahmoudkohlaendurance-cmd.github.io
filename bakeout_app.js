@@ -178,6 +178,8 @@
         return t("b_gr_pwht_warn").replace("{tc}", gc.tc).replace("{capC}", gc.capC).replace("{limC}", gc.limC);
       case "short_hold":
         return t("b_gr_short_hold").replace("{hr}", gc.hr);
+      case "hold_basis":
+        return t("b_gr_hold_basis");
       case "crmo_guard":
         return t("b_gr_crmo");
       case "clad_guard":
@@ -241,7 +243,7 @@
       '<rect x="' + (cx - sbPx / 2).toFixed(1) + '" y="' + wallY + '" width="' + sbPx.toFixed(1) + '" height="' + wallH + '" fill="#fde68a" fill-opacity="0.75" stroke="#b45309" stroke-dasharray="4,2"/>' +
       '<polygon points="' + (cx - wPx / 2).toFixed(1) + ',' + wallY + ' ' + (cx + wPx / 2).toFixed(1) + ',' + wallY + ' ' + (cx + wPx / 3).toFixed(1) + ',' + (wallY + wallH) + ' ' + (cx - wPx / 3).toFixed(1) + ',' + (wallY + wallH) + '" fill="#0369a1"/>' +
       '<text x="' + cx + '" y="' + (wallY + wallH / 2 + 4) + '" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">W</text>' +
-      '<text x="' + cx + '" y="' + (wallY + wallH + 26) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">SB = ' + fmtShort(b.soak_band_mm) + ' (315 to 350 C, ' + b.min_sb_tcs + ' TCs min)</text>' +
+      '<text x="' + cx + '" y="' + (wallY + wallH + 26) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">SB = ' + fmtShort(b.soak_band_mm) + ' (' + b.min_sb_tcs + ' TCs min)</text>' +
       '<text x="' + cx + '" y="' + (wallY + wallH + 50) + '" text-anchor="middle" font-size="10.5" fill="#1e293b">Axial Decay: 1.8 sqrt(Rt) = ' + fmtShort(b.beta_18_mm) + ' | 2.5 sqrt(Rt) = ' + fmtShort(b.beta_25_mm) + '</text>' +
       '<circle cx="' + (cx - sbPx / 2).toFixed(1) + '" cy="' + wallY + '" r="4.5" fill="#0f172a"/>' +
       '<circle cx="' + (cx + sbPx / 2).toFixed(1) + '" cy="' + wallY + '" r="4.5" fill="#0f172a"/>' +
@@ -271,7 +273,7 @@
       '<circle cx="720" cy="115" r="4.5" fill="#0f172a"/>' +
       '<text x="60" y="198" text-anchor="middle" font-size="10" fill="#1e293b">Start (' + dispT(c.ambient_temp_c) + ')</text>' +
       '<text x="132" y="96" text-anchor="middle" font-size="10" fill="#0f172a">' + c.heat_up_hr.toFixed(2) + ' hr</text>' +
-      '<text x="328" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#0369a1">Hold: ' + dispT(c.target_temp_c) + ' x ' + c.soak_hr.toFixed(1) + ' hr (&lt; 400 C)</text>' +
+      '<text x="328" y="42" text-anchor="middle" font-size="11" font-weight="700" fill="#0369a1">Hold: ' + dispT(c.target_temp_c) + ' x ' + c.soak_hr.toFixed(1) + ' hr</text>' +
       '<text x="518" y="76" text-anchor="middle" font-size="10" fill="#0f172a">' + c.cool_to_preheat_hr.toFixed(2) + ' hr</text>' +
       '<text x="645" y="104" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">Preheat ' + dispT(c.preheat_temp_c) + ' + Weld</text>' +
       '<text x="645" y="136" text-anchor="middle" font-size="9.5" fill="#52637a">(UT/WFMT/PT Blister Check)</text>' +
@@ -329,9 +331,9 @@
 
       const targFmt = fmtTemp(r.target_temp_c);
       const capFmt = fmtTemp(r.hard_cap_c);
-      setKpi(1, t("b_kpi_targ"), targFmt.main, targFmt.sub + " (315-350 °C)");
-      setKpi(2, t("b_kpi_cap"), capFmt.main, capFmt.sub + " (< 400 °C)");
-      setKpi(3, t("b_kpi_hold"), r.hold_hours.toFixed(1) + " hr", r.hold_minutes.toFixed(0) + " min (NACE Para. 4.3)");
+      setKpi(1, t("b_kpi_targ"), targFmt.main, targFmt.sub);
+      setKpi(2, t("b_kpi_cap"), capFmt.main, capFmt.sub + " (" + t("b_project_limit") + ")");
+      setKpi(3, t("b_kpi_hold"), r.hold_hours.toFixed(1) + " hr", r.hold_minutes.toFixed(0) + " min");
       setKpi(
         4,
         t("b_kpi_timing"),
@@ -386,7 +388,7 @@
       const sbFmt = fmtLen(b.soak_band_mm);
       const hbFmt = fmtLen(b.heated_band_mm);
       const gcbFmt = fmtLen(b.gradient_control_band_mm);
-      setKpi(1, t("b_kpi_sb"), sbFmt.main, sbFmt.sub + " (315-350 °C)");
+      setKpi(1, t("b_kpi_sb"), sbFmt.main, sbFmt.sub);
       setKpi(2, t("b_kpi_hb"), hbFmt.main, hbFmt.sub + " (>= 150 °C)");
       setKpi(3, t("b_kpi_gcb"), gcbFmt.main, gcbFmt.sub);
       setKpi(4, t("b_kpi_tcs"), b.total_min_tcs + " (" + b.min_sb_tcs + " SB + " + b.min_hb_tcs + " HB)", t("b_grad_not_req"));
@@ -569,7 +571,7 @@
       const r = lastState.params;
       lines.push(
         "Material: " + r.material_label + " | Service: " + r.service_label,
-        "Target Temp: " + fmtTempStr(r.target_temp_c) + " (Cap " + fmtTempStr(r.hard_cap_c) + ", strictly < 400 C)",
+        "Target Temp: " + fmtTempStr(r.target_temp_c) + " (Cap " + fmtTempStr(r.hard_cap_c) + ", project limit)",
         "Hold: " + r.hold_hours.toFixed(1) + " hr (" + r.hold_minutes.toFixed(0) + " min) | Timing: " + r.joint_prep_timing,
         "Verdict: " + r.verdict
       );

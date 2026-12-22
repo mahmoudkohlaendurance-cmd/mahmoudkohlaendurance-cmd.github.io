@@ -1,7 +1,8 @@
 /**
  * API 579-1/ASME FFS-1 (2021) General Discontinuity Spacing (L_msd) & Nozzle Figure 4.13 Flowchart Engine.
  *
- * Exact 1-to-1 JavaScript port of lmsd_flowchart.py.
+ * Geometry formulas follow lmsd_flowchart.py. The nozzle route differs from that script:
+ * the Figure 4.13 zone is checked first, then the Part 5 spacing of Eq. (5.10).
  * Usable in both Browser (window.LmsdEngine) and Node.js (module.exports).
  *
  * EDUCATIONAL TOOL. Does not replace a qualified FFS engineer, an authorized
@@ -22,7 +23,7 @@
     cylinder: {
       label: "Cylindrical Shell",
       d_basis: "D_eff = D (corroded inside shell diameter: D_i + 2*(LOSS + FCA) or entered corroded D)",
-      clauses: "Part 5 Nomenclature D; Para. 5.4.2.2 Eq. (5.3) & Eq. (5.10); Fig. 4.7; Fig. 5.5",
+      clauses: "Part 5 Nomenclature D; Para. 5.4.2.2 Eq. (5.3) & Eq. (5.10); Fig. 4.6; Fig. 5.5",
     },
     cone: {
       label: "Conical Shell",
@@ -32,17 +33,17 @@
     sphere: {
       label: "Spherical Shell / Hemispherical Head",
       d_basis: "D_eff = D (= 2 * R, corroded inside spherical diameter)",
-      clauses: "Part 5 Nomenclature D; Para. 5.4.2.2 Eq. (5.10); Fig. 4.7 Note 3; Fig. 5.5 Note 2",
+      clauses: "Part 5 Nomenclature D; Para. 5.4.2.2 Eq. (5.10); Fig. 4.6 Note 3; Fig. 5.5 Note 2",
     },
     formed_head: {
       label: "Ellipsoidal / Torispherical Head",
       d_basis: "D_eff = D (inside diameter at straight flange/seam, or center-section 2*L_crown / K_c*D_c)",
-      clauses: "Part 5 Nomenclature D; Annex 2C Para. 2C.2.6 / 2C.3.3.3; Para. 5.3.2(d)",
+      clauses: "Part 5 Nomenclature D; Annex 2C Para. 2C.2.6 / 2C.3.3.3; Para. 5.2.6(d)",
     },
     piping: {
       label: "Piping (Elbow, Tee, Reducer, Flange)",
       d_basis: "D_eff = D (corroded inside pipe diameter)",
-      clauses: "Part 5 Nomenclature D; Para. 5.4.2.2 Eq. (5.10); Para. 4.4.3.3(a)(3); Para. 5.4.2.3(b)",
+      clauses: "Part 5 Nomenclature D; Para. 5.4.2.2 Eq. (5.10); Para. 4.4.3.3(a)(3); Para. 5.4.3.4",
     },
   };
 
@@ -50,11 +51,11 @@
     head_to_shell: {
       label: "Head-to-Shell Seam",
       within_action:
-        "Flaw is within L_msd of the head-to-shell seam. Check Fig. 4.7 / Fig. 5.5 spacing and " +
-        "Para. 5.3.2(d): if inside the knuckle region of an elliptical head (outside 0.8*D) or " +
+        "Flaw is within L_msd of the head-to-shell seam. Check Fig. 5.5 spacing and " +
+        "Para. 5.2.6(d): if inside the knuckle region of an elliptical head (outside 0.8*D) or " +
         "torispherical/toriconical head, standard Part 5 Level 1/2 LTA equations do not apply; " +
         "perform Annex 2C or Part 5 Level 3 FEA.",
-      clauses: "Para. 5.3.2(d), Fig. 4.7, Fig. 5.5, Annex 2C Para. 2C.3.3.3 / 2C.3.3.4",
+      clauses: "Para. 5.2.6(d), Fig. 5.5, Annex 2C Para. 2C.3.3.3 / 2C.3.3.4",
     },
     cone_to_cylinder: {
       label: "Cone-to-Cylinder Junction",
@@ -76,10 +77,10 @@
     support: {
       label: "Saddle / Skirt / Leg Support",
       within_action:
-        "Flaw is within L_msd of a saddle, skirt, or leg support (Fig. 4.7 Note 3 / Fig. 5.5 Note 2). " +
+        "Flaw is within L_msd of a saddle, skirt, or leg support (Fig. 4.6 Note 3 / Fig. 5.5 Note 2). " +
         "Local support bending, shear, and reaction loads interact with the metal loss; evaluate " +
         "supplemental loads per Part 4 Para. 4.4.4.4 / Part 5 Level 3 FEA or local load analysis.",
-      clauses: "Fig. 4.7 Note 3, Fig. 5.5 Note 2, Para. 4.4.4.4, Part 5 Level 3 FEA",
+      clauses: "Fig. 4.6 Note 3, Fig. 5.5 Note 2, Para. 4.4.4.4, Part 5 Level 3 FEA",
     },
     flange_tubesheet: {
       label: "Flange / Tubesheet",
@@ -93,17 +94,17 @@
       label: "Pipe Elbow / Tee / Reducer",
       within_action:
         "Flaw is within L_msd of a pipe elbow, tee, reducer, or branch connection. Per Para. 4.4.4.4 & " +
-        "Para. 5.4.2.3(b), account for altered flexibility/SIF in piping stress analysis (Para. 4.4.3.3(a)(3)), " +
+        "Para. 5.4.3.4, account for altered flexibility/SIF in piping stress analysis (Para. 4.4.3.3(a)(3)), " +
         "Annex 2C Para. 2C.5.7 for branch tees, or Part 5 Level 3 FEA.",
-      clauses: "Para. 4.4.3.3(a)(3), Para. 4.4.4.4, Para. 5.4.2.3(b), Annex 2C Para. 2C.5.7",
+      clauses: "Para. 4.4.3.3(a)(3), Para. 4.4.4.4, Para. 5.4.3.4, Annex 2C Para. 2C.5.7",
     },
     nozzle: {
       label: "Nozzle / Opening",
       within_action:
-        "Flaw is within L_msd of a nozzle or branch connection. Proceed to Mode B (Nozzle L_msd & Figure 4.13 " +
-        "2-Gate Decision Flowchart) to check whether the flaw sits inside the Figure 4.13 reinforcement box " +
-        "(Annex 2C Para. 2C.3.4 / 2C.5.7) or outside it (Para. 4.4.3.3(a)(2) clamped CTP min[L, Lv]).",
-      clauses: "Para. 4.3.3.4(a), Fig. 4.13, Para. 4.4.3.3(a)(1)-(2), Annex 2C Para. 2C.3.4 / 2C.5.7",
+        "Open Mode B to check whether any of the loss is inside the Figure 4.13 reinforcement zone. " +
+        "Inside the zone, use Part 4 Level 2 with Para. 4.4.3.3(a)(1) and Annex 2C. Outside it, " +
+        "rerate, repair or perform a Level 3 assessment.",
+      clauses: "Para. 4.3.3.4(a), Fig. 4.13, Para. 4.4.3.3(a)(1), Annex 2C Para. 2C.3.4 / 2C.5.7",
     },
   };
 
@@ -189,8 +190,9 @@
       action =
         "Remote from " + discSpec.label + ": s (" + sDist.toFixed(2) + " " + uLen +
         ") >= L_msd (" + lMsd.toFixed(2) + " " + uLen + ") (s / L_msd = " + sOverLmsd.toFixed(2) +
-        "x). Structural discontinuity interaction is negligible; proceed with standard API 579-1 Part 4 " +
-        "(General Metal Loss) or Part 5 (LTA) Level 1 or Level 2 assessment.";
+        "x). The Part 5 spacing requirement is met. Continue with Part 4 or Part 5 Level 1 or Level 2; " +
+        "the other limits of the selected Part still apply." +
+        (disc === "nozzle" ? " For a nozzle, first confirm in Mode B that no loss is inside the Figure 4.13 zone." : "");
       clauses = "API 579-1 (2021) Para. 5.4.2.2 Eq. (5.3) & Eq. (5.10); " + compSpec.clauses;
     } else {
       verdictCode = "WITHIN_DISCONTINUITY_ZONE";
@@ -198,7 +200,7 @@
       action =
         "Within Discontinuity Zone: s (" + sDist.toFixed(2) + " " + uLen +
         ") < L_msd (" + lMsd.toFixed(2) + " " + uLen + ") (s / L_msd = " + sOverLmsd.toFixed(2) +
-        "x). " + discSpec.within_action;
+        "x). Part 5 Level 1 and Level 2 are not satisfied (Eq. 5.10). " + discSpec.within_action;
       clauses = "API 579-1 (2021) Para. 5.4.2.2 Eq. (5.3) & Eq. (5.10); " + discSpec.clauses;
     }
 
@@ -225,12 +227,12 @@
       d_basis_note: compSpec.d_basis,
       governing_clauses: clauses,
       recommended_action: action,
-      switch_to_nozzle_mode: !isRemote && disc === "nozzle",
+      switch_to_nozzle_mode: disc === "nozzle",
     };
   }
 
   /**
-   * Evaluate the API 579-1 (2021) L_msd & Figure 4.13 2-Gate Decision Flowchart.
+   * Evaluate the API 579-1 (2021) nozzle route: Figure 4.13 zone first, then L_msd.
    */
   function evaluateLmsdFlowchart(opts) {
     const o = opts || {};
@@ -293,15 +295,9 @@
     const lNi = Math.min(2.5 * tC, 2.5 * tN);
     const shellBoxExt = Math.max(0.0, lV - 0.5 * nozzleOd);
 
-    const lAvgH = lPart4 !== null ? Math.min(lPart4, lV) : null;
-    const lVno = lPart4 !== null ? Math.min(lPart4, lNo) : null;
-    const lVni = lPart4 !== null ? Math.min(lPart4, lNi) : null;
-
     const gate1Remote = sDist >= lMsd;
     let gate2InBox;
-    if (gate1Remote) {
-      gate2InBox = false;
-    } else if (mode === "inside") {
+    if (mode === "inside") {
       gate2InBox = true;
     } else if (mode === "outside") {
       gate2InBox = false;
@@ -322,58 +318,57 @@
       }
     }
 
+    // Averaging over min[L, zone dimension] applies only inside the Figure 4.13 zone.
+    const useZone = gate2InBox && lPart4 !== null;
+    const lAvgH = useZone ? Math.min(lPart4, lV) : null;
+    const lVno = useZone ? Math.min(lPart4, lNo) : null;
+    const lVni = useZone ? Math.min(lPart4, lNi) : null;
+
     const repadReminder =
-      "CRITICAL CHECK: Both Para. 4.4.3.3(a)(1) and Para. 4.4.3.3(a)(2) depend strictly on the " +
-      "Figure 4.13 L_v / L_no / L_ni geometric box, regardless of whether the metal loss sits " +
-      "under a physical reinforcing pad or not.";
+      "The Figure 4.13 zone is set by L_v, L_no and L_ni. The pad edge does not define it. " +
+      "Loss that crosses the zone boundary needs both checks.";
 
     const uLen = ul.len;
     const boxEdgeNote =
-      "Box-edge datum: shell_box_ext is measured from the nozzle OD while L_v uses the corroded bore " +
-      "(shell_box_ext = " + shellBoxExt.toFixed(2) + " " + uLen +
-      ", L_v = " + lV.toFixed(2) + " " + uLen + ", nozzle_id = " + nozzleId.toFixed(2) + " " + uLen + ").";
+      "L_v starts at the nozzle centerline. The shell extension beyond the nozzle OD is " + shellBoxExt.toFixed(2) + " " + uLen +
+      " (L_v = " + lV.toFixed(2) + " " + uLen + "). If s is measured from a pad weld, enter the distance from the centerline.";
+    const sTxt = sDist.toFixed(2) + " " + uLen;
+    const lTxt = lMsd.toFixed(2) + " " + uLen;
     let code, title, clauses, ctpNote, summary, req2c;
-    if (gate1Remote) {
-      code = "OUTCOME_A_REMOTE_PART4";
-      title = "Remote Shell Metal Loss (Part 4 Level 1 or Level 2)";
-      clauses = "API 579-1 (2021) Para. 5.4.2.2 Eq. (5.3), Eq. (5.10); Part 4 Level 1 or Level 2";
-      ctpNote =
-        "Standard Part 4 averaging length L applies" +
-        (lPart4 !== null ? " (L = " + lPart4.toFixed(2) + " " + uLen + ")" : "") +
-        "; no nozzle structural interaction.";
-      summary =
-        "Gate 1 PASS (Remote): s (" + sDist.toFixed(2) + " " + uLen + ") >= L_msd (" + lMsd.toFixed(2) + " " + uLen +
-        "). Evaluate as remote shell metal loss under standard Part 4 Level 1 or Level 2.";
-      req2c = false;
-    } else if (gate2InBox) {
+    if (gate2InBox) {
       code = "OUTCOME_B_ANNEX_2C";
-      title = "Inside Fig. 4.13 Box: Annex 2C & Weld Load Path Required";
+      title = "Inside the Fig. 4.13 zone: Part 4 Level 2 with Annex 2C";
       clauses =
-        "API 579-1 (2021) Para. 4.3.3.4(a), Figure 4.13, Para. 4.4.3.3(a)(1), " +
-        "Annex 2C Para. 2C.3.4 / Para. 2C.5.7, Figure 2C.6 / Figure 2C.7";
+        "API 579-1 (2021) Table 4.2 (Type B, Class 2), Para. 4.3.3.4(a), Figure 4.13, Para. 4.4.3.3(a)(1), " +
+        "Annex 2C Para. 2C.3.4 / Para. 2C.5.7";
       ctpNote =
-        "Do not rely on Part 4 thickness averaging alone. Evaluate average thickness inside " +
-        "Figure 4.13 and run Annex 2C area replacement + Para. 2C.3.4.3 weld load-path check.";
+        "Average the thickness inside the zone over " +
+        (lAvgH !== null ? "min[L, L_v] = " + lAvgH.toFixed(2) + " " + uLen : "min[L, L_v] (L_v = " + lV.toFixed(2) + " " + uLen + ")") +
+        ", then check the reinforcement, the weld load path and the minimum measured thickness.";
       summary =
-        "Gate 1 < L_msd (" + sDist.toFixed(2) + " < " + lMsd.toFixed(2) + " " + uLen +
-        ") AND Gate 2 INSIDE Figure 4.13 box (L_v = " + lV.toFixed(2) + " " + uLen +
+        "Question 1: loss is inside the Figure 4.13 zone (L_v = " + lV.toFixed(2) + " " + uLen +
         ", L_no = " + lNo.toFixed(2) + " " + uLen + ", L_ni = " + lNi.toFixed(2) + " " + uLen +
-        "). Run Annex 2C area replacement and weld load-path check.";
+        "). Use Part 4 Level 2, Para. 4.4.3.3(a)(1), with Annex 2C.";
       req2c = true;
-    } else {
-      code = "OUTCOME_C_CLAMPED_CTP";
-      title = "Outside Fig. 4.13 Box (< L_msd): Clamped CTP Averaging min[L, L_v]";
-      clauses = "API 579-1 (2021) Para. 5.4.2.2 Eq. (5.10), Para. 4.3.3.4(a), Figure 4.13, Para. 4.4.3.3(a)(2)";
-      const avgStr = lAvgH !== null
-        ? "min[L, L_v] = " + lAvgH.toFixed(2) + " " + uLen
-        : "min[L, L_v] (L_v = " + lV.toFixed(2) + " " + uLen + ")";
-      ctpNote =
-        "Construct Critical Thickness Profiles (CTPs) with averaging length = " + avgStr +
-        ". Center L at t_mm, or position t_mm entirely inside L when t_mm is within L/2 of the zone edge " +
-        "per Para. 4.4.3.3(a)(2), compute t_am, and apply Part 4 Level 1 or Level 2 acceptance.";
+    } else if (gate1Remote) {
+      code = "OUTCOME_A_SPACING_MET";
+      title = "Outside the zone, spacing met: Part 4 or Part 5 Level 1 or 2";
+      clauses = "API 579-1 (2021) Para. 5.4.2.2(e), Eq. (5.10), Fig. 5.5; Part 4 or Part 5 Level 1 or Level 2";
+      ctpNote = "Nozzle zone averaging does not apply. Use the averaging rules of the selected Part.";
       summary =
-        "Gate 1 < L_msd (" + sDist.toFixed(2) + " < " + lMsd.toFixed(2) + " " + uLen +
-        ") AND Gate 2 OUTSIDE Figure 4.13 box. Apply Para. 4.4.3.3(a)(2) clamped CTP averaging using " + avgStr + ".";
+        "Question 1: outside the Figure 4.13 zone. Question 2: s (" + sTxt + ") meets L_msd (" + lTxt +
+        "). Part 5 Level 1 or Level 2 can be used if its other limits are met. Part 4 stays available for general loss.";
+      req2c = false;
+    } else {
+      code = "OUTCOME_C_SPACING_NOT_MET";
+      title = "Outside the zone, spacing not met: Part 5 Level 1 and 2 not satisfied";
+      clauses = "API 579-1 (2021) Para. 5.4.2.2(e), Para. 5.4.3.2 STEP 5, Eq. (5.10), Fig. 5.5; Para. 5.2.6 for Level 3";
+      ctpNote =
+        "Do not average over min[L, L_v] here. Para. 4.4.3.3(a)(2) covers cones, flanges, flat heads, " +
+        "tubesheets and rings, not loss outside a nozzle zone.";
+      summary =
+        "Question 1: outside the Figure 4.13 zone. Question 2: s (" + sTxt + ") is less than L_msd (" + lTxt +
+        "). Part 5 Level 1 and Level 2 are not satisfied. Rerate, repair or perform Level 3. Part 4 stays available for general loss.";
       req2c = false;
     }
 

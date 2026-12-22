@@ -1,7 +1,8 @@
 /**
  * API 579-1/ASME FFS-1 (2021) Nozzle L_msd & Annex 2C Area Replacement Engine.
  *
- * Exact 1-to-1 JavaScript port of api579_nozzle_area.py.
+ * Area, weld and MAWP formulas follow api579_nozzle_area.py. The proximity route differs from
+ * that script: the Figure 4.13 zone is checked first, then the Part 5 spacing of Eq. (5.10).
  * Usable in both Browser (window.NozzleEngine) and Node.js (module.exports).
  *
  * EDUCATIONAL TOOL. Does not replace a qualified FFS engineer, an authorized
@@ -105,9 +106,7 @@
 
     const isRemote = dWeld >= lMsd;
     let inBox;
-    if (isRemote) {
-      inBox = false;
-    } else if (inZoneOpt !== null) {
+    if (inZoneOpt !== null) {
       inBox = Boolean(inZoneOpt);
     } else {
       let inShellSpan;
@@ -128,44 +127,42 @@
     }
 
     const repadReminder =
-      "CRITICAL CHECK: Both Para. 4.4.3.3(a)(1) and Para. 4.4.3.3(a)(2) depend strictly on the " +
-      "Figure 4.13 L_v / L_no / L_ni geometric box, regardless of whether the metal loss sits " +
-      "under a physical reinforcing pad or not.";
+      "The Figure 4.13 zone is set by L_v, L_no and L_ni. The pad edge does not define it. " +
+      "Loss that crosses the zone boundary needs both checks.";
 
     let path;
     let clauses;
     let ctpNote;
     let summary;
+    const dTxt = dWeld.toFixed(2) + " " + ul.len;
+    const lTxt = lMsd.toFixed(2) + " " + ul.len;
 
-    if (isRemote) {
-      path = "REMOTE_PART_4";
-      clauses = "API 579-1 (2021) Para. 5.4.2.2 Eq. (5.10); Part 4 Level 1 or Level 2";
-      ctpNote = "Standard Part 4 averaging length L per Eq. (4.7); no nozzle interaction.";
-      summary =
-        "d_weld (" + dWeld.toFixed(2) + " " + ul.len + ") >= L_msd (" + lMsd.toFixed(2) + " " + ul.len + "). " +
-        "Treat as remote shell metal loss under standard Part 4 Level 1 or Level 2.";
-    } else if (inBox) {
-      path = "PARA_4_4_3_3_A_1_ANNEX_2C";
+    if (inBox) {
+      path = "INSIDE_ZONE_PART_4_ANNEX_2C";
       clauses =
-        "API 579-1 (2021) Para. 4.3.3.4(a), Figure 4.13, Para. 4.4.3.3(a)(1), " +
-        "Annex 2C Para. 2C.3.4 / Para. 2C.5.7, Figure 2C.6";
+        "API 579-1 (2021) Table 4.2 (Type B, Class 2), Para. 4.3.3.4(a), Figure 4.13, Para. 4.4.3.3(a)(1), " +
+        "Annex 2C Para. 2C.3.4 / Para. 2C.5.7";
       ctpNote =
-        "Do not rely on Part 4 CTP averaging alone. Evaluate average thickness inside the " +
-        "Figure 4.13 reinforcement zone via Annex 2C area replacement and weld load-path check.";
+        "Average the thickness inside the zone over min[L, L_v] (L_v = " + lV.toFixed(2) + " " + ul.len +
+        "), then check the reinforcement, the weld load path and the minimum measured thickness.";
       summary =
-        "d_weld (" + dWeld.toFixed(2) + " " + ul.len + ") < L_msd (" + lMsd.toFixed(2) + " " + ul.len +
-        ") AND flaw lies inside L_v / L_no / L_ni reinforcement box (L_v = " + lV.toFixed(2) + " " + ul.len +
-        "). Run Annex 2C area replacement plus Figure 2C.6 weld load-path check.";
+        "Loss is inside the Figure 4.13 zone. Use Part 4 Level 2, Para. 4.4.3.3(a)(1), with the Annex 2C area and weld load path checks.";
+    } else if (isRemote) {
+      path = "OUTSIDE_ZONE_SPACING_MET";
+      clauses = "API 579-1 (2021) Para. 5.4.2.2(e), Eq. (5.10), Fig. 5.5; Part 4 or Part 5 Level 1 or Level 2";
+      ctpNote = "Nozzle zone averaging does not apply. Use the averaging rules of the selected Part.";
+      summary =
+        "Outside the Figure 4.13 zone, and d_weld (" + dTxt + ") meets L_msd (" + lTxt +
+        "). Part 5 Level 1 or Level 2 can be used if its other limits are met. Part 4 stays available for general loss.";
     } else {
-      path = "PARA_4_4_3_3_A_2_CTP_AVERAGING";
-      clauses = "API 579-1 (2021) Para. 5.4.2.2, Para. 4.3.3.4, Para. 4.4.3.3(a)(2)";
+      path = "OUTSIDE_ZONE_SPACING_NOT_MET";
+      clauses = "API 579-1 (2021) Para. 5.4.2.2(e), Para. 5.4.3.2 STEP 5, Eq. (5.10), Fig. 5.5; Para. 5.2.6 for Level 3";
       ctpNote =
-        "Construct Critical Thickness Profiles (CTPs) with averaging length = min[L, L_v] " +
-        "(L_v = " + lV.toFixed(2) + " " + ul.len + "), position t_mm per Para. 4.4.3.3(a)(2), compute t_am, " +
-        "and apply Part 4 Level 1 or Level 2 acceptance.";
+        "Do not average over min[L, L_v] here. Para. 4.4.3.3(a)(2) covers cones, flanges, flat heads, " +
+        "tubesheets and rings, not loss outside a nozzle zone.";
       summary =
-        "d_weld (" + dWeld.toFixed(2) + " " + ul.len + ") < L_msd (" + lMsd.toFixed(2) + " " + ul.len +
-        ") AND flaw lies outside the reinforcement box. Apply Para. 4.4.3.3(a)(2) CTP averaging clamped to min[L, L_v].";
+        "Outside the Figure 4.13 zone, but d_weld (" + dTxt + ") is less than L_msd (" + lTxt +
+        "). Part 5 Level 1 and Level 2 are not satisfied. Rerate, repair or perform Level 3. Part 4 stays available for general loss.";
     }
 
     return {

@@ -20,16 +20,16 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#faf9f5">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=7">
-  <link rel="stylesheet" href="professional.css?v=7">
-  <link rel="stylesheet" href="practice.css?v=7">
-  <link rel="stylesheet" href="chrome.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=10">
+  <link rel="stylesheet" href="professional.css?v=10">
+  <link rel="stylesheet" href="practice.css?v=10">
+  <link rel="stylesheet" href="chrome.css?v=10">
 </head>
 <body>
   <a class="skip-link" href="#main" data-ar="انتقل إلى المحتوى الرئيسي">Skip to main content</a>
   <header class="site-head"><div class="wrap">
     <a class="brand" href="index.html"><span class="mark" aria-hidden="true">MK</span><span data-ar="محمود كحلة">Mahmoud Kohla</span></a>
-    <nav id="primaryNav" aria-label="Primary" data-ar-aria="التنقل الرئيسي"><a href="index.html#cases" data-ar="الكسر وFEA">Fracture and FEA</a><a href="ffs-cases.html" data-ar="حالات FFS">FFS cases</a><a href="past-work.html" data-ar="أعمال سابقة">Past work</a><a href="repair-engineering.html" data-ar="هندسة الإصلاح">Repair engineering</a><a href="tools.html" aria-current=page data-ar="الأدوات">Tools</a><a href="publications.html" data-ar="المنشورات">Publications</a><a href="index.html#about" data-ar="نبذة عني">About</a><a class="reach" href="index.html#contact" data-ar="تواصل معي">Contact</a></nav>
+    <nav id="primaryNav" aria-label="Primary" data-ar-aria="التنقل الرئيسي"><a href="index.html#cases" data-ar="الكسر وFEA">Fracture and FEA</a><a href="ffs-cases.html" data-ar="حالات FFS">FFS cases</a><a href="past-work.html" data-ar="أعمال سابقة">Past work</a><a href="repair-engineering.html" data-ar="هندسة الإصلاح">Repair engineering</a><a href="tools.html" aria-current=page data-ar="الأدوات">Tools</a><a href="publications.html" data-ar="المنشورات">Publications</a><a href="index.html#about" data-ar="نبذة عني">About</a><a href="cv.html" data-ar="السيرة الذاتية">CV</a><a class="reach" href="index.html#contact" data-ar="تواصل معي">Contact</a></nav>
     <button type="button" id="langToggle" class="ghost" aria-label="Switch language / تغيير اللغة"><span id="langLabel">العربية</span></button>
     <button type="button" id="menuToggle" class="ghost" aria-expanded="false" aria-controls="primaryNav"><span data-i18n="nav_menu">Menu</span></button>
   </div></header>
@@ -714,22 +714,20 @@
             <div>
               <span class="section-tag" data-i18n="b_tag">Interactive Pre-Weld Heating Tool</span>
               <h2 data-i18n="b_title">Hydrogen Bake-Out &amp; AWS D10.10 Local Heating Calculator (v2)</h2>
-              <p class="section-sub" data-i18n="b_sub">
-                Service-driven Method Statement screening (NACE SP0296-2016 Para. 4.3, API RP 945-2022 Sec. 6.4.3, NACE SP0472-2020 Sec. 3.5, AWS D10.10-2021 Sec. 6.1.3 / Table 6.5, WRC 452 Sec. 5.2, ASME PCC-2-2022 Art. 210-5.2).
-              </p>
+              <p class="section-sub" data-i18n="b_sub">Screening values for a bakeout method statement. The six hour hold in NACE SP0296 (2016) Para. 4.3 is an example for a 25 mm plate. Other thicknesses, steels and hydrogen targets need a written basis.</p>
             </div>
             <div class="presets-bar">
               <span class="presets-label" data-i18n="presets_label">Generic Presets:</span>
-              <button type="button" class="btn-preset b-preset" data-bpreset="cs_standard" data-i18n="bpreset_cs">CS Amine / Wet H2S (315 °C x 6 hr)</button>
+              <button type="button" class="btn-preset b-preset" data-bpreset="cs_standard" data-i18n="bpreset_cs">Carbon steel, 38 mm wall</button>
               <button type="button" class="btn-preset b-preset" data-bpreset="clad_cs" data-i18n="bpreset_clad">Clad CS (Field Practice 60 °C/hr, OD)</button>
               <button type="button" class="btn-preset b-preset" data-bpreset="cr_mo" data-i18n="bpreset_crmo">Cr-Mo Reactor (&gt; 235 HB)</button>
-              <button type="button" class="btn-preset b-preset" data-bpreset="over_400" data-i18n="bpreset_over400">Over-Limit Check (410 °C Fail)</button>
+              <button type="button" class="btn-preset b-preset" data-bpreset="over_400" data-i18n="bpreset_over400">Above project limit (410 °C)</button>
             </div>
           </div>
 
           <div class="tool-meta-bar">
             <div class="sub-tabs" role="tablist" aria-label="Hydrogen Bake-Out Modules">
-              <button type="button" class="sub-tab active" data-bmod="params" data-i18n="bmod_params">1. Bake-Out Temp &amp; Hold (6 hr)</button>
+              <button type="button" class="sub-tab active" data-bmod="params" data-i18n="bmod_params">1. Bakeout Temperature &amp; Hold</button>
               <button type="button" class="sub-tab" data-bmod="bands" data-i18n="bmod_bands">2. Bands &amp; TCs (AWS D10.10 Sec. 6.5)</button>
               <button type="button" class="sub-tab" data-bmod="cycle" data-i18n="bmod_cycle">3. Rates, Preheat &amp; Guardrails</button>
             </div>
@@ -759,7 +757,7 @@
                   <h3 data-i18n="b_params_hdr">1. Service-Driven Bake-Out Temperature &amp; Hold</h3>
                   <span class="clause-pill" dir="ltr">API 945 Sec. 6.4.3 · NACE SP0296 Para. 4.3</span>
                 </div>
-                <div class="formula-banner" dir="ltr">Baseline: 315 °C to 350 °C (&lt; 400 °C guardrail) x 6.0 hr (360 min) | Service-driven (not thickness PWHT)</div>
+                <div class="formula-banner" dir="ltr">Example (NACE SP0296): 25 mm plate, 315 °C, 6 hr, 1 ppm target | 400 °C is a project limit</div>
 
                 <div class="grid-2">
                   <div class="field">
@@ -778,24 +776,24 @@
                     <label for="b_srv" data-i18n="b_lbl_srv">Service / Damage Mechanism</label>
                     <select id="b_srv">
                       <option value="amine" data-i18n="b_srv_amine">Amine Service (API RP 945 Sec. 6.4.3)</option>
-                      <option value="wet_h2s" data-i18n="b_srv_weth2s">Wet H2S: HIC / SOHIC / SSC (NACE SP0472 Sec. 3.5)</option>
-                      <option value="high_temp_h2" data-i18n="b_srv_hth2">High-Temp H2 (API 571 Sec. 3.3.6)</option>
+                      <option value="wet_h2s" data-i18n="b_srv_weth2s">Wet H2S: HIC / SOHIC / SSC (NACE SP0296)</option>
+                      <option value="high_temp_h2" data-i18n="b_srv_hth2">High-temperature hydrogen (API 571 Sec. 3.36, 3.40)</option>
                       <option value="sour_water" data-i18n="b_srv_sour">Sour Water / NH4HS</option>
                     </select>
                   </div>
                   <div class="field">
-                    <label for="b_targ"><span data-i18n="b_lbl_targ">Target Bake-Out Temp (315 to 350 °C, &lt; 400 °C)</span> <span class="unit-b-temp" dir="ltr">(°C)</span></label>
+                    <label for="b_targ"><span data-i18n="b_lbl_targ">Target bakeout temperature</span> <span class="unit-b-temp" dir="ltr">(°C)</span></label>
                     <input type="number" id="b_targ" step="any" value="315" />
                   </div>
                   <div class="field">
-                    <label for="b_hold" data-i18n="b_lbl_hold">Hold Time (hr, 6.0 hr per NACE SP0296 Para. 4.3)</label>
+                    <label for="b_hold" data-i18n="b_lbl_hold">Hold time (hr)</label>
                     <input type="number" id="b_hold" step="any" min="0.1" value="6.0" />
                   </div>
                   <div class="field">
                     <label for="b_meas" data-i18n="b_lbl_meas">Steel H2 Concentration Measured?</label>
                     <select id="b_meas">
-                      <option value="no" data-i18n="b_meas_no">No (Use conservative 6.0 hr benchmark)</option>
-                      <option value="yes" data-i18n="b_meas_yes">Yes (Site H2 measurement available)</option>
+                      <option value="no" data-i18n="b_meas_no">No (hold needs another written basis)</option>
+                      <option value="yes" data-i18n="b_meas_yes">Yes (the measurement supports the hold)</option>
                     </select>
                   </div>
                   <div class="field">
@@ -891,11 +889,11 @@
                     </select>
                   </div>
                   <div class="field">
-                    <label for="b_cy_targ"><span data-i18n="b_lbl_targ">Target Bake-Out Temp (315 to 350 °C, &lt; 400 °C)</span> <span class="unit-b-temp" dir="ltr">(°C)</span></label>
+                    <label for="b_cy_targ"><span data-i18n="b_lbl_targ">Target bakeout temperature</span> <span class="unit-b-temp" dir="ltr">(°C)</span></label>
                     <input type="number" id="b_cy_targ" step="any" value="315" />
                   </div>
                   <div class="field">
-                    <label for="b_cy_soak" data-i18n="b_lbl_hold">Hold Time (hr, 6.0 hr per NACE SP0296 Para. 4.3)</label>
+                    <label for="b_cy_soak" data-i18n="b_lbl_hold">Hold time (hr)</label>
                     <input type="number" id="b_cy_soak" step="any" min="0.1" value="6.0" />
                   </div>
                   <div class="field">
@@ -964,12 +962,12 @@
 
                   <div id="bBandSvgWrap" class="svg-box hidden">
                     <svg id="bBandSvg" viewBox="0 0 860 300" width="100%" role="img" aria-label="AWS D10.10 local heating band schematic"></svg>
-                    <div class="svg-caption" data-i18n="b_svg_band_cap">Illustrative AWS D10.10-2021 Sec. 6.1.3 / Table 6.5 / WRC 452 Sec. 5.2 layout.</div>
+                    <div class="svg-caption" data-i18n="b_svg_band_cap">Illustration, not to scale. Soak band sizing follows AWS D10.10 (2021) Sec. 6.1.3 and Table 6.5, which apply to pipe. Vessels need their own evaluation.</div>
                   </div>
 
                   <div id="bCycleSvgWrap" class="svg-box hidden">
                     <svg id="bCycleSvg" viewBox="0 0 860 220" width="100%" role="img" aria-label="Bake-out thermal cycle sequence diagram"></svg>
-                    <div class="svg-caption" data-i18n="b_svg_cycle_cap">Field execution sequence and 24 hr to 72 hr delayed NDE.</div>
+                    <div class="svg-caption" data-i18n="b_svg_cycle_cap">Illustration, not to scale. Heat-up, hold, cooling to preheat, examination, welding and delayed examination.</div>
                   </div>
 
                   <div class="notes-box">
@@ -978,9 +976,7 @@
                   </div>
                 </div>
 
-                <div class="disclaimer-box" data-i18n="b_disclaimer">
-                  Educational and engineering screening tool only. Built from public code methodology. Does not replace a qualified welding engineer, authorized inspector, or governing WPS.
-                </div>
+                <div class="disclaimer-box" data-i18n="b_disclaimer">Educational screening tool. Sources: NACE SP0296 (2016) Para. 4.3, API RP 945 (2022) Sec. 5.2.3.3 and 6.4.3, API 571 (2020) Sec. 3.40.6, API TR 934-H (2022) Sec. 10.3, AWS D10.10 (2021), NACE SP0472 (2020) for carbon steel PWHT and hardness, WRC 452, ASME PCC-2 (2022) and API 510. It does not replace the welding engineer, the inspector or the approved procedure.</div>
               </div>
             </aside>
           </div>
@@ -993,17 +989,15 @@
             <div>
               <span class="section-tag" data-i18n="lm_tag">API 579-1 (2021) Discontinuity Spacing Screening</span>
               <h2 data-i18n="lm_title">General L_msd Calculator &amp; Nozzle Fig. 4.13 Flowchart</h2>
-              <p class="section-sub" data-i18n="lm_sub">
-                Evaluates Eq. (5.3) tc and Eq. (5.10) L_msd = 1.8 sqrt(D_eff tc) across all vessel &amp; piping geometries (cylinders, cones with D/cos(alpha), spheres, formed heads, piping) and all major structural discontinuities, plus the dedicated 2-Gate Nozzle Fig. 4.13 decision flowchart.
-              </p>
+              <p class="section-sub" data-i18n="lm_sub">Calculates Eq. (5.3) tc and Eq. (5.10) L_msd = 1.8 sqrt(D_eff tc) for common shell, head and piping shapes. For a nozzle, it checks the Fig. 4.13 zone first and then the Part 5 spacing.</p>
             </div>
             <div class="presets-bar">
               <span class="presets-label" data-i18n="presets_label">Generic Presets:</span>
               <button type="button" class="btn-preset lm-preset" data-lmpreset="gen_cyl_remote" data-i18n="lm_pre_gen_cyl">Cylinder vs. Seam (Remote)</button>
               <button type="button" class="btn-preset lm-preset" data-lmpreset="gen_cone_near" data-i18n="lm_pre_gen_cone">Conical Shell (Near Junction)</button>
               <button type="button" class="btn-preset lm-preset" data-lmpreset="gen_noz_near" data-i18n="lm_pre_gen_noz">Nozzle Near (&lt; L_msd)</button>
-              <button type="button" class="btn-preset lm-preset" data-lmpreset="inside_b" data-i18n="lm_pre_b">Mode B: Inside Box (Annex 2C)</button>
-              <button type="button" class="btn-preset lm-preset" data-lmpreset="clamped_c" data-i18n="lm_pre_c">Mode B: Clamped CTP min[L, Lv]</button>
+              <button type="button" class="btn-preset lm-preset" data-lmpreset="inside_b" data-i18n="lm_pre_b">Mode B: Inside the zone (Annex 2C)</button>
+              <button type="button" class="btn-preset lm-preset" data-lmpreset="clamped_c" data-i18n="lm_pre_c">Mode B: Outside, spacing not met</button>
             </div>
           </div>
 
@@ -1019,7 +1013,7 @@
               <div class="card">
                 <div class="card-title-row">
                   <h3 data-i18n="lm_grp_units">Unit System &amp; Code Basis</h3>
-                  <span class="clause-pill" dir="ltr">Para. 5.4.2.2 · Fig. 4.7 / 5.5 · Fig. 4.13</span>
+                  <span class="clause-pill" dir="ltr">Para. 5.4.2.2 · Fig. 4.6 / 5.5 · Fig. 4.13</span>
                 </div>
                 <div class="field">
                   <label data-i18n="lbl_units">Unit System</label>
@@ -1094,7 +1088,7 @@
                   <h3 data-i18n="lm_grp_inputs">Nozzle &amp; Discontinuity Spacing Geometry</h3>
                   <span class="clause-pill" dir="ltr">Eq. (5.3) · Eq. (5.10) · Fig. 4.13</span>
                 </div>
-                <div class="formula-banner" dir="ltr">t_c = t_nom - LOSS - FCA | L_msd = 1.8 sqrt(D t_c) | Lv = max[d_i, d_i/2 + t_n + t_c] | L_avg = min[L, Lv]</div>
+                <div class="formula-banner" dir="ltr">t_c = t_nom - LOSS - FCA | L_msd = 1.8 sqrt(D t_c) | Lv = max[d_i, d_i/2 + t_n + t_c] | inside the zone: L_avg = min[L, Lv]</div>
                 <div class="grid-2">
                   <div class="field">
                     <label for="lm_d_shell"><span data-i18n="lm_lbl_d_shell">Shell Inside Diameter D</span> <span class="unit-lm-len" dir="ltr">(mm)</span></label>
@@ -1129,15 +1123,15 @@
                     <input type="number" id="lm_s" step="any" min="0" value="140" />
                   </div>
                   <div class="field">
-                    <label for="lm_zone_mode" data-i18n="lm_lbl_mode">Gate 2 Figure 4.13 Zone Evaluation Mode</label>
+                    <label for="lm_zone_mode" data-i18n="lm_lbl_mode">Question 1: Figure 4.13 zone check</label>
                     <select id="lm_zone_mode">
                       <option value="auto" data-i18n="lm_mode_auto">Auto geometric check (s or radial/vertical offsets)</option>
-                      <option value="inside" data-i18n="lm_mode_in">Manual: Inside Figure 4.13 Box -&gt; Para. 4.4.3.3(a)(1)</option>
-                      <option value="outside" data-i18n="lm_mode_out">Manual: Outside Figure 4.13 Box -&gt; Para. 4.4.3.3(a)(2)</option>
+                      <option value="inside" data-i18n="lm_mode_in">Manual: loss inside the zone, Para. 4.4.3.3(a)(1)</option>
+                      <option value="outside" data-i18n="lm_mode_out">Manual: loss outside the zone, check the spacing</option>
                     </select>
                   </div>
                   <div class="field">
-                    <label for="lm_l_part4"><span data-i18n="lm_lbl_lpart4">Part 4 Flaw Averaging Length L (for Outcome C min[L, Lv])</span> <span class="unit-lm-len" dir="ltr">(mm)</span></label>
+                    <label for="lm_l_part4"><span data-i18n="lm_lbl_lpart4">Part 4 averaging length L (used inside the zone only)</span> <span class="unit-lm-len" dir="ltr">(mm)</span></label>
                     <input type="number" id="lm_l_part4" step="any" min="0.1" value="260" />
                   </div>
                   <div class="field">
@@ -1212,11 +1206,11 @@
 
                   <div id="lmNozSvgBox" class="svg-box hidden">
                     <svg id="lmFlowSvg" viewBox="0 0 860 475" width="100%" role="img" aria-label="API 579-1 L_msd and Figure 4.13 live decision flowchart"></svg>
-                    <div class="svg-caption" data-i18n="lm_svg_cap">Live 2-gate API 579-1 decision flowchart highlighting the active assessment route.</div>
+                    <div class="svg-caption" data-i18n="lm_svg_cap">Assessment route for the current inputs. The zone is checked before the spacing.</div>
                   </div>
 
                   <div class="notes-box">
-                    <h4 id="lmNotesHdr" data-i18n="lm_notes_hdr">Decision Action, CTP Placement &amp; Repad Rule</h4>
+                    <h4 id="lmNotesHdr" data-i18n="lm_notes_hdr">Next step, averaging and zone boundary</h4>
                     <ul id="lmResNotesList"></ul>
                   </div>
                 </div>
@@ -1242,7 +1236,7 @@
             </div>
             <div class="presets-bar">
               <span class="presets-label" data-i18n="presets_label">Generic Presets:</span>
-              <button type="button" class="btn-preset n-preset" data-npreset="remote_part4" data-i18n="noz_pre_1">Remote Part 4 (d_weld &gt;= L_msd)</button>
+              <button type="button" class="btn-preset n-preset" data-npreset="remote_part4" data-i18n="noz_pre_1">Outside zone, spacing met</button>
               <button type="button" class="btn-preset n-preset" data-npreset="inside_zone_pad" data-i18n="noz_pre_2">Inside Box + Padded Pass</button>
               <button type="button" class="btn-preset n-preset" data-npreset="bad_pad_weld" data-i18n="noz_pre_3">Padded Area Pass / Weld Fail</button>
               <button type="button" class="btn-preset n-preset" data-npreset="piping_oblique" data-i18n="noz_pre_4">Piping 60 deg Oblique Fail</button>
@@ -1316,8 +1310,8 @@
                   <div class="field">
                     <label for="noz_p_inbox" data-i18n="noz_lbl_inbox">Figure 4.13 L_v / L_no / L_ni Zone Box Check</label>
                     <select id="noz_p_inbox">
-                      <option value="true" data-i18n="noz_inbox_true">Inside Fig. 4.13 box -&gt; Para. 4.4.3.3(a)(1) Annex 2C</option>
-                      <option value="false" data-i18n="noz_inbox_false">Outside Fig. 4.13 box -&gt; Para. 4.4.3.3(a)(2) CTP min[L, Lv]</option>
+                      <option value="true" data-i18n="noz_inbox_true">Inside the Fig. 4.13 zone, Para. 4.4.3.3(a)(1) and Annex 2C</option>
+                      <option value="false" data-i18n="noz_inbox_false">Outside the Fig. 4.13 zone, check the spacing</option>
                       <option value="auto" data-i18n="noz_inbox_auto">Auto geometric check from radial / vertical offsets</option>
                     </select>
                   </div>
@@ -2167,6 +2161,7 @@
                       <option value="power_law" data-i18n="cl_sc_pow">Custom FE Power-Law (a/a_0)^beta</option>
                     </select>
                   </div>
+                  <p id="clSqrtWarn" class="field-warn" role="note" data-i18n="cl_sqrt_warn">This setting keeps the geometry factor constant as the crack grows, so it can overstate the critical depth and the life. In API 579-2 Example 9.8 it gave 28 to 41 percent more cycles than the published result. For any real decision, use the power law with an exponent fitted to your own K solution.</p>
                   <div id="clBetaWrap" class="field hidden">
                     <label for="cl_beta" data-i18n="cl_lbl_beta">Power-Law Exponent beta</label>
                     <input type="number" id="cl_beta" step="0.05" min="0" max="2.5" value="0.50" />
@@ -2636,23 +2631,23 @@
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
   <script src="mrt_engine.js"></script>
   <script src="settlement_engine.js"></script>
-  <script src="bakeout_engine.js"></script>
-  <script src="lmsd_engine.js"></script>
-  <script src="nozzle_engine.js"></script>
+  <script src="bakeout_engine.js?v=2"></script>
+  <script src="lmsd_engine.js?v=2"></script>
+  <script src="nozzle_engine.js?v=2"></script>
   <script src="pwht_engine.js"></script>
   <script src="fad_engine.js"></script>
   <script src="cracklife_engine.js"></script>
   <script src="header_insert_engine.js"></script>
-  <script src="app.js?v=7"></script>
-  <script src="settlement_app.js"></script>
-  <script src="bakeout_app.js"></script>
-  <script src="lmsd_app.js"></script>
-  <script src="nozzle_app.js"></script>
-  <script src="pwht_app.js"></script>
-  <script src="fad_app.js"></script>
-  <script src="cracklife_app.js"></script>
-  <script src="header_insert_app.js"></script>
-  <script src="site.js?v=7"></script>
+  <script src="app.js?v=10"></script>
+  <script src="settlement_app.js?v=10"></script>
+  <script src="bakeout_app.js?v=10"></script>
+  <script src="lmsd_app.js?v=10"></script>
+  <script src="nozzle_app.js?v=10"></script>
+  <script src="pwht_app.js?v=10"></script>
+  <script src="fad_app.js?v=10"></script>
+  <script src="cracklife_app.js?v=10"></script>
+  <script src="header_insert_app.js?v=10"></script>
+  <script src="site.js?v=10"></script>
   <script data-goatcounter="https://mahmoudkohlaendurance-cmd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
   <script>addEventListener("hashchange",function(){if(window.goatcounter&&typeof window.goatcounter.count==="function")window.goatcounter.count({path:location.pathname+location.hash})})</script>
 </body>

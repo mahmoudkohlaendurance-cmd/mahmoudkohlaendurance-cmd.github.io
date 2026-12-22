@@ -159,9 +159,9 @@
   function renderProximitySvg(r) {
     const svg = $("nozSvg");
     const ul = unitLabels();
-    const badgeCol = r.is_remote ? "#166534" : (r.in_reinforcement_zone ? "#b91c1c" : "#b45309");
-    const fillCol = r.is_remote ? "#dcfce7" : (r.in_reinforcement_zone ? "#fee2e2" : "#fef3c7");
-    const flawX = r.is_remote ? 680 : (r.in_reinforcement_zone ? 430 : 545);
+    const badgeCol = r.in_reinforcement_zone ? "#b91c1c" : (r.is_remote ? "#166534" : "#b45309");
+    const fillCol = r.in_reinforcement_zone ? "#fee2e2" : (r.is_remote ? "#dcfce7" : "#fef3c7");
+    const flawX = r.in_reinforcement_zone ? 430 : (r.is_remote ? 680 : 545);
     svg.innerHTML =
       '<rect x="0" y="0" width="860" height="250" fill="#ffffff"/>' +
       '<rect x="40" y="132" width="780" height="44" fill="#e2e8f0" stroke="#334155" stroke-width="1.5"/>' +
@@ -266,12 +266,12 @@
       lastState = { mod: "proximity", prox: r, vessel: lastState.vessel, mawp: lastState.mawp, piping: lastState.piping };
       $("nozResMeta").textContent = "Para. 5.4.2.2 Eq. (5.10) & Fig. 4.13 · " + ul.sys;
 
-      if (r.is_remote) {
-        setBadge("PASS", "REMOTE PART 4");
-      } else if (r.in_reinforcement_zone) {
-        setBadge("FAIL", "ANNEX 2C REQUIRED");
+      if (r.in_reinforcement_zone) {
+        setBadge("FAIL", t("noz_badge_zone"));
+      } else if (r.is_remote) {
+        setBadge("PASS", t("noz_badge_met"));
       } else {
-        setBadge("WARN", "CTP min[L, Lv]");
+        setBadge("WARN", t("noz_badge_not_met"));
       }
 
       setKpi(1, t("noz_kpi_lmsd"), fmtLen(r.l_msd), "tc = " + fmtLen(r.t_c));
@@ -280,7 +280,7 @@
       setKpi(4, t("noz_kpi_dweld"), fmtLen(r.d_weld), r.is_remote ? ">= L_msd" : "< L_msd");
 
       renderDetails([
-        [t("noz_det_path"), r.governing_path, r.is_remote ? "pass" : (r.in_reinforcement_zone ? "fail" : "warn")],
+        [t("noz_det_path"), r.governing_path, r.in_reinforcement_zone ? "fail" : (r.is_remote ? "pass" : "warn")],
         [t("noz_det_id_tn"), fmtLen(r.nozzle_id) + " / " + fmtLen(r.t_n), ""],
         [t("noz_det_clauses"), r.governing_clauses, ""],
         [t("noz_det_action"), r.action_summary, ""],

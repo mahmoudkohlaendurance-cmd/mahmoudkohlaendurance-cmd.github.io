@@ -206,7 +206,7 @@
       // Discontinuity rib / weld
       '<polygon points="' + (xDisc - 12) + ',138 ' + xDisc + ',102 ' + (xDisc + 12) + ',138" fill="#0f2744"/>' +
       '<line x1="' + xDisc + '" y1="62" x2="' + xDisc + '" y2="236" stroke="#0f2744" stroke-width="2"/>' +
-      '<text x="' + (xDisc - 8) + '" y="198" text-anchor="end" font-size="10.5" font-weight="700" fill="#0f2744">' + discLbl.slice(0, 26) + '</text>' +
+      '<text x="' + (xDisc - 5) + '" y="273" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f2744">' + discLbl + '</text>' +
 
       // L_msd boundary
       '<line x1="' + xLmsd + '" y1="62" x2="' + xLmsd + '" y2="236" stroke="#0f2744" stroke-width="2" stroke-dasharray="6,4"/>' +
@@ -230,98 +230,66 @@
     const ar = Portal.getLang() === "ar";
     const u = r.length_unit;
 
-    const isA = r.outcome_code === "OUTCOME_A_REMOTE_PART4";
+    const isA = r.outcome_code === "OUTCOME_A_SPACING_MET";
     const isB = r.outcome_code === "OUTCOME_B_ANNEX_2C";
-    const isC = r.outcome_code === "OUTCOME_C_CLAMPED_CTP";
+    const isC = !isA && !isB;
+    const off = { s: "#cbd5e1", f: "#f8fafc", t: "#64748b" };
+    const a = isA ? { s: "#166534", f: "#dcfce7", t: "#166534" } : off;
+    const b = isB ? { s: "#b91c1c", f: "#fee2e2", t: "#b91c1c" } : off;
+    const c = isC ? { s: "#b45309", f: "#fef3c7", t: "#b45309" } : off;
+    const q = isB ? off : { s: "#0f2744", f: "#eff6ff", t: "#0f2744" };
+    const w = (on) => (on ? "3" : "1.6");
+    const n1 = (v) => v.toFixed(1) + " " + u;
 
-    const inactiveStroke = "#cbd5e1";
-    const inactiveFill = "#f8fafc";
-    const inactiveText = "#64748b";
-
-    const aStroke = isA ? "#166534" : inactiveStroke;
-    const aFill = isA ? "#dcfce7" : inactiveFill;
-    const aTxt = isA ? "#166534" : inactiveText;
-
-    const bStroke = isB ? "#b91c1c" : inactiveStroke;
-    const bFill = isB ? "#fee2e2" : inactiveFill;
-    const bTxt = isB ? "#b91c1c" : inactiveText;
-
-    const cStroke = isC ? "#b45309" : inactiveStroke;
-    const cFill = isC ? "#fef3c7" : inactiveFill;
-    const cTxt = isC ? "#b45309" : inactiveText;
-
-    const g1NoStroke = !isA ? "#0f2744" : inactiveStroke;
-    const avgTxt = r.l_avg_horizontal != null
-      ? "min[L, Lv] = " + r.l_avg_horizontal.toFixed(1) + " " + u
-      : "min[L, Lv] (Lv = " + r.l_v.toFixed(1) + " " + u + ")";
-
-    const tStart = ar ? "مدخلات المسافة والغلاف والفوهة" : "Shell, Nozzle & Flaw Inputs";
-    const tG1 = ar ? "البوابة 1: هل s >= L_msd ؟" : "Gate 1: Is s >= L_msd ?";
-    const tYesA = ar ? "نعم (s >= L_msd)" : "YES (s >= L_msd)";
-    const tNoG1 = ar ? "لا (s < L_msd)" : "NO (s < L_msd)";
-    const tOutA1 = ar ? "النتيجة A: تآكل بعيد عن الفوهة" : "Outcome A: Remote Shell Metal Loss";
-    const tOutA2 = ar ? "Part 4 Level 1 / Level 2 القياسي" : "Standard Part 4 Level 1 or Level 2";
-    const tBox = ar ? "حساب صندوق الشكل 4.13" : "Compute Figure 4.13 Box";
-    const tG2 = ar ? "البوابة 2: هل العيب داخل الصندوق؟" : "Gate 2: Inside Fig. 4.13 Box?";
-    const tYesB = ar ? "نعم (داخل الصندوق)" : "YES (Inside Box)";
-    const tNoC = ar ? "لا (خارج الصندوق)" : "NO (Outside Box)";
-    const tOutB1 = ar ? "النتيجة B: Annex 2C إلزامي" : "Outcome B: Annex 2C & Load Path";
-    const tOutB2 = ar ? "Para. 4.4.3.3(a)(1) | مسارات اللحام" : "Para. 4.4.3.3(a)(1) + Fig. 2C.6/2C.7";
-    const tOutC1 = ar ? "النتيجة C: متوسط مقيد CTP" : "Outcome C: Clamped CTP Averaging";
-    const tOutC2 = ar ? "Para. 4.4.3.3(a)(2) | ثم Part 4" : "Para. 4.4.3.3(a)(2) -> Part 4 L1/L2";
+    const L = ar ? {
+      start: "مدخلات الغلاف والفوهة والتآكل", q1: "السؤال 1: هل يوجد تآكل داخل نطاق التدعيم؟", q2: "السؤال 2: هل المسافة كافية؟",
+      yes: "نعم", no: "لا",
+      b: ["النتيجة B: داخل النطاق", "Part 4 Level 2", "Para. 4.4.3.3(a)(1), Annex 2C"],
+      a: ["النتيجة A: المسافة كافية", "Part 4 / Part 5 Level 1, 2", "مع تحقق بقية الحدود"],
+      c: ["النتيجة C: المسافة غير كافية", "Part 5 Level 1, 2 غير متحققين", "تخفيض الضغط أو إصلاح أو Level 3"],
+    } : {
+      start: "Shell, nozzle and metal loss inputs", q1: "Question 1: any loss inside the Fig. 4.13 zone?", q2: "Question 2: is the spacing enough?",
+      yes: "Yes", no: "No",
+      b: ["Outcome B: inside the zone", "Part 4 Level 2", "Para. 4.4.3.3(a)(1), Annex 2C"],
+      a: ["Outcome A: spacing met", "Part 4, or Part 5 Level 1 or 2", "if the other limits are met"],
+      c: ["Outcome C: spacing not met", "Part 5 Level 1 and 2 not satisfied", "Rerate, repair or Level 3"],
+    };
+    const T = (x, y, txt, col, size, weight) =>
+      '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + (size || 11) + '"' + (weight ? ' font-weight="700"' : "") + ' fill="' + col + '">' + txt + "</text>";
+    const M = (id, col) =>
+      '<marker id="' + id + '" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="' + col + '"/></marker>';
+    const box = (x, y, wd, h, st, on, lines) =>
+      '<rect x="' + x + '" y="' + y + '" width="' + wd + '" height="' + h + '" rx="8" fill="' + st.f + '" stroke="' + st.s + '" stroke-width="' + (on ? "3" : "1.5") + '"/>' +
+      T(x + wd / 2, y + 32, lines[0], st.t, 12.5, true) + T(x + wd / 2, y + 58, lines[1], st.t) + T(x + wd / 2, y + 80, lines[2], st.t);
+    const line = (pts, st, on, id) =>
+      '<polyline points="' + pts + '" fill="none" stroke="' + st.s + '" stroke-width="' + w(on) + '" marker-end="url(#' + id + ')"/>';
 
     svg.innerHTML =
-      '<rect x="0" y="0" width="860" height="475" fill="#ffffff"/>' +
-      '<defs>' +
-      '<marker id="lmArrDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0f2744"/></marker>' +
-      '<marker id="lmArrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="' + aStroke + '"/></marker>' +
-      '<marker id="lmArrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="' + bStroke + '"/></marker>' +
-      '<marker id="lmArrAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="' + cStroke + '"/></marker>' +
-      '<marker id="lmArrG1No" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="' + g1NoStroke + '"/></marker>' +
-      '</defs>' +
-
+      '<rect x="0" y="0" width="860" height="475" fill="#ffffff"/><defs>' +
+      M("lmArrDark", "#0f2744") + M("lmArrQ", q.s) + M("lmArrA", a.s) + M("lmArrB", b.s) + M("lmArrC", c.s) +
+      "</defs>" +
       '<rect x="210" y="14" width="440" height="56" rx="8" fill="#f1f5f9" stroke="#0f2744" stroke-width="1.8"/>' +
-      '<text x="430" y="36" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f2744">' + tStart + '</text>' +
-      '<text x="430" y="56" text-anchor="middle" font-size="11" fill="#334155">tc = ' + r.t_c.toFixed(2) + ' ' + u + ' | di = ' + r.nozzle_id.toFixed(1) + ' ' + u + ' | s = ' + r.s_distance.toFixed(1) + ' ' + u + '</text>' +
-      '<line x1="430" y1="70" x2="430" y2="96" stroke="#0f2744" stroke-width="2" marker-end="url(#lmArrDark)"/>' +
+      T(430, 37, L.start, "#0f2744", 12.5, true) +
+      T(430, 57, "tc = " + r.t_c.toFixed(2) + " " + u + " | di = " + n1(r.nozzle_id) + " | s = " + n1(r.s_distance), "#334155") +
+      '<line x1="430" y1="70" x2="430" y2="98" stroke="#0f2744" stroke-width="2" marker-end="url(#lmArrDark)"/>' +
 
-      '<rect x="240" y="100" width="380" height="58" rx="10" fill="#eff6ff" stroke="#0f2744" stroke-width="2"/>' +
-      '<text x="430" y="123" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2744">' + tG1 + '</text>' +
-      '<text x="430" y="144" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e3a8a">s = ' + r.s_distance.toFixed(1) + ' ' + u + ' vs L_msd = ' + r.l_msd.toFixed(1) + ' ' + u + '</text>' +
+      '<rect x="190" y="100" width="480" height="78" rx="10" fill="#eff6ff" stroke="#0f2744" stroke-width="2"/>' +
+      T(430, 125, L.q1, "#0f2744", 13, true) +
+      T(430, 146, "Lv = " + n1(r.l_v) + " | Lno = " + n1(r.l_no) + " | Lni = " + n1(r.l_ni), "#1e3a8a", 11, true) +
+      T(430, 165, "Lv - OD/2 = " + n1(r.shell_box_ext) + " (" + r.evaluation_mode + ")", "#475569", 10.5) +
 
-      '<polyline points="620,129 690,129 690,210" fill="none" stroke="' + aStroke + '" stroke-width="' + (isA ? '3' : '1.6') + '" marker-end="url(#lmArrGreen)"/>' +
-      '<text x="698" y="122" font-size="11" font-weight="700" fill="' + aTxt + '">' + tYesA + '</text>' +
-      '<rect x="575" y="214" width="265" height="84" rx="8" fill="' + aFill + '" stroke="' + aStroke + '" stroke-width="' + (isA ? '3' : '1.5') + '"/>' +
-      '<text x="707" y="242" text-anchor="middle" font-size="12.5" font-weight="700" fill="' + aTxt + '">' + tOutA1 + '</text>' +
-      '<text x="707" y="264" text-anchor="middle" font-size="11" fill="' + aTxt + '">' + tOutA2 + '</text>' +
-      '<text x="707" y="283" text-anchor="middle" font-size="10.5" fill="' + aTxt + '">Eq. (5.10): s &gt;= 1.8 sqrt(D tc)</text>' +
+      line("190,139 152,139 152,326", b, isB, "lmArrB") + T(130, 232, L.yes, b.t, 11, true) +
+      box(20, 330, 265, 104, b, isB, L.b) +
 
-      '<polyline points="240,129 195,129 195,194" fill="none" stroke="' + g1NoStroke + '" stroke-width="' + (!isA ? '3' : '1.6') + '" marker-end="url(#lmArrG1No)"/>' +
-      '<text x="195" y="120" text-anchor="middle" font-size="11" font-weight="700" fill="' + (!isA ? '#0f2744' : inactiveText) + '">' + tNoG1 + '</text>' +
-      '<rect x="35" y="198" width="465" height="64" rx="8" fill="' + (!isA ? '#f8fafc' : inactiveFill) + '" stroke="' + g1NoStroke + '" stroke-width="' + (!isA ? '2' : '1.5') + '"/>' +
-      '<text x="267" y="220" text-anchor="middle" font-size="12.5" font-weight="700" fill="' + (!isA ? '#0f2744' : inactiveText) + '">' + tBox + '</text>' +
-      '<text x="267" y="240" text-anchor="middle" font-size="11" fill="#334155">Lv = ' + r.l_v.toFixed(1) + ' ' + u + ' | Lno = ' + r.l_no.toFixed(1) + ' ' + u + ' | Lni = ' + r.l_ni.toFixed(1) + ' ' + u + '</text>' +
-      '<text x="267" y="255" text-anchor="middle" font-size="10.5" fill="#475569">Shell ext clear of OD = ' + r.shell_box_ext.toFixed(1) + ' ' + u + ' (' + r.evaluation_mode + ')</text>' +
+      line("582,178 582,220", q, !isB, "lmArrQ") + T(610, 203, L.no, q.t, 11, true) +
+      '<rect x="370" y="222" width="425" height="60" rx="10" fill="' + q.f + '" stroke="' + q.s + '" stroke-width="' + (isB ? "1.5" : "2") + '"/>' +
+      T(582, 246, L.q2, q.t, 12.5, true) +
+      T(582, 267, "s = " + n1(r.s_distance) + " | L_msd = 1.8 sqrt(D tc) = " + n1(r.l_msd), q.t, 11, true) +
 
-      '<line x1="267" y1="262" x2="267" y2="288" stroke="' + g1NoStroke + '" stroke-width="' + (!isA ? '2.5' : '1.5') + '" marker-end="url(#lmArrG1No)"/>' +
-
-      '<rect x="75" y="292" width="385" height="50" rx="10" fill="' + (!isA ? '#eff6ff' : inactiveFill) + '" stroke="' + g1NoStroke + '" stroke-width="' + (!isA ? '2' : '1.5') + '"/>' +
-      '<text x="267" y="314" text-anchor="middle" font-size="12.5" font-weight="700" fill="' + (!isA ? '#0f2744' : inactiveText) + '">' + tG2 + '</text>' +
-      '<text x="267" y="332" text-anchor="middle" font-size="10.5" fill="#475569">Fig. 4.13 (regardless of repad)</text>' +
-
-      '<polyline points="170,342 170,378" fill="none" stroke="' + bStroke + '" stroke-width="' + (isB ? '3' : '1.6') + '" marker-end="url(#lmArrRed)"/>' +
-      '<text x="160" y="366" text-anchor="end" font-size="11" font-weight="700" fill="' + bTxt + '">' + tYesB + '</text>' +
-      '<rect x="20" y="382" width="385" height="80" rx="8" fill="' + bFill + '" stroke="' + bStroke + '" stroke-width="' + (isB ? '3' : '1.5') + '"/>' +
-      '<text x="212" y="408" text-anchor="middle" font-size="12.5" font-weight="700" fill="' + bTxt + '">' + tOutB1 + '</text>' +
-      '<text x="212" y="428" text-anchor="middle" font-size="11" fill="' + bTxt + '">' + tOutB2 + '</text>' +
-      '<text x="212" y="447" text-anchor="middle" font-size="10.5" fill="' + bTxt + '">2C.3.4 / 2C.5.7 Area + Weld Path Check</text>' +
-
-      '<polyline points="380,342 620,342 620,378" fill="none" stroke="' + cStroke + '" stroke-width="' + (isC ? '3' : '1.6') + '" marker-end="url(#lmArrAmber)"/>' +
-      '<text x="505" y="335" text-anchor="middle" font-size="11" font-weight="700" fill="' + cTxt + '">' + tNoC + '</text>' +
-      '<rect x="430" y="382" width="410" height="80" rx="8" fill="' + cFill + '" stroke="' + cStroke + '" stroke-width="' + (isC ? '3' : '1.5') + '"/>' +
-      '<text x="635" y="408" text-anchor="middle" font-size="12.5" font-weight="700" fill="' + cTxt + '">' + tOutC1 + '</text>' +
-      '<text x="635" y="428" text-anchor="middle" font-size="11" fill="' + cTxt + '">' + tOutC2 + '</text>' +
-      '<text x="635" y="447" text-anchor="middle" font-size="11" font-weight="700" fill="' + cTxt + '">' + avgTxt + '</text>';
+      line("444,282 444,326", a, isA, "lmArrA") + T(418, 309, L.yes, a.t, 11, true) +
+      box(305, 330, 265, 104, a, isA, L.a) +
+      line("720,282 720,326", c, isC, "lmArrC") + T(746, 309, L.no, c.t, 11, true) +
+      box(585, 330, 265, 104, c, isC, L.c);
   }
 
   function recalculateGeneral() {
@@ -430,7 +398,7 @@
 
       $("lmResMeta").textContent = "Para. 5.4.2.2 Eq. (5.10) & Fig. 4.13 · " + currentUnits;
       const badge = $("lmVerdictBadge");
-      if (r.outcome_code === "OUTCOME_A_REMOTE_PART4") {
+      if (r.outcome_code === "OUTCOME_A_SPACING_MET") {
         badge.className = "badge badge-pass";
         badge.textContent = t("lm_badge_a");
       } else if (r.outcome_code === "OUTCOME_B_ANNEX_2C") {
@@ -450,12 +418,12 @@
       if (r.l_avg_horizontal != null) {
         setKpi(4, t("lm_kpi_lavg"), fmtLen(r.l_avg_horizontal), "L = " + fmtLen(r.l_part4));
       } else {
-        setKpi(4, t("lm_kpi_lavg"), "min[L, " + r.l_v.toFixed(1) + "]", r.requires_annex_2c ? "Annex 2C" : "Para. 4.4.3.3");
+        setKpi(4, t("lm_kpi_lavg"), r.gate_2_in_box ? "min[L, " + r.l_v.toFixed(1) + "]" : t("lm_na"), r.gate_2_in_box ? "Para. 4.4.3.3(a)(1)" : t("lm_outside_zone"));
       }
 
       const rows = [
-        [t("lm_det_gate1"), (r.gate_1_remote ? ">= L_msd (Remote)" : "< L_msd (Near Nozzle)") + " | tc = " + fmtLen(r.t_c), r.gate_1_remote ? "pass" : "warn"],
-        [t("lm_det_gate2"), r.gate_1_remote ? "N/A (Bypassed)" : (r.gate_2_in_box ? "Inside Fig. 4.13 Box" : "Outside Fig. 4.13 Box"), r.gate_2_in_box ? "fail" : ""],
+        [t("lm_det_gate2"), t(r.gate_2_in_box ? "lm_inside_zone" : "lm_outside_zone"), r.gate_2_in_box ? "fail" : ""],
+        [t("lm_det_gate1"), t(r.gate_1_remote ? "lm_spacing_met" : "lm_spacing_not_met") + " | tc = " + fmtLen(r.t_c), r.gate_1_remote ? "pass" : "warn"],
         [t("lm_det_nozzle"), "di = " + fmtLen(r.nozzle_id) + " | Shell ext = " + fmtLen(r.shell_box_ext), ""],
         [t("lm_det_clauses"), r.governing_clauses, ""],
       ];
@@ -597,7 +565,7 @@
         "Outcome: " + r.outcome_title,
         "tc = " + fmtLen(r.t_c) + " | L_msd = " + fmtLen(r.l_msd) + " | s = " + fmtLen(r.s_distance),
         "Fig. 4.13: Lv = " + fmtLen(r.l_v) + " | Lno = " + fmtLen(r.l_no) + " | Lni = " + fmtLen(r.l_ni),
-        r.l_avg_horizontal != null ? ("Clamped CTP L_avg = min[L, Lv] = " + fmtLen(r.l_avg_horizontal)) : "",
+        r.l_avg_horizontal != null ? ("Zone averaging length min[L, Lv] = " + fmtLen(r.l_avg_horizontal)) : "",
         r.action_summary,
         r.governing_clauses,
       ];
