@@ -241,7 +241,7 @@ window.KOHLA_PUBLICATIONS = {
         "Remaining Life",
         "Fracture Mechanics"
       ],
-      "image": "assets/publications/api579-part9-crack-growth-2026-12-23.png",
+      "image": "assets/publications/api579-part9-crack-growth-mesh-2026-12-23.jpg",
       "linkedin_url": "https://www.linkedin.com/feed/update/urn:li:activity:7535605605018009601/",
       "tool_anchor": "#cracklife",
       "pdf_url": "assets/briefs/API579_Part9_FAD_Coupled_Crack_Remaining_Life_v2.pdf"
