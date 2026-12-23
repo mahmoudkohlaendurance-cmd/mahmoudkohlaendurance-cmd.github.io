@@ -117,6 +117,7 @@
         '<span class="detail-v" dir="ltr"></span>';
       item.querySelector(".detail-k").textContent = k;
       item.querySelector(".detail-v").textContent = v;
+      if (String(v).charAt(0) === "\u200f") item.querySelector(".detail-v").dir = "rtl";
       list.appendChild(item);
     });
   }
@@ -345,13 +346,13 @@
       const discTxt = ar ? (DISC_AR[r.discontinuity_type] || r.discontinuity_label) : r.discontinuity_label;
 
       renderDetails([
-        [t("lm_gen_det_check"), (r.is_remote ? "s >= L_msd (Remote)" : "s < L_msd (Within Zone)") + " | s/L_msd = " + r.s_over_lmsd.toFixed(2) + "x", r.is_remote ? "pass" : "warn"],
+        [t("lm_gen_det_check"), ar ? CalcNotesAr.generalCheck(r) : (r.is_remote ? "s >= L_msd (Remote)" : "s < L_msd (Within Zone)") + " | s/L_msd = " + r.s_over_lmsd.toFixed(2) + "x", r.is_remote ? "pass" : "warn"],
         [t("lm_gen_det_geom"), compTxt + " -> " + discTxt, ""],
-        [t("lm_gen_det_dbasis"), r.d_basis_note, ""],
+        [t("lm_gen_det_dbasis"), ar ? CalcNotesAr.dBasis(r) : r.d_basis_note, ""],
         [t("lm_det_clauses"), r.governing_clauses, ""],
       ]);
       renderGeneralSvg(r);
-      renderNotes([r.recommended_action, r.d_basis_note]);
+      renderNotes(ar ? [CalcNotesAr.generalAction(r), CalcNotesAr.dBasis(r)] : [r.recommended_action, r.d_basis_note]);
     } catch (err) {
       showError(err.message);
     }
@@ -432,7 +433,9 @@
       }
       renderDetails(rows);
       renderFlowchartSvg(r);
-      renderNotes([r.action_summary, r.ctp_averaging_note, r.repad_reminder]);
+      renderNotes(Portal.getLang() === "ar"
+        ? [CalcNotesAr.flowAction(r), CalcNotesAr.flowAveraging(r), CalcNotesAr.repad()]
+        : [r.action_summary, r.ctp_averaging_note, r.repad_reminder]);
     } catch (err) {
       showError(err.message);
     }

@@ -136,6 +136,7 @@
         '<span class="detail-v" dir="ltr"></span>';
       item.querySelector(".detail-k").textContent = k;
       item.querySelector(".detail-v").textContent = v;
+      if (String(v).charAt(0) === "\u200f") item.querySelector(".detail-v").dir = "rtl";
       list.appendChild(item);
     });
   }
@@ -279,14 +280,15 @@
       setKpi(3, t("noz_kpi_lnolni"), fmtLen(r.l_no, 1) + " / " + fmtLen(r.l_ni, 1), "Fig. 4.13");
       setKpi(4, t("noz_kpi_dweld"), fmtLen(r.d_weld), r.is_remote ? ">= L_msd" : "< L_msd");
 
+      const ar = Portal.getLang() === "ar";
       renderDetails([
-        [t("noz_det_path"), r.governing_path, r.in_reinforcement_zone ? "fail" : (r.is_remote ? "pass" : "warn")],
+        [t("noz_det_path"), ar ? CalcNotesAr.nozzlePath(r) : r.governing_path, r.in_reinforcement_zone ? "fail" : (r.is_remote ? "pass" : "warn")],
         [t("noz_det_id_tn"), fmtLen(r.nozzle_id) + " / " + fmtLen(r.t_n), ""],
         [t("noz_det_clauses"), r.governing_clauses, ""],
-        [t("noz_det_action"), r.action_summary, ""],
+        [t("noz_det_action"), ar ? CalcNotesAr.nozzleAction(r) : r.action_summary, ""],
       ]);
       renderProximitySvg(r);
-      renderNotes([r.ctp_averaging_note, r.repad_reminder]);
+      renderNotes(ar ? [CalcNotesAr.nozzleAveraging(r), CalcNotesAr.repad()] : [r.ctp_averaging_note, r.repad_reminder]);
     } catch (err) {
       showError(err.message);
     }
@@ -384,14 +386,15 @@
         [t("noz_det_weld_paths"), ws ? ("W11=" + ws.w11_comp.toFixed(0) + " (" + (ws.pass_w11 ? "OK" : "FAIL") + "), W22=" + ws.w22_comp.toFixed(0) + " (" + (ws.pass_w22 ? "OK" : "FAIL") + "), W33=" + ws.w33_comp.toFixed(0) + " (" + (ws.pass_w33 ? "OK" : "FAIL") + ")") : "N/A", ws && ws.verdict === "PASS" ? "pass" : "fail"],
         [t("noz_det_mawp_cmp"), fmtStress(mawp.mawp_nozzle) + " (Area-Only: " + fmtStress(mawp.mawp_area_only) + ", tr=" + fmtLen(mawp.t_r_at_mawp) + ", trn=" + fmtLen(mawp.t_rn_at_mawp) + ")", mawp.mawp_nozzle > 0 ? "" : "fail"],
       ];
+      const ar = Portal.getLang() === "ar";
       if (r.opening_limit_note) {
-        rows.push([t("noz_det_open_lim"), r.opening_limit_note, r.opening_limit_ok ? "pass" : "fail"]);
+        rows.push([t("noz_det_open_lim"), ar ? CalcNotesAr.openingLimit(r, dC) : r.opening_limit_note, r.opening_limit_ok ? "pass" : "fail"]);
       }
       renderDetails(rows);
       renderVesselSvg(r, commonOpts);
 
-      const notes = [r.weld_load_path_note, r.governing_clauses];
-      if (r.shell_deficit_warning) notes.unshift(r.shell_deficit_warning);
+      const notes = [ar ? CalcNotesAr.weldPath(r) : r.weld_load_path_note, r.governing_clauses];
+      if (r.shell_deficit_warning) notes.unshift(ar ? CalcNotesAr.shellDeficit() : r.shell_deficit_warning);
       renderNotes(notes);
     } catch (err) {
       showError(err.message);
@@ -452,7 +455,7 @@
         [t("noz_det_clauses"), r.governing_clauses, ""],
       ]);
       renderPipingSvg(r);
-      renderNotes([
+      renderNotes(Portal.getLang() === "ar" ? [CalcNotesAr.piping()] : [
         "API 579-1 (2021) Para. 2C.5.7 / ASME B31.3 branch reinforcement: verify header and branch required thickness t_h and t_b per Para. 2C.5.3.",
       ]);
     } catch (err) {
