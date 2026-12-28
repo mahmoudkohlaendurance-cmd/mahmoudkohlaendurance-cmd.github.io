@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boiler Header Insert Plate</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #0f172a;
+    --steel: #1e3a5f;
+    --accent: #0284c7;
+    --amber: #b45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--amber); }
+  .bar { max-width: 1120px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  header h1 { font-size: 1.25rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.86rem; }
+  button.lang { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; }
+  button.lang:hover { background: #1e293b; }
+  main { max-width: 1120px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--steel); font-size: 1.08rem; }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 10px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 12px; font-size: 0.88rem; }
+  .go { margin-top: 16px; background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 10px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; }
+  .go:hover { background: #0369a1; }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.85rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding-bottom: 8px; border-bottom: 1px solid #eef2f7; }
+  .metric:last-of-type { border-bottom: 0; }
+  .metric b { font-size: 1.32rem; color: var(--steel); }
+  .barline { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .barline span { display: block; height: 100%; background: var(--steel); }
+  .barline.bad span { background: var(--fail); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #f8fafc; border: 1px solid var(--border); border-left: 4px solid var(--amber); border-radius: 8px; padding: 12px 14px; font-size: 0.83rem; color: var(--text); }
+  .callout strong { color: var(--steel); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-left: 18px; }
+  .callout li { margin: 4px 0; }
+  footer { max-width: 1120px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 820px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">Boiler Header Insert Plate</h1>
+      <p id="subtitle">ASME BPVC Section I (2025) PG-27.2.2, PG-26, PG-52.2.1, Table PW-11, and NBIC Part 3 (2023) screening notes.</p>
+    </div>
+    <button class="lang" id="langBtn" type="button">AR</button>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Inputs (Worked NPS 8 Example)</h3>
+    <div class="grid2">
+      <div><label id="lP">Design pressure P, MPa</label><input id="P" value="4.6"></div>
+      <div><label id="lD">Outside diameter D, mm</label><input id="D" value="219.1"></div>
+      <div><label id="lT">Nominal thickness, mm</label><input id="tNom" value="10.3"></div>
+      <div><label id="lC">Corrosion allowance c, mm</label><input id="c" value="2"></div>
+      <div><label id="lS">Allowable stress S, MPa</label><input id="S" value="118"></div>
+      <div><label id="lY">Temperature coefficient y</label><input id="y" value="0.4"></div>
+      <div><label id="lHole">Hole diameter d, mm</label><input id="hole" value="42"></div>
+      <div><label id="lPitch">Longitudinal pitch p, mm</label><input id="pitch" value="100"></div>
+    </div>
+    <label id="lMode">Efficiency basis E</label>
+    <select id="mode">
+      <option value="field" id="optField">Field opening: hole plus 2c (field practice)</option>
+      <option value="code" id="optCode">Code opening: hole diameter only (PG-52.2.1)</option>
+      <option value="solid" id="optSolid">Solid insert: E = w = 1.0 (PG-26 below creep range)</option>
+    </select>
+    <div class="grid2">
+      <div>
+        <label id="lTol">Manufacturing undertolerance</label>
+        <select id="tolMode">
+          <option value="fraction" id="optFrac">Pipe fraction 12.5 percent</option>
+          <option value="absolute" id="optAbs">Plate absolute 0.3 mm</option>
+        </select>
+      </div>
+      <div>
+        <label id="lJoint">Butt weld orientation</label>
+        <select id="joint">
+          <option value="circumferential" id="optCirc">Circumferential</option>
+          <option value="longitudinal" id="optLong">Longitudinal</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid2">
+      <div><label id="lNps">Nominal pipe size (NPS)</label><input id="nps" value="8"></div>
+      <div>
+        <label id="lContents">Contents (if not furnace-exposed)</label>
+        <select id="contents">
+          <option value="steam_or_water" id="optBoth">Steam or water or both</option>
+          <option value="water" id="optWater">Water</option>
+          <option value="steam" id="optSteam">Steam only</option>
+        </select>
+      </div>
+    </div>
+    <div class="row"><input id="furnace" type="checkbox" checked style="width:auto"><span id="lFurnace">Subject to furnace radiant heat (fewer than 5 tube rows shielding)</span></div>
+    <button class="go" id="go" type="button">Calculate</button>
+    <p class="fine" id="fine">Invented NPS 8 example (300 °C design temperature, below creep range). 118 MPa is a selected input, not a Section II-D lookup. y = 0.4 applies only inside the matching PG-27.4.6 temperature cell. 12.5 percent and 0.3 mm are example undertolerances per PG-27.4.7.</p>
+  </section>
+  <section>
+    <h3 id="hOut">Screening Result</h3>
+    <div id="out" class="fine">Run the calculation.</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Code Boundaries (ASME Sec I 2025 and NBIC Part 3 2023)</strong>
+      <ul id="notesList">
+        <li><b>Longitudinal weld efficiency (PG-26):</b> A window insert carries longitudinal butt welds, so E = w per PG-26 (equal to 1.0 below the creep range or for exempt carbon steel per PG-27.4.1(c)).</li>
+        <li><b>Thickness taper:</b> PW-9.3.1 (1:3 taper when step exceeds one quarter of thinner wall or 3 mm, whichever is less) governs longitudinal seams; PW-9.3.2 (30 deg max slope) governs circumferential pipe joints.</li>
+        <li><b>NBIC Part 3 class:</b> 3.3.3(r) equivalent material or 3.3.3(s) equal or greater allowable stress may class as Repair (Form R-1). Lower allowable stress triggers 3.4.4(g) Alteration (Form R-2).</li>
+        <li><b>Pressure test:</b> Repair liquid test under NBIC 4.4.1(a)(1) is the minimum pressure that verifies leak tightness, capped at the original code maximum liquid test pressure. Alterations follow 4.4.2(a)(1) original code testing.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Screening aid only. Verify all inputs against the governing code and Inspector requirements.</span>
+</footer>
+<script>
+/**
+ * ASME BPVC Section I (2025) Boiler Header Insert Plate screening engine.
+ * Standalone embedded build. Invented example only; no plant, tag, or report data.
+ */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.HeaderInsert = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  function num(value, name) {
+    var n = Number(value);
+    if (!isFinite(n)) {
+      return { ok: false, reason: name + " is not a number" };
+    }
+    return { ok: true, value: n };
+  }
+
+  function ligamentEfficiency(pitch, openingDiameter) {
+    var p = num(pitch, "pitch");
+    var d = num(openingDiameter, "opening diameter");
+    if (!p.ok) return p;
+    if (!d.ok) return d;
+    if (p.value <= 0) return { ok: false, reason: "pitch must be positive" };
+    if (d.value < 0 || d.value >= p.value) {
+      return { ok: false, reason: "opening diameter must be between 0 and the pitch" };
+    }
+    return { ok: true, E: (p.value - d.value) / p.value, code: "PG-52.2.1" };
+  }
+
+  function fieldOpeningDiameter(holeDiameter, corrosionAllowance) {
+    var d = num(holeDiameter, "hole diameter");
+    var c = num(corrosionAllowance, "corrosion allowance");
+    if (!d.ok) return d;
+    if (!c.ok) return c;
+    if (c.value < 0) return { ok: false, reason: "corrosion allowance cannot be negative" };
+    return { ok: true, d: d.value + 2 * c.value, basis: "field practice" };
+  }
+
+  function requiredThickness(input) {
+    var P = num(input.P, "pressure");
+    var S = num(input.S, "allowable stress");
+    var E = num(input.E, "efficiency");
+    var y = num(input.y, "y");
+    var D = num(input.D, "outside diameter");
+    var tNom = num(input.tNom, "nominal thickness");
+    var c = num(input.c, "corrosion allowance");
+    var parts = [P, S, E, y, D, tNom, c];
+    for (var i = 0; i < parts.length; i++) {
+      if (!parts[i].ok) return parts[i];
+    }
+    if (P.value < 0 || S.value <= 0 || D.value <= 0 || tNom.value <= 0 || c.value < 0) {
+      return { ok: false, reason: "pressure, stress, diameter, thickness, or allowance is out of range" };
+    }
+    if (E.value <= 0 || E.value > 1) {
+      return { ok: false, reason: "efficiency must be greater than 0 and at most 1" };
+    }
+    if (y.value < 0 || y.value >= 1) {
+      return { ok: false, reason: "y must be at least 0 and below 1" };
+    }
+    if (tNom.value >= D.value / 2) {
+      return { ok: false, reason: "nominal thickness must be below the outside radius" };
+    }
+    var Rnom = D.value / 2 - tNom.value;
+    var R = Rnom + c.value;
+    var denom = S.value * E.value - (1 - y.value) * P.value;
+    if (denom <= 0) {
+      return { ok: false, reason: "PG-27.2.2 denominator is not positive" };
+    }
+    var t = (P.value * R) / denom + c.value;
+    return {
+      ok: true,
+      t: t,
+      R: R,
+      Rnom: Rnom,
+      formula: "PG-27.2.2",
+      assumption: "corrosion allowance placed on the inside per PG-27.4.3; threading allowance 0"
+    };
+  }
+
+  function availableThickness(tNom, undertoleranceFraction, undertoleranceAbsolute) {
+    var t = num(tNom, "nominal thickness");
+    if (!t.ok) return t;
+    var avail = t.value;
+    if (undertoleranceFraction != null) {
+      var f = num(undertoleranceFraction, "undertolerance fraction");
+      if (!f.ok) return f;
+      if (f.value < 0 || f.value >= 1) {
+        return { ok: false, reason: "undertolerance fraction must be at least 0 and below 1" };
+      }
+      avail = t.value * (1 - f.value);
+    }
+    if (undertoleranceAbsolute != null) {
+      var a = num(undertoleranceAbsolute, "absolute undertolerance");
+      if (!a.ok) return a;
+      if (a.value < 0 || a.value >= t.value) {
+        return { ok: false, reason: "absolute undertolerance must be below the nominal thickness" };
+      }
+      avail = t.value - a.value;
+    }
+    return { ok: true, tAvailable: avail };
+  }
+
+  function ratio(tAvailable, tRequired) {
+    if (!(tRequired > 0)) return { ok: false, reason: "required thickness must be positive" };
+    var r = tAvailable / tRequired;
+    return { ok: true, ratio: r, pass: r >= 1 };
+  }
+
+  function pw11Screen(input) {
+    var joint = input.joint;
+    var nps = num(input.nps, "NPS");
+    var thickness = num(input.thicknessMm, "thickness");
+    if (!nps.ok) return nps;
+    if (!thickness.ok) return thickness;
+    if (joint !== "longitudinal" && joint !== "circumferential") {
+      return { ok: false, reason: "joint must be longitudinal or circumferential" };
+    }
+    var furnace = !!input.furnaceExposed;
+    var contents = input.contents || "water";
+    if (contents !== "water" && contents !== "steam" && contents !== "steam_or_water") {
+      return { ok: false, reason: "contents must be water, steam, or steam_or_water" };
+    }
+    var limitNps = null;
+    var limitT = null;
+    var column = "";
+    if (joint === "longitudinal") {
+      column = "longitudinal, all sizes and thicknesses";
+    } else if (furnace) {
+      limitNps = 4;
+      limitT = 13;
+      column = "furnace radiant heat, steam or water or both";
+    } else if (contents === "steam") {
+      limitNps = 16;
+      limitT = 41;
+      column = "not furnace-exposed, steam";
+    } else {
+      limitNps = 10;
+      limitT = 29;
+      column = "not furnace-exposed, water";
+    }
+    var required = joint === "longitudinal" || nps.value > limitNps || thickness.value > limitT;
+    var method = "not required by this table row";
+    if (required) {
+      method = thickness.value < 13 ? "RT (PW-51)" : "RT (PW-51) or UT (PW-52)";
+    }
+    return {
+      ok: true,
+      volumetricRequired: required,
+      method: method,
+      column: column,
+      limitNps: limitNps,
+      limitThicknessMm: limitT,
+      rtForced: required && thickness.value < 13,
+      note: "Five or more tube rows between the weld and the furnace removes the furnace-exposed class (Table PW-11 Note 2)."
+    };
+  }
+
+  function hydrotestMembrane(input) {
+    var P = num(input.P, "MAWP");
+    var Sy = num(input.Sy, "yield strength");
+    var R = num(input.R, "inside radius");
+    var t = num(input.tAvailable, "available thickness");
+    var parts = [P, Sy, R, t];
+    for (var i = 0; i < parts.length; i++) {
+      if (!parts[i].ok) return parts[i];
+    }
+    if (Sy.value <= 0 || t.value <= 0 || R.value <= 0 || P.value < 0) {
+      return { ok: false, reason: "hydrotest inputs are out of range" };
+    }
+    var Ptest = 1.5 * P.value;
+    var stress = (Ptest * R.value) / t.value;
+    var limit = 0.9 * Sy.value;
+    return {
+      ok: true,
+      Ptest: Ptest,
+      stress: stress,
+      limit: limit,
+      pass: stress <= limit,
+      code: "PG-99.1"
+    };
+  }
+
+  function caseRatio(spec) {
+    var req = requiredThickness(spec);
+    if (!req.ok) return req;
+    var avail = availableThickness(spec.tNom, spec.undertoleranceFraction, spec.undertoleranceAbsolute);
+    if (!avail.ok) return avail;
+    var r = ratio(avail.tAvailable, req.t);
+    if (!r.ok) return r;
+    return {
+      ok: true,
+      tRequired: req.t,
+      tAvailable: avail.tAvailable,
+      R: req.R,
+      ratio: r.ratio,
+      ratio2: Math.round(r.ratio * 100) / 100,
+      pass: r.pass,
+      E: spec.E
+    };
+  }
+
+  return {
+    ligamentEfficiency: ligamentEfficiency,
+    fieldOpeningDiameter: fieldOpeningDiameter,
+    requiredThickness: requiredThickness,
+    availableThickness: availableThickness,
+    ratio: ratio,
+    pw11Screen: pw11Screen,
+    hydrotestMembrane: hydrotestMembrane,
+    caseRatio: caseRatio
+  };
+});
+
+(function () {
+  var lang = "en";
+  var copy = {
+    en: {
+      title: "Boiler Header Insert Plate",
+      subtitle: "ASME BPVC Section I (2025) PG-27.2.2, PG-26, PG-52.2.1, Table PW-11, and NBIC Part 3 (2023) screening notes.",
+      hInputs: "Inputs (Worked NPS 8 Example)", hOut: "Screening Result", go: "Calculate", lang: "AR",
+      lP: "Design pressure P, MPa", lD: "Outside diameter D, mm", lT: "Nominal thickness, mm",
+      lC: "Corrosion allowance c, mm", lS: "Allowable stress S, MPa", lY: "Temperature coefficient y",
+      lHole: "Hole diameter d, mm", lPitch: "Longitudinal pitch p, mm", lMode: "Efficiency basis E",
+      lTol: "Manufacturing undertolerance", lJoint: "Butt weld orientation", lNps: "Nominal pipe size (NPS)",
+      lFurnace: "Subject to furnace radiant heat (fewer than 5 tube rows shielding)",
+      lContents: "Contents (if not furnace-exposed)",
+      optField: "Field opening: hole plus 2c (field practice)",
+      optCode: "Code opening: hole diameter only (PG-52.2.1)",
+      optSolid: "Solid insert: E = w = 1.0 (PG-26 below creep range)",
+      optFrac: "Pipe fraction 12.5 percent",
+      optAbs: "Plate absolute 0.3 mm",
+      optCirc: "Circumferential",
+      optLong: "Longitudinal",
+      optBoth: "Steam or water or both",
+      optWater: "Water",
+      optSteam: "Steam only",
+      fine: "Invented NPS 8 example (300 °C design temperature, below creep range). 118 MPa is a selected input, not a Section II-D lookup. y = 0.4 applies only inside the matching PG-27.4.6 temperature cell. 12.5 percent and 0.3 mm are example undertolerances per PG-27.4.7.",
+      pass: "Ratio ≥ 1.00 (Pass)", fail: "Ratio < 1.00 (Below required)", vol: "Volumetric NDE (Table PW-11)",
+      yes: "Required", no: "Not required by this table row",
+      method: "Method", eff: "Efficiency E", req: "Required thickness t", avail: "Available thickness", ratio: "Available / Required ratio",
+      basisField: "field opening (d + 2c)", basisCode: "PG-52.2.1 (hole only)", basisSolid: "PG-26 / PG-27.4.1(c) below creep range",
+      notesTitle: "Code Boundaries (ASME Sec I 2025 and NBIC Part 3 2023)",
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Screening aid only. Verify all inputs against the governing code and Inspector requirements."
+    },
+    ar: {
+      title: "حاسبة لوح إدخال هيدر الغلاية",
+      subtitle: "القسم الأول من ASME (2025) الفقرات PG-27.2.2 و PG-26 و PG-52.2.1 وجدول PW-11 مع ضوابط NBIC الجزء الثالث (2023).",
+      hInputs: "المدخلات (مثال NPS 8)", hOut: "نتيجة الفحص الأولي", go: "احسب", lang: "EN",
+      lP: "ضغط التصميم P، ميغاباسكال", lD: "القطر الخارجي D، مم", lT: "السماكة الاسمية، مم",
+      lC: "سماح التآكل c، مم", lS: "الإجهاد المسموح S، ميغاباسكال", lY: "معامل درجة الحرارة y",
+      lHole: "قطر الثقب d، مم", lPitch: "الخطوة الطولية p، مم", lMode: "أساس حساب الكفاءة E",
+      lTol: "سماح النقص التصنيعي", lJoint: "اتجاه الوصلة النطحية", lNps: "مقاس الأنبوب NPS",
+      lFurnace: "معرض لإشعاع الفرن (أقل من 5 صفوف أنابيب عازلة)",
+      lContents: "المحتوى عند عدم التعرض لإشعاع الفرن",
+      optField: "الفتحة الحقلية: قطر الثقب + 2c (ممارسة حقلية)",
+      optCode: "فتحة الكود: قطر الثقب فقط (PG-52.2.1)",
+      optSolid: "لوح صلب: E = w = 1.0 (وفق PG-26 تحت نطاق الزحف)",
+      optFrac: "نسبة سماح الأنبوب 12.5 بالمئة",
+      optAbs: "سماح اللوح المطلق 0.3 مم",
+      optCirc: "دائرية (محيطية)",
+      optLong: "طولية",
+      optBoth: "بخار أو ماء أو كلاهما",
+      optWater: "ماء",
+      optSteam: "بخار فقط",
+      fine: "مثال افتراضي لمقاس NPS 8 (درجة تصميم 300 °C تحت نطاق الزحف). قيمة 118 ميغاباسكال مدخل مختار وليست قراءة من القسم الثاني. المعامل y = 0.4 يطبق فقط ضمن خلية PG-27.4.6 المناسبة.",
+      pass: "النسبة ≥ 1.00 (مقبول)", fail: "النسبة أقل من 1.00 (دون المطلوب)", vol: "الفحص الحجمي (جدول PW-11)",
+      yes: "مطلوب", no: "غير مطلوب وفق هذا الصف",
+      method: "طريقة الفحص", eff: "الكفاءة E", req: "السماكة المطلوبة t", avail: "السماكة المتاحة", ratio: "نسبة المتاحة إلى المطلوبة",
+      basisField: "فتحة حقلية (d + 2c)", basisCode: "PG-52.2.1 (قطر الثقب فقط)", basisSolid: "PG-26 / PG-27.4.1(c) تحت نطاق الزحف",
+      notesTitle: "حدود الكود (ASME Sec I 2025 و NBIC Part 3 2023)",
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة",
+      footRight: "أداة فحص أولي فقط. تحقق من كافة المدخلات وفق الكود المعتمد ومتطلبات المفتش."
+    }
+  };
+  function text(id, value) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = value;
+  }
+  function applyLang() {
+    var t = copy[lang];
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    document.title = t.title;
+    [
+      "title","subtitle","hInputs","hOut","lP","lD","lT","lC","lS","lY","lHole","lPitch",
+      "lMode","lTol","lJoint","lNps","lFurnace","lContents","fine",
+      "optField","optCode","optSolid","optFrac","optAbs","optCirc","optLong","optBoth","optWater","optSteam",
+      "notesTitle","footLeft","footRight"
+    ].forEach(function (id) { text(id, t[id]); });
+    text("go", t.go);
+    text("langBtn", t.lang);
+  }
+  document.getElementById("langBtn").onclick = function () {
+    lang = lang === "en" ? "ar" : "en";
+    applyLang();
+    run();
+  };
+  function val(id) { return document.getElementById(id).value; }
+  function run() {
+    var t = copy[lang];
+    var c = Number(val("c"));
+    var hole = Number(val("hole"));
+    var pitch = Number(val("pitch"));
+    var mode = val("mode");
+    var E = 1;
+    var basis = t.basisSolid;
+    if (mode !== "solid") {
+      var d = mode === "field" ? hole + 2 * c : hole;
+      var lig = HeaderInsert.ligamentEfficiency(pitch, d);
+      if (!lig.ok) { document.getElementById("out").textContent = lig.reason; return; }
+      E = lig.E;
+      basis = mode === "field" ? t.basisField : t.basisCode;
+    }
+    var tolMode = val("tolMode");
+    var req = HeaderInsert.caseRatio({
+      P: Number(val("P")), S: Number(val("S")), E: E, y: Number(val("y")),
+      D: Number(val("D")), tNom: Number(val("tNom")), c: c,
+      undertoleranceFraction: tolMode === "fraction" ? 0.125 : null,
+      undertoleranceAbsolute: tolMode === "absolute" ? 0.3 : null
+    });
+    if (!req.ok) { document.getElementById("out").textContent = req.reason; return; }
+    var nde = HeaderInsert.pw11Screen({
+      joint: val("joint"), nps: Number(val("nps")), thicknessMm: Number(val("tNom")),
+      furnaceExposed: document.getElementById("furnace").checked, contents: val("contents")
+    });
+    var cls = req.pass ? "ok" : "bad";
+    var label = req.pass ? t.pass : t.fail;
+    var width = Math.max(4, Math.min(100, req.ratio * 40));
+    var barCls = req.pass ? "barline" : "barline bad";
+    document.getElementById("out").innerHTML =
+      '<div class="metric"><span class="pill ' + cls + '">' + label + "</span></div>" +
+      '<div class="metric">' + t.eff + ": <b>" + E.toFixed(3) + "</b> <span class='fine'>(" + basis + ")</span></div>" +
+      '<div class="metric">' + t.req + ": <b>" + req.tRequired.toFixed(2) + " mm</b> <span class='fine'>(R = " + req.R.toFixed(2) + " mm)</span></div>" +
+      '<div class="metric">' + t.avail + ": <b>" + req.tAvailable.toFixed(2) + " mm</b></div>" +
+      '<div class="metric">' + t.ratio + ": <b>" + req.ratio.toFixed(2) + "</b><div class='" + barCls + "'><span style='width:" + width + "%'></span></div></div>" +
+      '<div class="metric">' + t.vol + ": <b>" + (nde.volumetricRequired ? t.yes : t.no) + "</b><div class='fine'>" + t.method + ": " + nde.method + " (" + nde.column + ")</div></div>";
+  }
+  document.getElementById("go").onclick = run;
+  applyLang();
+  run();
+})();
+</script>
+</body>
+</html>
