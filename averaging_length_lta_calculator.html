@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API 579-1 Averaging Length and LTA Screening Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.28rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.15rem; color: var(--navy); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  table.mini { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+  table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  input[type="number"] { direction: ltr; text-align: start; }
+  .mini th, .mini td { text-align: start; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">API 579-1 Part 4 Averaging Length and LTA Calculator</h1>
+      <p id="subtitle">API 579-1/ASME FFS-1 (2021) Para. 4.3.3.2, Para. 4.4.2.2, Table 4.4, and Table 4.8 (Hoop Stress Screening).</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (mm)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Shell Geometry and Thickness Profile Inputs</h3>
+    <div class="subhead" id="sShell">Cylindrical Shell Parameters</div>
+    <div class="grid2">
+      <div><label id="lD"><span data-label="lD">Inside diameter D<sub>nom</sub></span> (<span class="uLen">mm</span>)</label><input id="Dnom" type="number" step="any" value="2000"></div>
+      <div><label id="lTnom"><span data-label="lTnom">Nominal wall t<sub>nom</sub></span> (<span class="uLen">mm</span>)</label><input id="tNom" type="number" step="any" value="20.0"></div>
+      <div><label id="lTmin"><span data-label="lTmin">Pressure-only required hoop wall t<sub>min</sub></span> (<span class="uLen">mm</span>)</label><input id="tMin" type="number" step="any" value="12.5"></div>
+      <div><label id="lFCA"><span data-label="lFCA">Future internal corrosion FCA</span> (<span class="uLen">mm</span>)</label><input id="FCA" type="number" step="any" value="1.0"></div>
+    </div>
+
+    <div class="subhead" id="sProfile">Metal Loss Profile and Comparison Window</div>
+    <div class="grid2">
+      <div><label id="lTmm"><span data-label="lTmm">Lowest reading t<sub>mm</sub></span> (<span class="uLen">mm</span>)</label><input id="tmm" type="number" step="any" value="11.0"></div>
+      <div><label id="lHalfW"><span data-label="lHalfW">Ramp half-width to sound wall</span> (<span class="uLen">mm</span>)</label><input id="halfW" type="number" step="any" value="150"></div>
+      <div><label id="lWideL"><span data-label="lWideL">Wide comparison window L<sub>wide</sub></span> (<span class="uLen">mm</span>)</label><input id="wideL" type="number" step="any" value="600"></div>
+      <div><label id="lRSFa"><span data-label="lRSFa">Allowable RSF<sub>a</sub> (default 0.90)</span></label><input id="RSFa" type="number" step="0.01" min="0.50" max="0.99" value="0.90"></div>
+    </div>
+
+    <div class="subhead" id="sPtr">Point Thickness Reading (PTR) Screen</div>
+    <div class="grid2">
+      <div><label id="lNpts"><span data-label="lNpts">Number of UT readings</span></label><input id="nPts" type="number" step="1" min="1" value="15"></div>
+      <div><label id="lSampleAvg" for="sampleAvg"><span data-label="lSampleAvg">Actual point-reading sample mean</span> (<span class="uLen">mm</span>)</label><input id="sampleAvg" type="number" step="any"></div>
+      <label><input id="generalLoss" type="checkbox"> <span id="lGeneralLoss"><span data-label="lGeneralLoss">General loss confirmed for point readings</span></span></label>
+      <label><input id="ndeConfirmsGeneral" type="checkbox"> <span id="lNdeConfirms"><span data-label="lNdeConfirms">NDE confirms general loss with fewer than 15 readings</span></span></label>
+      <div><label id="lComp"><span data-label="lComp">Component type (floor rule)</span></label>
+        <select id="compType">
+          <option data-label="opt_vessel" value="vessel">VIII-1 cylinder (2.5 mm or 0.10 in. floor)</option>
+          <option data-label="opt_piping" value="piping">Piping (1.3 mm or 0.05 in. floor)</option>
+        </select>
+      </div>
+      <div id="pipeWall" hidden><label id="lReduced" for="tMinReduced"><span data-label="lReduced">Piping hoop wall recalculated at P × RSFₐ</span> (<span class="uLen">mm</span>)</label><input id="tMinReduced" type="number" step="any"></div>
+    </div>
+
+    <button class="go" id="go" type="button">Calculate Averaging Length and Screening</button>
+    <p class="fine" id="fine" style="margin-top:10px;"><span data-label="workedExample">Default example: the 120 mm averaging window fails the Level 1 hoop check and passes Level 2. The arbitrary 600 mm window gives a measured average of 17.75 mm.</span></p>
+  </section>
+
+  <section>
+    <h3 id="hOut">Screening Results</h3>
+    <div id="out" class="fine">Calculating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Do Not Mix the Two 0.90 Numbers</strong>
+      <ul id="notesList">
+        <li><b>First 0.90 (Para. 4.3.3.2 and Eq. 4.1):</b> Point-reading uniformity screen requiring t<sub>mm</sub> ≥ 0.90 × t<sub>am</sub> (plus normally ≥ 15 readings).</li>
+        <li><b>Second 0.90 (Table 4.4 and Table 4.8):</b> Allowable remaining strength factor RSF<sub>a</sub> used to compute Q (averaging length L) and Level 2 acceptance.</li>
+        <li><b>Scope reminder:</b> This calculator evaluates hoop stress only. Longitudinal stress, external pressure, and supplemental loads need separate checks.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Screening aid only. Verify all calculations against API 579-1/ASME FFS-1 (2021) Part 4.</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.AveragingCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  function profileAverage(tmm, tNom, halfW, L) {
+    if (L <= 0) return tmm;
+    if (halfW <= 0) return tNom;
+    var halfL = L / 2;
+    if (halfL <= halfW) {
+      var tEdge = tmm + (tNom - tmm) * (halfL / halfW);
+      return 0.5 * (tmm + tEdge);
+    }
+    var avgRamp = 0.5 * (tmm + tNom);
+    var rampLen = 2 * halfW;
+    var soundLen = L - rampLen;
+    return (rampLen * avgRamp + soundLen * tNom) / L;
+  }
+
+  function evaluateAveraging(inp) {
+    var required = ["Dnom", "tNom", "tMin", "FCA", "tmm", "halfW", "wideL", "RSFa", "nPts"];
+    if (!inp || typeof inp !== "object" || required.some(function (key) {
+      return inp[key] == null || (typeof inp[key] === "string" && inp[key].trim() === "");
+    })) return { ok: false, error: "Complete all required numeric inputs." };
+    var Dnom = Number(inp.Dnom);
+    var tNom = Number(inp.tNom);
+    var tMin = Number(inp.tMin);
+    var FCA = Number(inp.FCA);
+    var tmm = Number(inp.tmm);
+    var halfW = Number(inp.halfW);
+    var wideL = Number(inp.wideL);
+    var RSFa = Number(inp.RSFa);
+    var nPts = Number(inp.nPts);
+    var compType = inp.compType === "piping" ? "piping" : "vessel";
+
+    if (![Dnom, tNom, tMin, FCA, tmm, halfW, wideL, RSFa].every(Number.isFinite) ||
+        !Number.isInteger(nPts) || nPts < 1 || !(Dnom > 0 && tNom > 0 && tMin > 0 && FCA >= 0 && tmm > 0 && halfW > 0 && wideL > 0 && RSFa > 0 && RSFa < 1)) {
+      return { ok: false, error: "Enter valid positive dimensions, a nonnegative FCA, a positive integer reading count and an RSF- between zero and one." };
+    }
+    if (tmm > tNom) {
+      return { ok: false, error: "Lowest reading t_mm cannot exceed nominal thickness t_nom." };
+    }
+
+    var D = Dnom + 2 * FCA;
+    var tml = tNom - FCA;
+    var tmmNet = tmm - FCA;
+    if (tml <= 0 || tmmNet <= 0) {
+      return { ok: false, error: "Future corrosion allowance reduces wall thickness to zero or below." };
+    }
+
+    // Remaining thickness ratio Rt and Table 4.8 Q factor
+    var Rt = tmmNet / tml;
+    var Q = 50.0;
+    if (Rt < RSFa) {
+      var ratio = (1 - Rt) / (1 - Rt / RSFa);
+      var inner = ratio * ratio - 1;
+      Q = inner > 0 ? 1.123 * Math.sqrt(inner) : 50.0;
+    }
+
+    var L = Q * Math.sqrt(D * tml);
+
+    // Recommended grid spacing (Para. 4.3.3.3)
+    var gridSpacing = Math.min(2 * tNom, 25.0);
+    var minPlanesReadings = 5;
+
+    // Profile averages
+    var tAmCode = profileAverage(tmm, tNom, halfW, L);
+    var tAmCodeNet = tAmCode - FCA;
+
+    var tAmWide = profileAverage(tmm, tNom, halfW, wideL);
+    var tAmWideNet = tAmWide - FCA;
+
+    // A point-reading screen uses an actual sample mean, independent of the plot window.
+    var sampleAvg = inp.sampleAvg == null || inp.sampleAvg === "" ? null : Number(inp.sampleAvg);
+    if (sampleAvg !== null && (!Number.isFinite(sampleAvg) || sampleAvg < tmm)) {
+      return { ok: false, error: "The point-reading sample mean must be at least the minimum reading." };
+    }
+    var ptrRatio = sampleAvg === null ? null : tmm / sampleAvg;
+    var ptrCountPass = nPts >= 15 || inp.ndeConfirmsGeneral === true;
+    var ptrUniformPass = ptrRatio !== null && ptrRatio >= 0.90;
+    var ptrAllowed = ptrCountPass && ptrUniformPass && inp.generalLoss === true;
+
+    // VIII-1 UG-27 hoop wall at P × RSFa, with P/(SE) eliminated.
+    // For piping, supply the value recalculated at reduced pressure under its construction code.
+    var tMinLevel2 = tMin * RSFa / (1 + 0.6 * (1 - RSFa) * tMin / (D / 2));
+    if (compType === "piping") {
+      tMinLevel2 = Number(inp.tMinReduced);
+      if (!(Number.isFinite(tMinLevel2) && tMinLevel2 > 0 && tMinLevel2 <= tMin)) {
+        return { ok: false, error: "For piping, enter the required wall recalculated at reduced pressure." };
+      }
+    }
+
+    // Minimum thickness floor (Table 4.4)
+    var absFloor = compType === "piping" ? 1.3 : 2.5;
+    var tLim = Math.max(0.2 * tNom, absFloor);
+    var minFloor = Math.max(0.5 * tMin, tLim);
+    var minFloorPass = tmmNet >= minFloor;
+
+    var level1Pass = tAmCodeNet >= tMin && minFloorPass;
+    var level2Pass = tAmCodeNet >= tMinLevel2 && minFloorPass;
+
+    // Wide window misleading check
+    var wideWouldPassL1 = tAmWideNet >= tMin && minFloorPass;
+
+    return {
+      ok: true,
+      D: D,
+      tml: tml,
+      Rt: Rt,
+      Q: Q,
+      L: L,
+      gridSpacing: gridSpacing,
+      minPlanesReadings: minPlanesReadings,
+      tAmCode: tAmCode,
+      tAmCodeNet: tAmCodeNet,
+      tAmWide: tAmWide,
+      tAmWideNet: tAmWideNet,
+      ptrRatio: ptrRatio,
+      ptrCountPass: ptrCountPass,
+      ptrUniformPass: ptrUniformPass,
+      ptrAllowed: ptrAllowed,
+      tMin: tMin,
+      level1Pass: level1Pass,
+      tMinLevel2: tMinLevel2,
+      level2Pass: level2Pass,
+      tmmNet: tmmNet,
+      tLim: tLim,
+      minFloor: minFloor,
+      minFloorPass: minFloorPass,
+      wideWouldPassL1: wideWouldPassL1
+    };
+  }
+  return { evaluateAveraging: evaluateAveraging, profileAverage: profileAverage };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+  var MM_PER_IN = 25.4;
+
+  var i18n = {
+    en: {
+      noSample: "Enter the actual sample mean to evaluate point readings.",
+      title: "API 579-1 Part 4 Averaging Length and LTA Calculator",
+      subtitle: "API 579-1/ASME FFS-1 (2021) Para. 4.3.3.2, Para. 4.4.2.2, Table 4.4, and Table 4.8 (Hoop Stress Screening).",
+      hInputs: "Shell Geometry and Thickness Profile Inputs",
+      sShell: "Cylindrical Shell Parameters",
+      sProfile: "Metal Loss Profile and Comparison Window",
+      sPtr: "Point Thickness Reading (PTR) Screen",
+      go: "Calculate Averaging Length and Screening",
+      hOut: "Screening Results",
+      notesTitle: "Do Not Mix the Two 0.90 Numbers",
+      notes: [
+        "<b>First 0.90 (Para. 4.3.3.2 and Eq. 4.1):</b> Point-reading uniformity screen requiring t<sub>mm</sub> ≥ 0.90 × t<sub>am</sub> (plus normally ≥ 15 readings).",
+        "<b>Second 0.90 (Table 4.4 and Table 4.8):</b> Allowable remaining strength factor RSF<sub>a</sub> used to compute Q (averaging length L) and Level 2 acceptance.",
+        "<b>Scope reminder:</b> This calculator evaluates hoop stress only. Longitudinal stress, external pressure, and supplemental loads need separate checks."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Screening aid only. Verify all calculations against API 579-1/ASME FFS-1 (2021) Part 4.",
+      langBtn: "العربية",
+      pass: "PASS", fail: "FAIL", warn: "MISLEADING",
+      mPtr: "Para. 4.3.3.2 Point-Reading 90% Screen",
+      mLen: "Para. 4.4.2.2 Averaging Length L and Grid",
+      mL1: "Table 4.4 Level 1 Average Thickness Check",
+      mL2: "Table 4.4 Level 2 Average Check (RSF_a)",
+      mMin: "Table 4.4 Minimum Thickness Floor Check",
+      wideLarger: "The comparison window gives a higher average.", wideCompare: "The comparison window gives an equal or lower average.",
+      mWide: "Wide-Window Trap Comparison",
+      ptrOk: "Uniformity screen satisfied: point thickness readings may be used if uniform loss is confirmed.",
+      ptrNo: "The point-reading conditions are incomplete or the minimum is below 90% of the sample mean. Use thickness profiles."
+    },
+    ar: {
+      noSample: "أدخل المتوسط الفعلي للعينة لتقييم القراءات النقطية.",
+      title: "حاسبة طول متوسط السماكة وتقييم التآكل الموضعي (API 579-1)",
+      subtitle: "API 579-1/ASME FFS-1 (2021) البند 4.3.3.2، البند 4.4.2.2، الجدول 4.4، والجدول 4.8 (فحص الإجهاد المحيطي).",
+      hInputs: "مدخلات البدن الأسطواني وملف السماكات",
+      sShell: "معاملات البدن الأسطواني",
+      sProfile: "ملف فقدان المعدن ونافذة المقارنة",
+      sPtr: "فحص قراءات السماكة النقطية (PTR)",
+      go: "حساب طول المتوسط وتشغيل الفحص",
+      hOut: "نتائج الفحص الهندسي",
+      notesTitle: "لا تخلط بين قيمتي 0.90 في الباب الرابع",
+      notes: [
+        "<b>القيمة الأولى 0.90 (البند 4.3.3.2 والمعادلة 4.1):</b> شرط استخدام القراءات النقطية بأن تكون أقل قراءة ≥ 90% من المتوسط (مع 15 قراءة على الأقل).",
+        "<b>القيمة الثانية 0.90 (الجدول 4.4 و 4.8):</b> معامل المقاومة المتبقية المسموح RSF<sub>a</sub> المستخدم لحساب Q وطول المتوسط L ومعيار قبول المستوى الثاني.",
+        "<b>تذكير بالنطاق:</b> هذه الحاسبة تفحص الإجهاد المحيطي فقط. يجب فحص الإجهاد الطولي والضغط الخارجي والأحمال الإضافية بشكل مستقل."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة فحص مبدئي فقط. راجع جميع الحسابات مقابل API 579-1/ASME FFS-1 (2021) الباب الرابع.",
+      langBtn: "English",
+      pass: "ناجح", fail: "راسب", warn: "مضلل",
+      mPtr: "فحص القراءات النقطية 90% (البند 4.3.3.2)",
+      mLen: "طول متوسط السماكة L والشبكة (البند 4.4.2.2)",
+      mL1: "فحص متوسط السماكة للمستوى الأول (الجدول 4.4)",
+      mL2: "فحص متوسط السماكة للمستوى الثاني (RSF_a)",
+      mMin: "فحص الحد الأدنى للسماكة الموضعية (الجدول 4.4)",
+      wideLarger: "تعطي نافذة المقارنة متوسطاً أكبر.", wideCompare: "تعطي نافذة المقارنة متوسطاً مساوياً أو أقل.",
+      mWide: "مقارنة نافذة المتوسط",
+      ptrOk: "تحقق شرط التجانس: يمكن استخدام القراءات النقطية عند تأكيد التآكل المنتظم.",
+      ptrNo: "لم يتحقق الشرط (أقل من 90% أو أقل من 15 قراءة): استخدام ملفات السماكة (CTP) إلزامي."
+    }
+  };
+
+  function getSiInputs() {
+    var lf = state.unit === "SI" ? 1 : MM_PER_IN;
+    function v(id) { var raw = document.getElementById(id).value; return raw === "" ? NaN : Number(raw); }
+    return {
+      tMinReduced: v("tMinReduced") * lf,
+      sampleAvg: document.getElementById("sampleAvg").value === "" ? null : v("sampleAvg") * lf,
+      generalLoss: document.getElementById("generalLoss").checked,
+      ndeConfirmsGeneral: document.getElementById("ndeConfirmsGeneral").checked,
+      Dnom: v("Dnom") * lf,
+      tNom: v("tNom") * lf,
+      tMin: v("tMin") * lf,
+      FCA: v("FCA") * lf,
+      tmm: v("tmm") * lf,
+      halfW: v("halfW") * lf,
+      wideL: v("wideL") * lf,
+      RSFa: v("RSFa"),
+      nPts: v("nPts"),
+      compType: document.getElementById("compType").value
+    };
+  }
+
+  var unitHistory = new WeakMap();
+  function convertField(field, converted) {
+    if (field.value === "") return;
+    var previous = unitHistory.get(field);
+    var next = previous && previous.converted === field.value
+      ? previous.original : String(converted);
+    unitHistory.set(field, { original: field.value, converted: next });
+    field.value = next;
+  }
+
+  function convertInputs(toUnit) {
+    var lf = toUnit === "USC" ? (1 / MM_PER_IN) : MM_PER_IN;
+    ["Dnom", "tNom", "tMin", "FCA", "tmm", "halfW", "wideL", "sampleAvg", "tMinReduced"].forEach(function (id) {
+      var el = document.getElementById(id);
+      convertField(el, (Number(el.value) * lf));
+    });
+  }
+
+  function fmtLen(mm, dec) {
+    if (state.unit === "SI") return mm.toFixed(dec) + " mm";
+    return (mm / MM_PER_IN).toFixed(dec + 1) + " in.";
+  }
+
+  var resultArabic = [
+  [" vs. ", " مقابل "],
+  ["CTP REQUIRED", "يلزم ملف سماكات"],
+  [
+    "threshold ≥ 90.0% of sample mean",
+    "الحد ≥ 90.0% من متوسط العينة"
+  ],
+  [
+    "Corroded D and t<sub>ml</sub>",
+    "القطر والسماكة بعد التآكل"
+  ],
+  [
+    "Remaining Ratio R<sub>t</sub>",
+    "نسبة السماكة المتبقية R<sub>t</sub>"
+  ],
+  [
+    "Recommended Grid Spacing",
+    "التباعد الموصى به"
+  ],
+  [
+    "readings per plane",
+    "قراءات لكل مستوى"
+  ],
+  [
+    "(min ",
+    "(الحد الأدنى "
+  ],
+  [
+    "measured avg = ",
+    "المتوسط المقاس = "
+  ],
+  [
+    "Level 2 req ≈ ",
+    "السماكة المطلوبة للمستوى الثاني ≈ "
+  ],
+  [
+    "floor = ",
+    "الحد الأدنى = "
+  ],
+  [
+    "measured (",
+    "مقاسة ("
+  ],
+  [
+    " net after FCA",
+    " بعد خصم سماح التآكل"
+  ],
+  [
+    "INFO",
+    "معلومة"
+  ],
+  [
+    "NO SAMPLE",
+    "لم تُدخل عينة"
+  ],
+  [
+    "ERROR",
+    "خطأ"
+  ],
+  [
+    " vs. ",
+    " مقابل "
+  ],
+  [
+    " vs ",
+    " مقابل "
+  ]
+];
+  function localizedResult(markup) {
+    if (state.lang !== "ar") return markup;
+    return resultArabic.reduce(function (result, pair) {
+      return result.split(pair[0]).join(pair[1]);
+    }, markup);
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    document.getElementById("pipeWall").hidden = document.getElementById("compType").value !== "piping";
+    var r = window.AveragingCalc.evaluateAveraging(getSiInputs());
+    var out = document.getElementById("out");
+    if (!r.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + t.fail + '</span> ' + (state.lang === "ar" ? "تحقق من المدخلات ونطاق التطبيق." : r.error) + '</div>';
+      return;
+    }
+
+    var ptrBadge = r.ptrRatio === null ? '<span class="pill warn">NO SAMPLE</span>' : r.ptrAllowed ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill warn">CTP REQUIRED</span>';
+    var l1Badge = r.level1Pass ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var l2Badge = r.level2Pass ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var minBadge = r.minFloorPass ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var wideBadge = (r.tAmWide > r.tAmCode) ? '<span class="pill warn">' + t.warn + '</span>' : '<span class="pill ok">INFO</span>';
+
+    out.innerHTML = localizedResult(
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mPtr + '</span>' + ptrBadge + '</div>' +
+        '<div><b>' + (r.ptrRatio === null ? '-' : (r.ptrRatio * 100).toFixed(1) + '%') + '</b> <span class="fine">(t<sub>mm</sub>/sample avg, threshold ≥ 90.0%)</span></div>' +
+        '<div class="fine">' + (r.ptrRatio === null ? t.noSample : r.ptrAllowed ? t.ptrOk : t.ptrNo) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mLen + '</span><span class="pill ok">Q = ' + r.Q.toFixed(3) + '</span></div>' +
+        '<div><b>L = ' + fmtLen(r.L, 1) + '</b></div>' +
+        '<table class="mini">' +
+          '<tr><th>Corroded D and t<sub>ml</sub></th><td>' + fmtLen(r.D, 1) + ' | ' + fmtLen(r.tml, 2) + '</td></tr>' +
+          '<tr><th>Remaining Ratio R<sub>t</sub></th><td>' + r.Rt.toFixed(3) + '</td></tr>' +
+          '<tr><th>Recommended Grid Spacing</th><td>≤ ' + fmtLen(r.gridSpacing, 1) + ' (min ' + r.minPlanesReadings + ' readings per plane)</td></tr>' +
+        '</table>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mL1 + '</span>' + l1Badge + '</div>' +
+        '<div><b>' + fmtLen(r.tAmCodeNet, 2) + '</b> <span class="fine">vs. t<sub>min</sub> = ' + fmtLen(r.tMin, 2) + ' (measured avg = ' + fmtLen(r.tAmCode, 2) + ')</span></div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mL2 + '</span>' + l2Badge + '</div>' +
+        '<div><b>' + fmtLen(r.tAmCodeNet, 2) + '</b> <span class="fine">vs. Level 2 req ≈ ' + fmtLen(r.tMinLevel2, 2) + '</span></div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mMin + '</span>' + minBadge + '</div>' +
+        '<div><b>' + fmtLen(r.tmmNet, 2) + '</b> <span class="fine">vs. floor = ' + fmtLen(r.minFloor, 2) + ' (t<sub>lim</sub> = ' + fmtLen(r.tLim, 2) + ')</span></div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mWide + '</span>' + wideBadge + '</div>' +
+        '<div><b>' + fmtLen(r.tAmWide, 2) + '</b> <span class="fine">measured (' + fmtLen(r.tAmWideNet, 2) + ' net after FCA)</span></div>' +
+        '<div class="fine">' + (r.tAmWide > r.tAmCode ? t.wideLarger : t.wideCompare) + '</div>' +
+      '</div>');
+  }
+
+  var labelArabic = {
+  "workedExample": "في المثال الافتراضي، تخفق نافذة 120 مم في فحص المستوى الأول وتنجح في المستوى الثاني للإجهاد المحيطي. نافذة المقارنة البالغة 600 مم تعطي متوسطاً مقاساً قدره 17.75 مم.",
+  "lD": "القطر الداخلي قبل التآكل المستقبلي",
+  "lTnom": "السماكة الاسمية",
+  "lTmin": "السماكة المحيطية المطلوبة للضغط فقط",
+  "lFCA": "سماح التآكل الداخلي المستقبلي",
+  "lTmm": "أقل سماكة مقاسة",
+  "lHalfW": "المسافة من مركز التآكل إلى الجدار السليم",
+  "lWideL": "طول نافذة المقارنة",
+  "lRSFa": "معامل المقاومة المتبقية المسموح RSFₐ",
+  "lNpts": "عدد قراءات السماكة",
+  "lComp": "نوع المكوّن",
+  "lSampleAvg": "المتوسط الفعلي للقراءات النقطية",
+  "lGeneralLoss": "تم التحقق من وجود فقد عام في السماكة",
+  "lNdeConfirms": "الفحص غير الإتلافي يؤكد الفقد العام بأقل من 15 قراءة",
+  "lReduced": "السماكة المطلوبة للأنبوب عند الضغط المخفّض",
+  "opt_vessel": "بدن أسطواني وفق VIII-1",
+  "opt_piping": "أنبوب"
+};
+  var labels = Array.from(document.querySelectorAll("[data-label]"), function (el) {
+    return { el: el, english: el.innerHTML };
+  });
+  function applyLabels() {
+    labels.forEach(function (item) {
+      if (state.lang === "ar") item.el.textContent = labelArabic[item.el.dataset.label];
+      else item.el.innerHTML = item.english;
+    });
+  }
+
+  function applyLang() {
+    var t = i18n[state.lang];
+    applyLabels();
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    ["title", "subtitle", "hInputs", "sShell", "sProfile", "sPtr", "go", "hOut", "notesTitle", "footLeft", "footRight", "langBtn"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    render();
+  }
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+    this.textContent = next === "SI" ? "SI (mm)" : "USC (in.)";
+    document.querySelectorAll(".uLen").forEach(function (el) { el.textContent = next === "SI" ? "mm" : "in."; });
+    render();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input, select").forEach(function (el) { el.addEventListener("change", render); });
+  applyLang();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API 579-1 Nozzle Opening Reinforcement Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --accent: #0284c7;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.28rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 0.86rem; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.82rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.18rem; color: var(--navy); }
+  .barline { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .barline span { display: block; height: 100%; background: var(--pass); transition: width 0.25s; }
+  .barline.bad span { background: var(--fail); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  table.mini { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+  table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  input[type="number"] { direction: ltr; text-align: start; }
+  .mini th, .mini td { text-align: start; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">Nozzle Opening Reinforcement Screening Calculator</h1>
+      <p id="subtitle">API 579-1 (2021) Para. 2C.3.4, Figure 4.13, ASME VIII-1 (2025) UG-36(c)(3) and UG-37, API 510 (2022) Para. 5.5.4.1.2.</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (mm, MPa)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Shell, Nozzle, and Pad Inputs</h3>
+    <div class="subhead" id="sShell">Cylindrical Shell Parameters</div>
+    <div class="grid2">
+      <div><label id="lD"><span data-label="lD">Corroded shell inside diameter D</span> (<span class="uLen">mm</span>)</label><input id="D" type="number" step="any" value="1200"></div>
+      <div><label id="lP"><span data-label="lP">Design pressure P</span> (<span class="uPres">MPa</span>)</label><input id="P" type="number" step="any" value="2.5"></div>
+      <div><label id="lTnom"><span data-label="lTnom">Shell nominal thickness t<sub>nom</sub></span> (<span class="uLen">mm</span>)</label><input id="tNom" type="number" step="any" value="18.0"></div>
+      <div><label id="lTavg"><span data-label="lTavg">Shell average measured t<sub>avg</sub></span> (<span class="uLen">mm</span>)</label><input id="tAvg" type="number" step="any" value="13.5"></div>
+      <div><label id="lS"><span data-label="lS">Allowable stress S</span> (<span class="uPres">MPa</span>)</label><input id="S" type="number" step="any" value="138"></div>
+      <div><label id="lE"><span data-label="lE">Shell joint efficiency E</span></label><input id="E" type="number" step="0.05" min="0.1" max="1" value="1.0"></div>
+      <div><label id="lC"><span data-label="lC">Future corrosion allowance C</span> (<span class="uLen">mm</span>)</label><input id="C" type="number" step="any" value="1.5"></div>
+      <div><label id="lCR"><span data-label="lCR">Corrosion rate</span> (<span class="uRate">mm/yr</span>)</label><input id="CR" type="number" step="any" value="0.25"></div>
+    </div>
+
+    <div class="subhead" id="sNozzle">Nozzle and Optional Reinforcing Pad</div>
+    <div class="grid2">
+      <div><label id="ld"><span data-label="ld">Nozzle inside diameter d<sub>nom</sub></span> (<span class="uLen">mm</span>)</label><input id="dNom" type="number" step="any" value="200"></div>
+      <div><label id="ltn"><span data-label="ltn">Nozzle neck average t<sub>n,avg</sub></span> (<span class="uLen">mm</span>)</label><input id="tnAvg" type="number" step="any" value="10.0"></div>
+      <div><label id="lwn"><span data-label="lwn">Remaining nozzle-side fillet leg w<sub>n</sub></span> (<span class="uLen">mm</span>)</label><input id="wn" type="number" step="any" value="8.0"></div>
+      <div><label id="lLcap"><span data-label="lLcap">Eq. 4.7 averaging cap L (optional,</span> (<span class="uLen">mm</span>)</label><input id="Lcap" type="number" step="any" value="" placeholder="Optional"></div>
+      <div><label id="lte"><span data-label="lte">Reinforcing pad thickness t<sub>e</sub></span> (<span class="uLen">mm</span>)</label><input id="te" type="number" step="any" value="0"></div>
+      <div><label id="lDp"><span data-label="lDp">Reinforcing pad OD D<sub>p</sub></span> (<span class="uLen">mm</span>)</label><input id="Dp" type="number" step="any" value="0"></div>
+      <div><label id="lwp" for="wp"><span data-label="lwp">Remaining pad-to-shell fillet leg</span> (<span class="uLen">mm</span>)</label><input id="wp" type="number" step="any" value="0"></div>
+      <label class="chk"><input type="checkbox" id="smallConditions"> <span id="lSmallConditions"><span data-label="lSmallConditions">Governing required wall and other UG-36(c)(3) conditions verified</span></span></label>
+    </div>
+    <div class="row">
+      <input id="weldCorr" type="checkbox" style="width:auto">
+      <span id="lWeldCorr">Attachment weld corrosion or erosion exceeds corrosion allowance</span>
+    </div>
+    <button class="go" id="go" type="button">Run Nozzle Reinforcement Screening</button>
+    <p class="fine" id="fine" style="margin-top:10px;"><span data-label="workedExample">Default example: available area is 24.7% of required area. The neck has 4.57 times the required hoop wall. Pad cases require actual weld dimensions and a separate weld strength analysis.</span></p>
+  </section>
+
+  <section>
+    <h3 id="hOut">Screening Results</h3>
+    <div id="out" class="fine">Calculating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Governing Code Reminders</strong>
+      <ul id="notesList">
+        <li><b>Para. 2C.3.4.2:</b> Nozzle external loads are not included. If piping loads are significant, run a stress analysis (screen per ASME VIII-2 Para. 4.5.15).</li>
+        <li><b>Para. 4.4.3.3:</b> Reinforcement uses average thickness less future corrosion, while the minimum single UT reading must still satisfy its own limit.</li>
+        <li><b>API 510 Para. 5.5.4.1.2:</b> Reinforcing pad weep holes should normally remain open to show leakage and prevent pressure buildup behind the pad.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Screening aid only. Verify all inputs against API 579-1 (2021), ASME VIII-1 (2025), and API 510 (2022).</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.NozzleCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  function evaluateNozzle(inp) {
+    var required = ["D", "P", "tNom", "tAvg", "S", "E", "C", "dNom", "tnAvg"];
+    if (!inp || typeof inp !== "object" || required.some(function (key) {
+      return inp[key] == null || (typeof inp[key] === "string" && inp[key].trim() === "");
+    })) return { ok: false, error: "Complete all required numeric inputs." };
+    // All internal calculations in SI (mm, MPa, mm/yr)
+    var D = Number(inp.D);
+    var P = Number(inp.P);
+    var tNom = Number(inp.tNom);
+    var tAvg = Number(inp.tAvg);
+    var S = Number(inp.S);
+    var E = Number(inp.E);
+    var C = Number(inp.C);
+    var CR = Number(inp.CR ?? 0);
+    var dNom = Number(inp.dNom);
+    var tnAvg = Number(inp.tnAvg);
+    var wn = Number(inp.wn ?? 0);
+    var te = Number(inp.te ?? 0);
+    var Dp = Number(inp.Dp ?? 0);
+    var wp = Number(inp.wp ?? 0);
+    var Lcap = inp.Lcap === "" || inp.Lcap == null ? null : Number(inp.Lcap);
+    var weldCorr = Boolean(inp.weldCorr);
+
+    if (![D, P, tNom, tAvg, S, E, C, CR, dNom, tnAvg, wn, te, Dp, wp].every(Number.isFinite) ||
+        !(D > 0 && P > 0 && tNom > 0 && tAvg > 0 && S > 0 && E > 0 && E <= 1 &&
+          dNom > 0 && tnAvg > 0 && C >= 0 && CR >= 0 && wn >= 0 && te >= 0 && Dp >= 0 && wp >= 0) ||
+        (Lcap !== null && !(Number.isFinite(Lcap) && Lcap > 0))) {
+      return { ok: false, error: "Enter finite positive dimensions and loads, nonnegative allowances and weld sizes, and an efficiency from above zero through one." };
+    }
+
+    var tc = tAvg - C;
+    var tn = tnAvg - C;
+    var dCorr = dNom + 2 * C;
+    if (tc <= 0 || tn <= 0) {
+      return { ok: false, error: "Corroded shell thickness or corroded nozzle neck thickness is zero or negative." };
+    }
+
+    // 1. Para. 2C.3.4.2 cylindrical opening limit
+    var maxOpening = D <= 1524 ? Math.min(D / 2, 508) : Math.min(D / 3, 1016);
+    var sizePass = dCorr <= maxOpening;
+    if ((te > 0 && Dp <= dCorr + 2 * tn) || (te === 0 && (Dp > 0 || wp > 0))) {
+      return { ok: false, error: "Supply a positive pad thickness and an outside diameter greater than the nozzle outside diameter, or clear the pad dimensions." };
+    }
+
+    // 2. Shell and nozzle required thicknesses (UG-27 / API 579 2C.3.1, cylindrical)
+    var R = D / 2;
+    var denomShell = S * E - 0.6 * P;
+    var denomNeck = S * 1.0 - 0.6 * P;
+    if (P > 0.385 * S * E) {
+      return { ok: false, error: "Pressure exceeds the UG-27 hoop screening limit for the entered shell efficiency." };
+    }
+    var tr = (P * R) / denomShell;
+    var trn = (P * (dCorr / 2)) / denomNeck;
+
+    var shellPass = tc >= tr;
+    var neckPass = tn >= trn;
+    var neckRatio = tn / trn;
+
+    // 3. UG-36(c)(3) small opening exemption screening (welded)
+    var trArea = P * R / denomNeck;
+    var smallLimit = tr <= 10.0 ? 89.0 : 60.0;
+    var smallExempt = dCorr <= smallLimit && inp.smallConditions === true;
+
+    // 4. Figure 4.13 Reinforcement Zone dimensions (using furnished/measured thicknesses)
+    var tFurn = tNom;
+    var Lv = Math.max(dCorr, dCorr / 2 + tnAvg + tFurn);
+    var Lno = Math.min(2.5 * tFurn, 2.5 * tnAvg + te);
+    var Lni = Math.min(2.5 * tFurn, 2.5 * tnAvg);
+    var LH = Lcap !== null ? Math.min(Lcap, Lv) : Lv;
+    var Lvo = Lcap !== null ? Math.min(Lcap, Lno) : Lno;
+    var Lvi = Lcap !== null ? Math.min(Lcap, Lni) : Lni;
+
+    // 5. Illustrative API 579 Para. 2C.3.4.2 / UG-37 Area Replacement (set-in, F = 1, E1 = 1, fr = 1)
+    var F = 1.0;
+    var E1 = 1.0;
+    var Ar = dCorr * trArea * F;
+    var spareShell = Math.max(0, E1 * tc - F * trArea);
+    var A1 = Math.max(dCorr * spareShell, 2 * (tc + tn) * spareShell);
+
+    var hasPad = te > 0 && Dp > (dCorr + 2 * tn);
+    var A2 = 0;
+    if (hasPad) {
+      A2 = Math.min(5 * (tn - trn) * tc, 2 * (tn - trn) * (2.5 * tn + te));
+    } else {
+      A2 = Math.min(5 * (tn - trn) * tc, 5 * (tn - trn) * tn);
+    }
+    if (A2 < 0) A2 = 0;
+
+    var A41 = wn > 0 ? wn * wn : 0;
+    var A42 = hasPad ? wp * wp : 0;
+    var A5 = hasPad ? (Dp - dCorr - 2 * tn) * te : 0;
+    var Aavail = A1 + A2 + A41 + A42 + A5;
+    var areaRatio = Ar > 0 ? Aavail / Ar : 1;
+    var areaPass = sizePass && (smallExempt || (Aavail >= Ar));
+
+    // 6. Remaining life based on shell wall margin and neck wall margin
+    var remLifeShell = CR > 0 ? Math.max(0, (tAvg - tr) / CR) : null;
+    var remLifeNeck = CR > 0 ? Math.max(0, (tnAvg - trn) / CR) : null;
+
+    // 7. Weld strength trigger (Para. 2C.3.4.3)
+    var weldStrengthReq = hasPad || weldCorr;
+
+    return {
+      ok: true,
+      tc: tc,
+      tn: tn,
+      dCorr: dCorr,
+      maxOpening: maxOpening,
+      sizePass: sizePass,
+      tr: tr,
+      trArea: trArea,
+      trn: trn,
+      shellPass: shellPass,
+      neckPass: neckPass,
+      neckRatio: neckRatio,
+      smallLimit: smallLimit,
+      smallExempt: smallExempt,
+      Lv: Lv, Lno: Lno, Lni: Lni,
+      cappedZone: Lcap !== null,
+      LH: LH, Lvo: Lvo, Lvi: Lvi,
+      Ar: Ar, A1: A1, A2: A2, A41: A41, A42: A42, A5: A5,
+      Aavail: Aavail, areaRatio: areaRatio, areaPass: areaPass,
+      hasPad: hasPad,
+      weldStrengthReq: weldStrengthReq,
+      remLifeShell: remLifeShell,
+      remLifeNeck: remLifeNeck
+    };
+  }
+  return { evaluateNozzle: evaluateNozzle };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+  var MM_PER_IN = 25.4;
+  var MPA_PER_PSI = 0.006894757;
+
+  var i18n = {
+    en: {
+      title: "Nozzle Opening Reinforcement Screening Calculator",
+      subtitle: "API 579-1 (2021) Para. 2C.3.4, Figure 4.13, ASME VIII-1 (2025) UG-36(c)(3) and UG-37, API 510 (2022) Para. 5.5.4.1.2.",
+      hInputs: "Shell, Nozzle, and Pad Inputs",
+      sShell: "Cylindrical Shell Parameters",
+      sNozzle: "Nozzle and Optional Reinforcing Pad",
+      lWeldCorr: "Attachment weld corrosion or erosion exceeds corrosion allowance",
+      go: "Run Nozzle Reinforcement Screening",
+      hOut: "Screening Results",
+      notesTitle: "Governing Code Reminders",
+      notes: [
+        "<b>Para. 2C.3.4.2:</b> Nozzle external loads are not included. If piping loads are significant, run a stress analysis (screen per ASME VIII-2 Para. 4.5.15).",
+        "Pressure-only hoop and area screen for a flush set-in nozzle with equal material allowables, F = 1, E₁ = 1 and no inward reinforcement credit. Use the applicable seamless-product allowables for the area check. Verify UG-45 neck requirements, minimum UT readings and weld strength separately.",
+        "<b>Para. 4.4.3.3:</b> Reinforcement uses average thickness less future corrosion, while the minimum single UT reading must still satisfy its own limit.",
+        "<b>API 510 Para. 5.5.4.1.2:</b> Reinforcing pad weep holes should normally remain open to show leakage and prevent pressure buildup behind the pad."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Screening aid only. Verify all inputs against API 579-1 (2021), ASME VIII-1 (2025), and API 510 (2022).",
+      langBtn: "العربية",
+      pass: "PASS", fail: "FAIL", req: "REQUIRED", exempt: "EXEMPT",
+      outside: "OUTSIDE SCOPE", uncapped: "Uncapped geometric limits. Enter L from Eq. 4.7 to obtain the Figure 4.13 averaging bounds.",
+      mSize: "Para. 2C.3.4.2 Opening Size Screen",
+      mNeck: "Nozzle Neck Hoop Wall Check",
+      mArea: "Opening Reinforcement Area",
+      mZone: "Figure 4.13 Thickness Averaging Zone",
+      mWeld: "Para. 2C.3.4.3 Weld Strength Analysis",
+      mWeep: "API 510 Para. 5.5.4.1.2 Weep Hole Note",
+      weepPad: "Reinforcing pad present: weep hole must normally remain open for leak detection and to prevent pressure buildup behind the pad.",
+      weepNoPad: "No reinforcing pad modeled. If a pad exists in the field, record Dp, te, and confirm the weep hole is open.",
+      weldReqMsg: "Mandatory: reinforcing pad present or attachment weld loss exceeds corrosion allowance. Use corroded weld sizes.",
+      weldExMsg: "Exempt per UW-15(b)(1) for weld strength only (no pad and weld loss within allowance). Opening area check still applies."
+    },
+    ar: {
+      outside: "خارج النطاق", uncapped: "هذه حدود هندسية أولية. أدخل L من المعادلة 4.7 لحساب حدود الشكل 4.13.",
+      title: "حاسبة فحص تدعيم فتحات الوصلات (API 579-1)",
+      subtitle: "API 579-1 (2021) البند 2C.3.4 والشكل 4.13، ASME VIII-1 (2025) UG-36(c)(3) و UG-37، API 510 (2022) البند 5.5.4.1.2.",
+      hInputs: "مدخلات البدن والوصلة ولوح التدعيم",
+      sShell: "معاملات البدن الأسطواني",
+      sNozzle: "الوصلة ولوح التدعيم (اختياري)",
+      lWeldCorr: "تآكل أو نحر لحامات التثبيت يتجاوز سماح التآكل",
+      go: "تشغيل فحص تدعيم الفتحة",
+      hOut: "نتائج الفحص الهندسي",
+      notesTitle: "تذكيرات الكود الحاكمة",
+      notes: [
+        "فحص محيطي وتدعيم بالضغط فقط لوصلة مدخلة دون بروز داخلي وبإجهادات مسموح بها متساوية، مع F = 1 و E₁ = 1. افحص UG-45 ومقاومة اللحام بصورة مستقلة.",
+        "<b>البند 2C.3.4.2:</b> لا يشمل الأحمال الخارجية على الوصلة. عند وجود أحمال مواسير مؤثرة يلزم تحليل إجهادات وفق ASME VIII-2 البند 4.5.15.",
+        "<b>البند 4.4.3.3:</b> يعتمد فحص التدعيم على متوسط السماكة مطروحاً منه التآكل المستقبلي، مع التحقق المستقل من أقل قراءة موضعية.",
+        "<b>API 510 البند 5.5.4.1.2:</b> يجب إبقاء فتحات التنفيس (Weep Holes) في ألواح التدعيم مفتوحة عادةً لكشف التسريب ومنع انحباس الضغط."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة فحص مبدئي فقط. راجع جميع المدخلات مقابل API 579-1 (2021) و ASME VIII-1 (2025) و API 510 (2022).",
+      langBtn: "English",
+      pass: "ناجح", fail: "راسب", req: "مطلوب", exempt: "معفى",
+      mSize: "فحص حجم الفتحة (البند 2C.3.4.2)",
+      mNeck: "فحص سماكة عنق الوصلة",
+      mArea: "فحص مساحة التدعيم للفتحة",
+      mZone: "حدود منطقة القياس (الشكل 4.13)",
+      mWeld: "تحليل مقاومة اللحام (البند 2C.3.4.3)",
+      mWeep: "تذكير فتحة التنفيس (API 510 5.5.4.1.2)",
+      weepPad: "يوجد لوح تدعيم: يجب بقاء فتحة التنفيس مفتوحة عادةً لإظهار التسريب ومنع تراكم الضغط خلف اللوح.",
+      weepNoPad: "لا يوجد لوح تدعيم في المدخلات. إذا وُجد لوح ميدانياً، سجل القطر الخارجي والسماكة وتأكد من خلو فتحة التنفيس.",
+      weldReqMsg: "إلزامي: وجود لوح تدعيم أو تجاوز تآكل اللحام لسماح التآكل. استخدم أبعاد اللحام المتآكلة.",
+      weldExMsg: "ينطبق إعفاء مقاومة اللحام وفق UW-15(b)(1) عند عدم وجود لوح تدعيم وعدم تجاوز فقد اللحام لسماح التآكل. قيّم مساحة التدعيم بصورة مستقلة."
+    }
+  };
+
+  function getSiInputs() {
+    var lf = state.unit === "SI" ? 1 : MM_PER_IN;
+    var pf = state.unit === "SI" ? 1 : MPA_PER_PSI;
+    function v(id) { var x = document.getElementById(id).value; return x === "" ? NaN : Number(x); }
+    return {
+      D: v("D") * lf,
+      P: v("P") * pf,
+      tNom: v("tNom") * lf,
+      tAvg: v("tAvg") * lf,
+      S: v("S") * pf,
+      E: v("E"),
+      C: v("C") * lf,
+      CR: (v("CR") || 0) * lf,
+      dNom: v("dNom") * lf,
+      tnAvg: v("tnAvg") * lf,
+      wn: (v("wn") || 0) * lf,
+      wp: (v("wp") || 0) * lf,
+      smallConditions: document.getElementById("smallConditions").checked,
+      te: (v("te") || 0) * lf,
+      Dp: (v("Dp") || 0) * lf,
+      Lcap: document.getElementById("Lcap").value === "" ? "" : v("Lcap") * lf,
+      weldCorr: document.getElementById("weldCorr").checked
+    };
+  }
+
+  var unitHistory = new WeakMap();
+  function convertField(field, converted) {
+    if (field.value === "") return;
+    var previous = unitHistory.get(field);
+    var next = previous && previous.converted === field.value
+      ? previous.original : String(converted);
+    unitHistory.set(field, { original: field.value, converted: next });
+    field.value = next;
+  }
+
+  function convertInputs(toUnit) {
+    var lf = toUnit === "USC" ? (1 / MM_PER_IN) : MM_PER_IN;
+    var pf = toUnit === "USC" ? (1 / MPA_PER_PSI) : MPA_PER_PSI;
+    ["D", "tNom", "tAvg", "C", "CR", "dNom", "tnAvg", "wn", "te", "Dp", "wp", "Lcap"].forEach(function (id) {
+      var el = document.getElementById(id);
+      convertField(el, (Number(el.value) * lf));
+    });
+    ["P", "S"].forEach(function (id) {
+      var el = document.getElementById(id);
+      convertField(el, (Number(el.value) * pf));
+    });
+  }
+
+  function fLen(mm) { return state.unit === "SI" ? mm.toFixed(2) + " mm" : (mm / MM_PER_IN).toFixed(3) + " in."; }
+  function fArea(mm2) { return state.unit === "SI" ? mm2.toFixed(1) + " mm²" : (mm2 / (MM_PER_IN * MM_PER_IN)).toFixed(3) + " in.²"; }
+
+  var resultArabic = [
+  [
+    "UG-36(c)(3) size limit: ",
+    "حد المقاس وفق UG-36(c)(3): "
+  ],
+  [
+    " (Reinforcement check required)",
+    " (يلزم تقييم التدعيم)"
+  ],
+  [
+    "Shell t<sub>c</sub> = ",
+    "سماكة البدن الصافية = "
+  ],
+  [
+    "vs t<sub>r</sub> = ",
+    "مقابل السماكة المطلوبة = "
+  ],
+  [
+    "A1 (Shell)",
+    "A₁ (البدن)"
+  ],
+  [
+    "A2 (Neck)",
+    "A₂ (العنق)"
+  ],
+  [
+    "A41+A42 (Welds)",
+    "A₄₁ + A₄₂ (اللحام)"
+  ],
+  [
+    "A5 (Pad)",
+    "A₅ (لوح التدعيم)"
+  ],
+  [
+    "Horizontal (L<sub>H</sub> each side)",
+    "أفقياً (L<sub>H</sub> لكل جانب)"
+  ],
+  [
+    "Outward (L<sub>vo</sub>)",
+    "خارجياً (L<sub>vo</sub>)"
+  ],
+  [
+    "Inward (L<sub>vi</sub>)",
+    "داخلياً (L<sub>vi</sub>)"
+  ],
+  [
+    "Shell hoop wall to limit ≈ ",
+    "المدة المقدّرة لبلوغ حد السماكة المحيطية ≈ "
+  ],
+  [
+    " yr",
+    " سنة"
+  ],
+  [
+    "FIG. 4.13",
+    "الشكل 4.13"
+  ],
+  [
+    "ERROR",
+    "خطأ"
+  ],
+  [
+    " vs. ",
+    " مقابل "
+  ],
+  [
+    " vs ",
+    " مقابل "
+  ]
+];
+  function localizedResult(markup) {
+    if (state.lang !== "ar") return markup;
+    return resultArabic.reduce(function (result, pair) {
+      return result.split(pair[0]).join(pair[1]);
+    }, markup);
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    var res = window.NozzleCalc.evaluateNozzle(getSiInputs());
+    var out = document.getElementById("out");
+    if (!res.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + (state.lang === "ar" ? "خطأ" : "ERROR") + '</span><p class="fine">' + (state.lang === "ar" ? "تحقق من المدخلات ونطاق التطبيق." : res.error) + '</p></div>';
+      return;
+    }
+    var pct = Math.min(100, Math.round(res.areaRatio * 100));
+    var html = '';
+    html += '<div class="metric"><div class="metric-top"><span>' + t.mSize + '</span><span class="pill ' + (res.sizePass ? 'ok' : 'bad') + '">' + (res.sizePass ? t.pass : t.outside) + '</span></div>';
+    html += '<b>d = ' + fLen(res.dCorr) + ' vs. ' + fLen(res.maxOpening) + '</b>';
+    html += '<div class="fine">UG-36(c)(3) size limit: ' + fLen(res.smallLimit) + (res.smallExempt ? ' (' + t.exempt + ')' : ' (Reinforcement check required)') + '</div></div>';
+
+    html += '<div class="metric"><div class="metric-top"><span>' + t.mNeck + '</span><span class="pill ' + (res.neckPass ? 'ok' : 'bad') + '">' + (res.neckPass ? t.pass : t.fail) + '</span></div>';
+    html += '<b>' + fLen(res.tn) + ' vs ' + fLen(res.trn) + ' (' + res.neckRatio.toFixed(2) + '×)</b>';
+    html += '<div class="fine">Shell t<sub>c</sub> = ' + fLen(res.tc) + ' vs t<sub>r</sub> = ' + fLen(res.tr) + ' (' + (res.shellPass ? t.pass : t.fail) + ')' + (res.remLifeShell !== null ? ' | Shell hoop wall to limit ≈ ' + res.remLifeShell.toFixed(1) + ' yr' : '') + '</div></div>';
+
+    html += '<div class="metric"><div class="metric-top"><span>' + t.mArea + '</span><span class="pill ' + (res.areaPass ? 'ok' : 'bad') + '">' + (res.smallExempt && res.sizePass ? t.exempt : !res.sizePass ? t.outside : res.areaPass ? t.pass : t.fail) + '</span></div>';
+    html += '<b>' + fArea(res.Aavail) + ' vs ' + fArea(res.Ar) + ' (' + (res.areaRatio * 100).toFixed(1) + '%)</b>';
+    html += '<div class="barline ' + (res.areaPass ? '' : 'bad') + '"><span style="width:' + pct + '%"></span></div>';
+    html += '<table class="mini"><tr><th>A1 (Shell)</th><th>A2 (Neck)</th><th>A41+A42 (Welds)</th><th>A5 (Pad)</th></tr>';
+    html += '<tr><td>' + fArea(res.A1) + '</td><td>' + fArea(res.A2) + '</td><td>' + fArea(res.A41 + res.A42) + '</td><td>' + fArea(res.A5) + '</td></tr></table></div>';
+
+    html += '<div class="metric"><div class="metric-top"><span>' + t.mZone + '</span><span class="pill warn">FIG. 4.13</span></div>';
+    if (!res.cappedZone) html += '<div class="fine">' + t.uncapped + '</div>';
+    html += '<table class="mini"><tr><th>Horizontal (L<sub>H</sub> each side)</th><th>Outward (L<sub>vo</sub>)</th><th>Inward (L<sub>vi</sub>)</th></tr>';
+    html += '<tr><td><b>' + fLen(res.LH) + '</b></td><td><b>' + fLen(res.Lvo) + '</b></td><td><b>' + fLen(res.Lvi) + '</b></td></tr></table></div>';
+
+    html += '<div class="metric"><div class="metric-top"><span>' + t.mWeld + '</span><span class="pill ' + (res.weldStrengthReq ? 'warn' : 'ok') + '">' + (res.weldStrengthReq ? t.req : t.exempt) + '</span></div>';
+    html += '<div class="fine">' + (res.weldStrengthReq ? t.weldReqMsg : t.weldExMsg) + '</div></div>';
+
+    html += '<div class="metric"><div class="metric-top"><span>' + t.mWeep + '</span><span class="pill warn">API 510</span></div>';
+    html += '<div class="fine">' + (res.hasPad ? t.weepPad : t.weepNoPad) + '</div></div>';
+
+    out.innerHTML = localizedResult(html);
+  }
+
+  var labelArabic = {
+  "workedExample": "في المثال الافتراضي، مساحة التدعيم المتاحة 24.7% من المطلوبة، وسماكة العنق 4.57 أضعاف السماكة المحيطية المطلوبة. تتطلب حالات لوح التدعيم أبعاد اللحام الفعلية وفحص مقاومته بصورة مستقلة.",
+  "lD": "القطر الداخلي للبدن بعد التآكل D",
+  "lP": "ضغط التصميم P",
+  "lTnom": "السماكة الاسمية للبدن",
+  "lTavg": "متوسط سماكة البدن المقاسة",
+  "lS": "الإجهاد المسموح به S",
+  "lE": "كفاءة وصلة البدن E",
+  "lC": "سماح التآكل المستقبلي C",
+  "lCR": "معدل التآكل",
+  "ld": "القطر الداخلي للوصلة قبل التآكل المستقبلي",
+  "ltn": "متوسط سماكة عنق الوصلة",
+  "lwn": "الضلع المتبقي للحام جهة الوصلة",
+  "lLcap": "حد طول المتوسط L من المعادلة 4.7 (اختياري)",
+  "lte": "سماكة لوح التدعيم",
+  "lDp": "القطر الخارجي للوح التدعيم",
+  "lwp": "الضلع المتبقي للحام اللوح بالبدن",
+  "lSmallConditions": "تم التحقق من السماكة المطلوبة الحاكمة وبقية شروط UG-36(c)(3)"
+};
+  var labels = Array.from(document.querySelectorAll("[data-label]"), function (el) {
+    return { el: el, english: el.innerHTML };
+  });
+  function applyLabels() {
+    labels.forEach(function (item) {
+      if (state.lang === "ar") item.el.textContent = labelArabic[item.el.dataset.label];
+      else item.el.innerHTML = item.english;
+    });
+  }
+
+  function applyLang() {
+    var t = i18n[state.lang];
+    applyLabels();
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    document.getElementById("title").textContent = t.title;
+    document.getElementById("subtitle").textContent = t.subtitle;
+    document.getElementById("hInputs").textContent = t.hInputs;
+    document.getElementById("sShell").textContent = t.sShell;
+    document.getElementById("sNozzle").textContent = t.sNozzle;
+    document.getElementById("lWeldCorr").textContent = t.lWeldCorr;
+    document.getElementById("go").textContent = t.go;
+    document.getElementById("hOut").textContent = t.hOut;
+    document.getElementById("notesTitle").textContent = t.notesTitle;
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    document.getElementById("footLeft").textContent = t.footLeft;
+    document.getElementById("footRight").textContent = t.footRight;
+    document.getElementById("langBtn").textContent = t.langBtn;
+    render();
+  }
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+    this.textContent = next === "SI" ? "SI (mm, MPa)" : "USC (in., psi)";
+    var uLen = next === "SI" ? "mm" : "in.";
+    var uPres = next === "SI" ? "MPa" : "psi";
+    var uRate = next === "SI" ? "mm/yr" : "in./yr";
+    document.querySelectorAll(".uLen").forEach(function (el) { el.textContent = uLen; });
+    document.querySelectorAll(".uPres").forEach(function (el) { el.textContent = uPres; });
+    document.querySelectorAll(".uRate").forEach(function (el) { el.textContent = uRate; });
+    render();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input").forEach(function (el) { el.addEventListener("input", render); el.addEventListener("change", render); });
+  applyLang();
+}
+</script>
+</body>
+</html>

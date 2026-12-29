@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASME PCC-2 Flange Strength, Rigidity, and Split-Ring Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.26rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  .row { display: flex; gap: 14px; align-items: center; margin-top: 10px; font-size: 0.86rem; flex-wrap: wrap; }
+  .row label.chk { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--text); font-weight: 500; cursor: pointer; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.82rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.14rem; color: var(--navy); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  table.mini { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.83rem; }
+  table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2, .grid3 { grid-template-columns: 1fr; } }
+  input[type="number"] { direction: ltr; text-align: start; }
+  .mini th, .mini td { text-align: start; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">Flange Refinishing, Strength, Rigidity, and Split-Ring Calculator</h1>
+      <p id="subtitle">ASME PCC-2-2022 Article 305, ASME VIII-1 (2025) Appendix 2 and Appendix 46, ASME VIII-2 (2025) Para. 4.16.7 and 4.16.8.</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (mm, MPa, °C)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Flange Machining, Service, Stress, and Repair Inputs</h3>
+
+    <div class="subhead" id="sCut">1. Raised Face and Machining Trigger (PCC-2 305-3)</div>
+    <div class="grid2">
+      <div><label id="lRf"><span data-label="lRf">Existing raised face height</span> (<span class="uLen">mm</span>)</label><input id="rfHeight" type="number" step="any" value="1.6"></div>
+      <div><label id="lCut"><span data-label="lCut">Planned machining cut depth</span> (<span class="uLen">mm</span>)</label><input id="cutDepth" type="number" step="any" value="2.2"></div>
+      <div><label id="lRingCompliance" for="ringCompliance"><span data-label="lRingCompliance">Remaining ring and hub dimensions</span></label>
+        <select id="ringCompliance">
+          <option data-label="opt_unknown" value="unknown">Not verified</option>
+          <option data-label="opt_within" value="within">Meet design less original allowance and applicable standard</option>
+          <option data-label="opt_below" value="below">Below design less original allowance or applicable standard</option>
+        </select></div>
+    </div>
+
+    <div class="subhead" id="sSvc">2. Flange Type and Service Conditions</div>
+    <div class="grid2">
+      <div>
+        <label id="lType"><span data-label="lType">Flange type</span></label>
+        <select id="flangeType">
+          <option data-label="opt_integral" value="integral">Integral hubbed flange (KR = 0.3)</option>
+          <option data-label="opt_loose_hub" value="loose_hub">Loose flange with hub (KR = 0.2)</option>
+          <option data-label="opt_loose_nohub" value="loose_nohub">Loose flange without hub (KR = 0.2)</option>
+        </select>
+      </div>
+      <div><label id="lP"><span data-label="lP">Design pressure</span> (<span class="uPresK">kPa</span>)</label><input id="P" type="number" step="any" value="1400"></div>
+      <div><label id="lT"><span data-label="lT">Design temperature</span> (<span class="uTemp">°C</span>)</label><input id="T" type="number" step="any" value="210"></div>
+      <div><label id="lTmin" for="Tmin"><span data-label="lTmin">Minimum design temperature</span> (<span class="uTemp">°C</span>)</label><input id="Tmin" type="number" step="any" value="-20"></div>
+      <div><label id="lJ"><span data-label="lJ">Calculated rigidity index J</span></label><input id="J" type="number" step="0.01" value="1.18"></div>
+    </div>
+    <div class="row">
+      <label class="chk"><input id="lethal" type="checkbox" style="width:auto"> <span id="lLethal">Lethal service</span></label>
+      <label class="chk"><input id="flammable" type="checkbox" style="width:auto"> <span id="lFlammable">Flammable service</span></label>
+      <label class="chk"><input id="serviceExperience" type="checkbox" style="width:auto"> <span id="lExperience"><span data-label="lExperience">Successful service documented for this geometry and service</span></span></label>
+      <label class="chk"><input id="weldedNeck" type="checkbox" checked style="width:auto"> <span id="lWeldedNeck"><span data-label="lWeldedNeck">Integral hub welded to neck, pipe, or shell</span></span></label>
+    </div>
+
+    <div class="subhead" id="sStress">3. Flange Stresses and Allowables (VIII-2 Table 4.16.9 and UG-23)</div>
+    <div class="grid3">
+      <div><label>S<sub>H</sub> (<span class="uStress">MPa</span>)</label><input id="SH" type="number" step="any" value="165"></div>
+      <div><label>S<sub>R</sub> (<span class="uStress">MPa</span>)</label><input id="SR" type="number" step="any" value="92"></div>
+      <div><label>S<sub>T</sub> (<span class="uStress">MPa</span>)</label><input id="ST" type="number" step="any" value="108"></div>
+    </div>
+    <div class="grid2">
+      <div><label id="lSf"><span data-label="lSf">Flange allowable stress S<sub>f</sub></span> (<span class="uStress">MPa</span>)</label><input id="Sf" type="number" step="any" value="138"></div>
+      <div><label id="lSn"><span data-label="lSn">Neck, pipe, or shell allowable S<sub>n</sub></span> (<span class="uStress">MPa</span>)</label><input id="Sn" type="number" step="any" value="118"></div>
+    </div>
+
+    <div class="subhead" id="sRepair">4. Split Loose Ring Option (PCC-2 305-2.3 and VIII-2 4.16.8)</div>
+    <div class="grid2">
+      <div>
+        <label id="lSplit"><span data-label="lSplit">Split ring configuration</span></label>
+        <select id="splitOpt">
+          <option data-label="opt_none" value="none">None (evaluate existing flange)</option>
+          <option data-label="opt_single" value="single">1 split loose ring (200% total moment)</option>
+          <option data-label="opt_double" value="double">2 split rings, splits 90° apart (75% each)</option>
+        </select>
+      </div>
+      <div><label id="lMo"><span data-label="lMo">Total flange moment M<sub>o</sub></span> (<span class="uMom">kN·m</span>)</label><input id="Mo" type="number" step="any" value="45"></div>
+    </div>
+
+    <button class="go" id="go" type="button">Evaluate Flange Gates</button>
+    <p class="fine" id="fine" style="margin-top:10px;"><span data-label="workedExample">Default example: a 0.6 mm ring cut passes the entered stress case and fails rigidity (J = 1.18). Confirm remaining dimensions before deciding whether Para. 305-3.2 applies.</span></p>
+  </section>
+
+  <section>
+    <h3 id="hOut">Five-Gate Evaluation Results</h3>
+    <div id="out" class="fine">Calculating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Edition and Verification Notes</strong>
+      <ul id="notesList">
+        <li><b>ASME VIII-1 (2025) Table 2-1-1:</b> Routes flange equations to VIII-2 Para. 4.16.7, and retains Division 1 tensile allowables under UG-23. Appendix 46 gives the compressive stress exception.</li>
+        <li><b>ASME VIII-2 Para. 4.16.2.3:</b> Evaluate both corroded and uncorroded dimensions for bolt-up and operating conditions using the thinnest caliper reading around the ring.</li>
+        <li><b>PCC-2 Para. 305-5 and 305-6:</b> Pre-weld NDE before buildup, code PWHT before finish machining, final MT or PT of machined face, dimensional check, and joint leak test.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Screening aid only. Verify all inputs against ASME PCC-2-2022 and ASME BPVC Section VIII (2025).</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.FlangeCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  function evaluateFlange(inp) {
+    var required = ["rfHeight", "cutDepth", "P", "T", "J", "SH", "SR", "ST", "Sf", "Sn", "Mo"];
+    if (!inp || typeof inp !== "object" || required.some(function (key) {
+      return inp[key] == null || (typeof inp[key] === "string" && inp[key].trim() === "");
+    })) return { ok: false, error: "Complete all required numeric inputs." };
+    // Internal units: mm, kPa, degC, MPa, kN*m
+    var rfHeight = Number(inp.rfHeight);
+    var cutDepth = Number(inp.cutDepth);
+    var flangeType = inp.flangeType || "integral";
+    var P = Number(inp.P);
+    var T = Number(inp.T);
+    var Tmin = inp.Tmin == null || inp.Tmin === "" ? null : Number(inp.Tmin);
+    var J = Number(inp.J);
+    var lethal = Boolean(inp.lethal);
+    var flammable = Boolean(inp.flammable);
+    var weldedNeck = Boolean(inp.weldedNeck);
+    var SH = Number(inp.SH);
+    var SR = Number(inp.SR);
+    var ST = Number(inp.ST);
+    var Sf = Number(inp.Sf);
+    var Sn = Number(inp.Sn);
+    var splitOpt = inp.splitOpt || "none";
+    var Mo = Number(inp.Mo);
+
+    var ringCompliance = inp.ringCompliance ?? "unknown";
+    if (!["integral", "loose_hub", "loose_nohub"].includes(flangeType) ||
+        !["none", "single", "double"].includes(splitOpt) ||
+        !["unknown", "within", "below"].includes(ringCompliance) ||
+        ![rfHeight, cutDepth, P, T, J, SH, SR, ST, Sf, Sn, Mo].every(Number.isFinite) ||
+        (Tmin !== null && !(Number.isFinite(Tmin) && Tmin >= -273.15 && Tmin <= T)) ||
+        !(P >= 0 && T >= -273.15 && rfHeight >= 0 && cutDepth >= 0 && Sf > 0 && Sn > 0 && J >= 0 && Mo >= 0)) {
+      return { ok: false, error: "Enter finite numbers. Allowable stresses must be positive, and dimensions, pressure, J and moment must be nonnegative." };
+    }
+
+    // 1. PCC-2 305-3.1 and 305-3.2 trigger
+    var remRF = rfHeight - cutDepth;
+    var cutIntoRing = Math.max(0, cutDepth - rfHeight);
+    var rfAcceptable = remRF >= 0.8 - 1e-10;
+    var evalRequired = cutIntoRing > 0 && ringCompliance === "below";
+    var dimensionsUnknown = cutIntoRing > 0 && ringCompliance === "unknown";
+
+    // 2. Strength checks (ASME VIII-2 Table 4.16.9)
+    var avgHR = 0.5 * (SH + SR);
+    var avgHT = 0.5 * (SH + ST);
+    var limSH_Sf = 1.5 * Sf;
+    var limSH_Sn = 2.5 * Sn;
+
+    var checks = [];
+    if (flangeType === "loose_nohub") {
+      checks.push({ name: "ST ≤ Sf", val: ST, lim: Sf, pass: ST <= Sf });
+    } else {
+      checks.push({ name: "SH ≤ 1.5 Sf", val: SH, lim: limSH_Sf, pass: SH <= limSH_Sf });
+      if (flangeType === "integral" && weldedNeck) {
+        checks.push({ name: "SH ≤ 2.5 Sn", val: SH, lim: limSH_Sn, pass: SH <= limSH_Sn });
+      }
+      checks.push({ name: "SR ≤ Sf", val: SR, lim: Sf, pass: SR <= Sf });
+      checks.push({ name: "ST ≤ Sf", val: ST, lim: Sf, pass: ST <= Sf });
+      checks.push({ name: "0.5(SH + SR) ≤ Sf", val: avgHR, lim: Sf, pass: avgHR <= Sf });
+      checks.push({ name: "0.5(SH + ST) ≤ Sf", val: avgHT, lim: Sf, pass: avgHT <= Sf });
+    }
+    var strengthPass = checks.every(function (c) { return c.pass; });
+
+    // 3. Rigidity and service-experience exemption (VIII-1 App 2 Para. 2-1(a)(8) and VIII-2 Table 4.16.10)
+    var KR = flangeType === "integral" ? 0.3 : 0.2;
+    var rigidityPass = J <= 1.0;
+    var tempExempt = Tmin !== null && Tmin >= -29 && T <= 186;
+    var presExempt = (P <= 1035);
+    var serviceEligible = !lethal && !flammable && tempExempt && presExempt;
+    var serviceExempt = serviceEligible && inp.serviceExperience === true;
+
+    // 4. Split loose ring sizing (VIII-2 Para. 4.16.8)
+    var splitMomentFactor = 0;
+    var splitDesignMoment = 0;
+    var splitRigidityNA = false;
+    if (splitOpt === "single") {
+      splitMomentFactor = 2.0;
+      splitDesignMoment = 2.0 * Mo;
+      splitRigidityNA = true;
+    } else if (splitOpt === "double") {
+      splitMomentFactor = 0.75;
+      splitDesignMoment = 0.75 * Mo;
+      splitRigidityNA = true;
+    }
+
+    return {
+      ok: true,
+      remRF: remRF,
+      cutIntoRing: cutIntoRing,
+      rfAcceptable: rfAcceptable,
+      evalRequired: evalRequired,
+      dimensionsUnknown: dimensionsUnknown,
+      checks: checks,
+      strengthPass: strengthPass,
+      KR: KR,
+      J: J,
+      rigidityPass: rigidityPass,
+      serviceExempt: serviceExempt,
+      serviceEligible: serviceEligible,
+      tempExempt: tempExempt,
+      presExempt: presExempt,
+      splitOpt: splitOpt,
+      splitMomentFactor: splitMomentFactor,
+      splitDesignMoment: splitDesignMoment,
+      splitRigidityNA: splitRigidityNA
+    };
+  }
+  return { evaluateFlange: evaluateFlange };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+  var MM_PER_IN = 25.4;
+  var KPA_PER_PSI = 6.894757;
+  var MPA_PER_PSI = 0.006894757;
+  var KNM_PER_KIPFT = 1.355818;
+
+  var i18n = {
+    en: {
+      caseScope: "Enter one load and dimensional case at a time. Repeat for operation and gasket seating, using corroded and uncorroded dimensions and the corresponding allowables.",
+      verifyDim: "VERIFY DIMENSIONS",
+      faceLow: "FACE BELOW MINIMUM",
+      evalMsg: "Para. 305-3.2 requires an engineering evaluation.",
+      dimMsg: "Check the remaining dimensions against both applicable limits before deciding whether Para. 305-3.2 applies.",
+      faceMsg: "The raised-face height screen is not satisfied.",
+      finishMsg: "Verify finish and flatness under Para. 305-3.3.",
+      exemptExp: "DOCUMENTED SERVICE",
+      needExp: "Successful comparable service must be documented",
+      noExp: "Outside the service window",
+
+      title: "Flange Refinishing, Strength, Rigidity, and Split-Ring Calculator",
+      subtitle: "ASME PCC-2-2022 Article 305, ASME VIII-1 (2025) Appendix 2 and Appendix 46, ASME VIII-2 (2025) Para. 4.16.7 and 4.16.8.",
+      hInputs: "Flange Machining, Service, Stress, and Repair Inputs",
+      sCut: "1. Raised Face and Machining Trigger (PCC-2 305-3)",
+      sSvc: "2. Flange Type and Service Conditions",
+      sStress: "3. Flange Stresses and Allowables (VIII-2 Table 4.16.9 and UG-23)",
+      sRepair: "4. Split Loose Ring Option (PCC-2 305-2.3 and VIII-2 4.16.8)",
+      lLethal: "Lethal service",
+      lFlammable: "Flammable service",
+      lWeldedNeck: "Integral hub welded to neck, pipe, or shell",
+      go: "Evaluate Flange Gates",
+      hOut: "Five-Gate Evaluation Results",
+      notesTitle: "Edition and Verification Notes",
+      notes: [
+        "<b>ASME VIII-1 (2025) Table 2-1-1:</b> Routes flange equations to VIII-2 Para. 4.16.7, and retains Division 1 tensile allowables under UG-23. Appendix 46 gives the compressive stress exception.",
+        "<b>ASME VIII-2 Para. 4.16.2.3:</b> Evaluate both corroded and uncorroded dimensions for bolt-up and operating conditions using the thinnest caliper reading around the ring.",
+        "<b>PCC-2 Para. 305-5 and 305-6:</b> Pre-weld NDE before buildup, code PWHT before finish machining, final MT or PT of machined face, dimensional check, and joint leak test."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Screening aid only. Verify all inputs against ASME PCC-2-2022 and ASME BPVC Section VIII (2025).",
+      langBtn: "العربية",
+      pass: "PASS", fail: "FAIL", evalReq: "EVALUATION REQUIRED", okRF: "ACCEPTABLE RF",
+      mTrig: "Gate 1: PCC-2 Para. 305-3.1 and 305-3.2 Trigger",
+      mStr: "Gate 4A: Flange Stress Acceptance (Table 4.16.9)",
+      mRig: "Gate 4B: Rigidity Index J and Service Exemption",
+      mSplit: "Gate 5: Split Loose Ring Sizing (VIII-2 Para. 4.16.8)",
+      noSplit: "No split ring selected. If strength or rigidity fails, evaluate weld buildup (with PWHT and NDE) or a split loose ring per PCC-2 Para. 305-2.3."
+    },
+    ar: {
+      caseScope: "أدخل حالة واحدة في كل مرة. كرر الفحص للتشغيل وإجلاس الحشية، بالأبعاد المتآكلة وغير المتآكلة والإجهادات المسموح بها لكل حالة.",
+      verifyDim: "تحقق من الأبعاد",
+      faceLow: "ارتفاع الوجه دون الحد",
+      evalMsg: "يلزم تقييم هندسي وفق البند 305-3.2.",
+      dimMsg: "قارن الأبعاد المتبقية بالحدين قبل تحديد انطباق البند 305-3.2.",
+      faceMsg: "ارتفاع الوجه البارز أقل من الحد الأدنى.",
+      finishMsg: "تحقق من التشطيب والاستواء وفق البند 305-3.3.",
+      exemptExp: "خدمة موثقة",
+      needExp: "يلزم توثيق نجاح الخدمة في ظروف مماثلة",
+      noExp: "خارج نطاق شروط الخدمة",
+
+      title: "حاسبة تقييم مقاومة وصلابة الفلانشات وحلقات الإصلاح المنقسمة",
+      subtitle: "ASME PCC-2-2022 المادة 305، ASME VIII-1 (2025) الملحق 2 والملحق 46، ASME VIII-2 (2025) البندان 4.16.7 و 4.16.8.",
+      hInputs: "مدخلات الخراطة والخدمة والإجهادات والإصلاح",
+      sCut: "1. الوجه البارز وموجب التقييم (PCC-2 305-3)",
+      sSvc: "2. نوع الفلانشة وظروف التشغيل",
+      sStress: "3. إجهادات الفلانشة والحدود المسموحة (Table 4.16.9 and UG-23)",
+      sRepair: "4. خيار الحلقة السائبة المنقسمة (PCC-2 305-2.3 and VIII-2 4.16.8)",
+      lLethal: "خدمة سامة (Lethal)",
+      lFlammable: "خدمة قابلة للاشتعال",
+      lWeldedNeck: "عنق مدمج ملحوم بوصلة أو ماسورة أو بدن",
+      go: "تقييم بوابات الفلانشة",
+      hOut: "نتائج التقييم الهندسي",
+      notesTitle: "ملاحظات الإصدار والتحقق",
+      notes: [
+        "<b>ASME VIII-1 (2025) الجدول 2-1-1:</b> يحيل معادلات الفلانشات إلى VIII-2 البند 4.16.7، بينما يُبقي الملحق 46 الإجهادات المسموحة على UG-23.",
+        "<b>ASME VIII-2 البند 4.16.2.3:</b> يلزم إجراء الحسابات بالأبعاد المتآكلة وغير المتآكلة لحالتي الربط والتشغيل باستخدام أقل قراءة حول الحلقة.",
+        "<b>PCC-2 البندان 305-5 و 305-6:</b> فحص غير إتلافي قبل البناء باللحام، معالجة حرارية قبل الخراطة النهائية، فحص MT or PT للوجه، فحص أبعاد، واختبار تسريب."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة فحص مبدئي فقط. راجع جميع المدخلات مقابل ASME PCC-2-2022 و ASME Section VIII (2025).",
+      langBtn: "English",
+      pass: "ناجح", fail: "راسب", evalReq: "يلزم تقييم هندسي", okRF: "وجه بارز مقبول",
+      mTrig: "البوابة 1: موجب التقييم (PCC-2 305-3.1 and 305-3.2)",
+      mStr: "البوابة 4أ: حدود إجهادات الفلانشة (Table 4.16.9)",
+      mRig: "البوابة 4ب: معامل الصلابة J وإعفاء الخبرة التشغيلية",
+      mSplit: "البوابة 5: تصميم الحلقة المنقسمة (VIII-2 4.16.8)",
+      noSplit: "لم يتم اختيار حلقة منقسمة. عند فشل المقاومة أو الصلابة، قيّم البناء باللحام أو تركيب حلقة منقسمة وفق PCC-2 البند 305-2.3."
+    }
+  };
+
+  function getSiInputs() {
+    var isSI = state.unit === "SI";
+    var lf = isSI ? 1 : MM_PER_IN;
+    var pfK = isSI ? 1 : KPA_PER_PSI;
+    var sf = isSI ? 1 : MPA_PER_PSI;
+    var mf = isSI ? 1 : KNM_PER_KIPFT;
+    function v(id) { var raw = document.getElementById(id).value; return raw === "" ? NaN : Number(raw); }
+    var Tval = v("T");
+    var Tc = isSI ? Tval : (Tval - 32) * 5 / 9;
+    return {
+      ringCompliance: document.getElementById("ringCompliance").value,
+      serviceExperience: document.getElementById("serviceExperience").checked,
+      rfHeight: v("rfHeight") * lf,
+      cutDepth: v("cutDepth") * lf,
+      flangeType: document.getElementById("flangeType").value,
+      P: v("P") * pfK,
+      T: Tc,
+      Tmin: document.getElementById("Tmin").value === "" ? null : (isSI ? v("Tmin") : (v("Tmin") - 32) * 5 / 9),
+      J: v("J"),
+      lethal: document.getElementById("lethal").checked,
+      flammable: document.getElementById("flammable").checked,
+      weldedNeck: document.getElementById("weldedNeck").checked,
+      SH: v("SH") * sf,
+      SR: v("SR") * sf,
+      ST: v("ST") * sf,
+      Sf: v("Sf") * sf,
+      Sn: v("Sn") * sf,
+      splitOpt: document.getElementById("splitOpt").value,
+      Mo: v("Mo") * mf
+    };
+  }
+
+  var unitHistory = new WeakMap();
+  function convertField(field, converted) {
+    if (field.value === "") return;
+    var previous = unitHistory.get(field);
+    var next = previous && previous.converted === field.value
+      ? previous.original : String(converted);
+    unitHistory.set(field, { original: field.value, converted: next });
+    field.value = next;
+  }
+
+  function convertInputs(toUnit) {
+    var toUSC = toUnit === "USC";
+    var lf = toUSC ? (1 / MM_PER_IN) : MM_PER_IN;
+    var pfK = toUSC ? (1 / KPA_PER_PSI) : KPA_PER_PSI;
+    var sf = toUSC ? (1 / MPA_PER_PSI) : MPA_PER_PSI;
+    var mf = toUSC ? (1 / KNM_PER_KIPFT) : KNM_PER_KIPFT;
+    ["rfHeight", "cutDepth"].forEach(function (id) {
+      var el = document.getElementById(id);
+      convertField(el, (Number(el.value) * lf));
+    });
+    var pEl = document.getElementById("P");
+    convertField(pEl, (Number(pEl.value) * pfK));
+    ["T", "Tmin"].forEach(function (id) {
+      var el = document.getElementById(id);
+      var value = Number(el.value);
+      convertField(el, toUSC ? value * 9 / 5 + 32 : (value - 32) * 5 / 9);
+    });
+    ["SH", "SR", "ST", "Sf", "Sn"].forEach(function (id) {
+      var el = document.getElementById(id);
+      convertField(el, (Number(el.value) * sf));
+    });
+    var mEl = document.getElementById("Mo");
+    convertField(mEl, (Number(mEl.value) * mf));
+  }
+
+  function fLen(mm) { return state.unit === "SI" ? mm.toFixed(2) + " mm" : (mm / MM_PER_IN).toFixed(3) + " in."; }
+  function fStr(mpa) { return state.unit === "SI" ? mpa.toFixed(1) + " MPa" : (mpa / MPA_PER_PSI).toFixed(0) + " psi"; }
+  function fMom(knm) { return state.unit === "SI" ? knm.toFixed(2) + " kN·m" : (knm / KNM_PER_KIPFT).toFixed(2) + " kip·ft"; }
+
+  var resultArabic = [
+  [" to ", " إلى "],
+  ["default K", "القيمة الافتراضية K"],
+  [
+    "Remaining RF: ",
+    "ارتفاع الوجه البارز المتبقي: "
+  ],
+  [
+    "Ring cut: ",
+    "القطع داخل الحلقة: "
+  ],
+  [
+    "Para. 305-3.1 min raised face: ",
+    "الحد الأدنى للوجه البارز وفق 305-3.1: "
+  ],
+  [
+    "Criterion",
+    "المعيار"
+  ],
+  [
+    "Actual",
+    "الفعلي"
+  ],
+  [
+    "Limit",
+    "الحد"
+  ],
+  [
+    "Status",
+    "النتيجة"
+  ],
+  [
+    "App 2 Para. 2-1(a)(8) exemption",
+    "شروط الاستثناء وفق البند 2-1(a)(8)"
+  ],
+  [
+    "nonlethal and nonflammable",
+    "خدمة غير قاتلة وغير قابلة للاشتعال"
+  ],
+  [
+    "NONE",
+    "لا يوجد"
+  ],
+  [
+    "Design Moment: ",
+    "عزم التصميم: "
+  ],
+  [
+    "1 split ring (200% of Mo)",
+    "حلقة واحدة (200% من العزم الكلي)"
+  ],
+  [
+    "2 split rings, splits 90° apart (75% of Mo each)",
+    "حلقتان بشقّين بينهما 90° (75% من العزم لكل حلقة)"
+  ],
+  [
+    "Rigidity limit J ≤ 1.0 does NOT apply to split loose rings under VIII-2 Para. 4.16.8.",
+    "حد الصلابة غير مطلوب للحلقات السائبة المنقسمة بحسب البند 4.16.8."
+  ],
+  [
+    "ERROR",
+    "خطأ"
+  ],
+  [
+    " vs. ",
+    " مقابل "
+  ],
+  [
+    " vs ",
+    " مقابل "
+  ]
+];
+  function localizedResult(markup) {
+    if (state.lang !== "ar") return markup;
+    return resultArabic.reduce(function (result, pair) {
+      return result.split(pair[0]).join(pair[1]);
+    }, markup);
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    var res = window.FlangeCalc.evaluateFlange(getSiInputs());
+    var out = document.getElementById("out");
+    if (!res.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + (state.lang === "ar" ? "خطأ" : "ERROR") + '</span><p class="fine">' + (state.lang === "ar" ? "تحقق من المدخلات ونطاق التطبيق." : res.error) + '</p></div>';
+      return;
+    }
+    var html = '';
+    html += '<div class="metric"><div class="metric-top"><span>' + t.mTrig + '</span><span class="pill ' + (res.evalRequired || res.dimensionsUnknown || !res.rfAcceptable ? 'warn' : 'ok') + '">' + (res.evalRequired ? t.evalReq : res.dimensionsUnknown ? t.verifyDim : !res.rfAcceptable ? t.faceLow : t.okRF) + '</span></div>';
+    html += '<b>Remaining RF: ' + fLen(Math.max(0, res.remRF)) + (res.cutIntoRing > 0 ? ' | Ring cut: ' + fLen(res.cutIntoRing) : '') + '</b>';
+    html += '<div class="fine">Para. 305-3.1 min raised face: ' + fLen(0.8) + '. ' + (res.evalRequired ? t.evalMsg : res.dimensionsUnknown ? t.dimMsg : !res.rfAcceptable ? t.faceMsg : t.finishMsg) + '</div></div>';
+
+    html += '<div class="metric"><div class="metric-top"><span>' + t.mStr + '</span><span class="pill ' + (res.strengthPass ? 'ok' : 'bad') + '">' + (res.strengthPass ? t.pass : t.fail) + '</span></div>';
+    html += '<p class="fine">' + t.caseScope + '</p>';
+    html += '<table class="mini"><tr><th>Criterion</th><th>Actual</th><th>Limit</th><th>Status</th></tr>';
+    res.checks.forEach(function (c) {
+      html += '<tr><td>' + c.name + '</td><td>' + fStr(c.val) + '</td><td>' + fStr(c.lim) + '</td><td><span class="pill ' + (c.pass ? 'ok' : 'bad') + '">' + (c.pass ? t.pass : t.fail) + '</span></td></tr>';
+    });
+    html += '</table></div>';
+
+    var rigStatus = res.rigidityPass ? 'ok' : (res.serviceExempt ? 'warn' : 'bad');
+    var rigLabel = res.rigidityPass ? t.pass : (res.serviceExempt ? t.exemptExp : t.fail);
+    html += '<div class="metric"><div class="metric-top"><span>' + t.mRig + '</span><span class="pill ' + rigStatus + '">' + rigLabel + '</span></div>';
+    html += '<b>J = ' + res.J.toFixed(2) + ' vs 1.00 (default K<sub>R</sub> = ' + res.KR.toFixed(1) + ')</b>';
+    html += '<div class="fine">App 2 Para. 2-1(a)(8) exemption (' + (state.unit === "SI" ? '-29 to 186 °C, ≤ 1,035 kPa' : '-20 to 366 °F, ≤ 150 psi') + ', nonlethal and nonflammable): <b>' + (res.serviceExempt ? t.exemptExp : res.serviceEligible ? t.needExp : t.noExp) + '</b>.</div></div>';
+
+    html += '<div class="metric"><div class="metric-top"><span>' + t.mSplit + '</span><span class="pill ' + (res.splitOpt === 'none' ? 'warn' : 'ok') + '">' + (res.splitOpt === 'none' ? 'NONE' : 'PARA. 4.16.8') + '</span></div>';
+    if (res.splitOpt === 'none') {
+      html += '<div class="fine">' + t.noSplit + '</div>';
+    } else {
+      var desc = res.splitOpt === 'single' ? '1 split ring (200% of Mo)' : '2 split rings, splits 90° apart (75% of Mo each)';
+      html += '<b>Design Moment: ' + fMom(res.splitDesignMoment) + '</b>';
+      html += '<div class="fine">' + desc + '. Rigidity limit J ≤ 1.0 does NOT apply to split loose rings under VIII-2 Para. 4.16.8.</div>';
+    }
+    html += '</div>';
+
+    out.innerHTML = localizedResult(html);
+  }
+
+  var labelArabic = {
+  "workedExample": "المثال الافتراضي: القطع داخل الحلقة 0.6 مم. تنجح حالة الإجهاد المدخلة ويخفق فحص الصلابة (J = 1.18). تحقق من الأبعاد المتبقية لتحديد انطباق البند 305-3.2.",
+  "lRf": "ارتفاع الوجه البارز الحالي",
+  "lCut": "عمق القطع المخطط",
+  "lType": "نوع الفلانشة",
+  "lP": "ضغط التصميم",
+  "lT": "أعلى درجة حرارة تصميمية",
+  "lTmin": "أدنى درجة حرارة تصميمية",
+  "lJ": "معامل الصلابة المحسوب J",
+  "lWeldedNeck": "عنق الفلانشة المتكاملة ملحوم بالعنق أو الأنبوب أو البدن",
+  "lSf": "الإجهاد المسموح به للفلانشة",
+  "lSn": "الإجهاد المسموح به للعنق أو الأنبوب أو البدن",
+  "lSplit": "ترتيب الحلقات المنقسمة",
+  "lMo": "عزم الفلانشة الكلي",
+  "lRingCompliance": "أبعاد الحلقة والعنق المتبقية",
+  "lExperience": "تم توثيق نجاح الخدمة لنفس الأبعاد وظروف التشغيل",
+  "opt_integral": "فلانشة متكاملة (Kᵣ = 0.3)",
+  "opt_loose_hub": "فلانشة سائبة بعنق (Kᵣ = 0.2)",
+  "opt_loose_nohub": "فلانشة سائبة دون عنق (Kᵣ = 0.2)",
+  "opt_none": "دون حلقة منقسمة",
+  "opt_single": "حلقة واحدة (200% من العزم)",
+  "opt_double": "حلقتان بشقّين بينهما 90° (75% لكل حلقة)",
+  "opt_unknown": "لم يتم التحقق",
+  "opt_within": "تطابق التصميم بعد خصم السماح الأصلي والمعيار المطبق",
+  "opt_below": "أقل من التصميم بعد خصم السماح الأصلي أو من متطلبات المعيار"
+};
+  var labels = Array.from(document.querySelectorAll("[data-label]"), function (el) {
+    return { el: el, english: el.innerHTML };
+  });
+  function applyLabels() {
+    labels.forEach(function (item) {
+      if (state.lang === "ar") item.el.textContent = labelArabic[item.el.dataset.label];
+      else item.el.innerHTML = item.english;
+    });
+  }
+
+  function applyLang() {
+    var t = i18n[state.lang];
+    applyLabels();
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    document.getElementById("title").textContent = t.title;
+    document.getElementById("subtitle").textContent = t.subtitle;
+    document.getElementById("hInputs").textContent = t.hInputs;
+    document.getElementById("sCut").textContent = t.sCut;
+    document.getElementById("sSvc").textContent = t.sSvc;
+    document.getElementById("sStress").textContent = t.sStress;
+    document.getElementById("sRepair").textContent = t.sRepair;
+    document.getElementById("lLethal").textContent = t.lLethal;
+    document.getElementById("lFlammable").textContent = t.lFlammable;
+    document.getElementById("lWeldedNeck").textContent = t.lWeldedNeck;
+    document.getElementById("go").textContent = t.go;
+    document.getElementById("hOut").textContent = t.hOut;
+    document.getElementById("notesTitle").textContent = t.notesTitle;
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    document.getElementById("footLeft").textContent = t.footLeft;
+    document.getElementById("footRight").textContent = t.footRight;
+    document.getElementById("langBtn").textContent = t.langBtn;
+    render();
+  }
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+    this.textContent = next === "SI" ? "SI (mm, MPa, °C)" : "USC (in., psi, °F)";
+    document.querySelectorAll(".uLen").forEach(function (el) { el.textContent = next === "SI" ? "mm" : "in."; });
+    document.querySelectorAll(".uPresK").forEach(function (el) { el.textContent = next === "SI" ? "kPa" : "psi"; });
+    document.querySelectorAll(".uTemp").forEach(function (el) { el.textContent = next === "SI" ? "°C" : "°F"; });
+    document.querySelectorAll(".uStress").forEach(function (el) { el.textContent = next === "SI" ? "MPa" : "psi"; });
+    document.querySelectorAll(".uMom").forEach(function (el) { el.textContent = next === "SI" ? "kN·m" : "kip·ft"; });
+    render();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input, select").forEach(function (el) { el.addEventListener("input", render); el.addEventListener("change", render); });
+  applyLang();
+}
+</script>
+</body>
+</html>

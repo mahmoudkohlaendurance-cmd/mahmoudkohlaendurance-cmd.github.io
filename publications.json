@@ -2,10 +2,10 @@
   "schema_version": 1,
   "profile_url": "https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/",
   "counts": {
-    "total": 41,
+    "total": 45,
     "articles": 2,
-    "posts": 39,
-    "briefs": 36
+    "posts": 43,
+    "briefs": 40
   },
   "publications": [
     {
@@ -469,6 +469,90 @@
       "tool_anchor": "https://mahmoudkohlaendurance-cmd.github.io/forming_strain_pwht_calculator.html",
       "image": "assets/publications/asme-viii-forming-strain-pwht-2027-01-17.jpg",
       "pdf_url": "assets/briefs/ASME_VIII_Forming_Strain_PWHT_Brief_v1.pdf"
+    },
+    {
+      "id": "api653-door-sheet-corner-controls-2027-01-15",
+      "type": "post",
+      "date": "2027-01-15",
+      "featured": false,
+      "title_en": "Tank Door Sheet Corner and Hydrotest Controls (API 653)",
+      "title_ar": "ضوابط أركان فتحة باب الخزان واختبار الهيدروتيست (API 653)",
+      "summary_en": "4-page cover-first Technical Field Brief and calculator covering radiography scope, diesel vs air test routes, bottom-weld release triggers, and exemption authorization.",
+      "summary_ar": "دليل فني من 4 صفحات يبدأ بالغلاف مع حاسبة يغطي نطاق التصوير الإشعاعي، ومساري اختبار الديزل والهواء، ومحفزات الهيدروتيست والتصريح الكتابي.",
+      "tags": [
+        "API 653",
+        "Storage Tanks",
+        "Door Sheet",
+        "PDF Brief",
+        "Calculator"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/recent-activity/all/",
+      "tool_anchor": "https://mahmoudkohlaendurance-cmd.github.io/door_sheet_repair_calculator.html",
+      "image": "assets/publications/api653-door-sheet-corner-controls-2027-01-15.jpg",
+      "pdf_url": "assets/briefs/API653_Door_Sheet_Corner_Controls_Brief_v1.pdf"
+    },
+    {
+      "id": "api579-averaging-length-lta-2027-01-13",
+      "type": "post",
+      "date": "2027-01-13",
+      "featured": false,
+      "title_en": "Averaging Length in Corroded Shells (API 579-1 Part 4)",
+      "title_ar": "طول متوسط السماكة في الأبدان المتآكلة (API 579-1 Part 4)",
+      "summary_en": "4-page cover-first Technical Field Brief and calculator covering Eq. 4.7 averaging length L, PTR vs CTP uniformity checks, Table 4.4 floors, and wide-window traps.",
+      "summary_ar": "دليل فني من 4 صفحات يبدأ بالغلاف مع حاسبة يغطي معادلة طول المتوسط L في الباب الرابع، وفحص التجانس PTR مقابل CTP، وحدود الجدول 4.4.",
+      "tags": [
+        "API 579-1",
+        "Part 4",
+        "LTA",
+        "PDF Brief",
+        "Calculator"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/recent-activity/all/",
+      "tool_anchor": "https://mahmoudkohlaendurance-cmd.github.io/averaging_length_lta_calculator.html",
+      "image": "assets/publications/api579-averaging-length-lta-2027-01-13.jpg",
+      "pdf_url": "assets/briefs/API579_Averaging_Length_LTA_Brief_v1.pdf"
+    },
+    {
+      "id": "asme-pcc2-flange-strength-rigidity-2027-01-11",
+      "type": "post",
+      "date": "2027-01-11",
+      "featured": false,
+      "title_en": "Machined Flange Strength and Rigidity Checks (ASME PCC-2 and VIII-2)",
+      "title_ar": "فحص مقاومة وجساءة الفلانشات بعد الخراطة (ASME PCC-2 و VIII-2)",
+      "summary_en": "4-page cover-first Technical Field Brief and calculator covering Appendix 46 Division 2 routing, bolt loads, rigidity index J checks, and split-ring moment factors.",
+      "summary_ar": "دليل فني من 4 صفحات يبدأ بالغلاف مع حاسبة يغطي توجيه Appendix 46 للـ Division 2، وأحمال المسامير، ومعامل الجساءة J، وعوامل العزم.",
+      "tags": [
+        "ASME PCC-2",
+        "ASME VIII-2",
+        "Flanges",
+        "PDF Brief",
+        "Calculator"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/recent-activity/all/",
+      "tool_anchor": "https://mahmoudkohlaendurance-cmd.github.io/flange_rigidity_repair_calculator.html",
+      "image": "assets/publications/asme-pcc2-flange-strength-rigidity-2027-01-11.jpg",
+      "pdf_url": "assets/briefs/ASME_PCC2_Flange_Strength_Rigidity_Brief_v1.pdf"
+    },
+    {
+      "id": "api579-nozzle-opening-reinforcement-2027-01-09",
+      "type": "post",
+      "date": "2027-01-09",
+      "featured": false,
+      "title_en": "Nozzle Opening Reinforcement Checks (API 579-1 and ASME VIII-1)",
+      "title_ar": "فحص تدعيم فتحات الفوهات (API 579-1 و ASME VIII-1)",
+      "summary_en": "4-page cover-first Technical Field Brief and calculator covering shell hoop-wall checks vs opening area replacement, pad weld credit, UG-36 exemptions, and Eq. 4.7 caps.",
+      "summary_ar": "دليل فني من 4 صفحات يبدأ بالغلاف مع حاسبة يغطي الفرق بين فحص سماكة البدن وتعويض مساحة الفتحة، واعتماد لحام اللوح، وشروط UG-36.",
+      "tags": [
+        "API 579-1",
+        "ASME VIII-1",
+        "Nozzles",
+        "PDF Brief",
+        "Calculator"
+      ],
+      "linkedin_url": "https://www.linkedin.com/in/mahmoud-kohla-integrity-ffs/recent-activity/all/",
+      "tool_anchor": "https://mahmoudkohlaendurance-cmd.github.io/nozzle_opening_reinforcement_calculator.html",
+      "image": "assets/publications/api579-nozzle-opening-reinforcement-2027-01-09.jpg",
+      "pdf_url": "assets/briefs/API579_Nozzle_Opening_Reinforcement_Brief_v1.pdf"
     },
     {
       "id": "api650-annex-n-nonidentified-plates-2027-01-07",

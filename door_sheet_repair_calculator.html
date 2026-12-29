@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API 653 Door Sheet Repair Control Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.28rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 0.98fr 1.02fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 0.86rem; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.15rem; color: var(--navy); }
+  .metric ul { margin: 6px 0 0; padding-inline-start: 18px; font-size: 0.84rem; color: var(--text); }
+  .metric li { margin: 3px 0; }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  input[type="number"] { direction: ltr; text-align: start; }
+  .mini th, .mini td { text-align: start; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">API 653 Door Sheet Repair and Corner Control Calculator</h1>
+      <p id="subtitle">API 653 (2014, Addendum 4, 2025) Paras. 9.2.4.3, 9.2.4.7, Figures 9.4 and 9.5, Paras. 12.1.5, 12.1.6, 12.2.1.6, 12.3.2, and 12.3.3.</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (mm)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Door Sheet Geometry and Repair Scope</h3>
+    <div class="subhead" id="sDim">Plate Dimensions</div>
+    <div class="grid2">
+      <div><label id="lt"><span data-label="lt">Replacement plate thickness t</span> (<span class="uLen">mm</span>)</label><input id="tPlate" type="number" step="any" value="28.0"></div>
+      <div><label id="lLen"><span data-label="lLen">Longest replacement plate dimension L<sub>ds</sub></span> (<span class="uLen">mm</span>)</label><input id="dsLen" type="number" step="any" value="2400"></div>
+    </div>
+
+    <div class="subhead" id="sFlags">Repair Configuration Flags</div>
+    <div class="row">
+      <input id="reachesBottom" type="checkbox" checked style="width:auto">
+      <span id="lBottom"><span data-label="lBottom">Door sheet reaches the tank bottom and the shell-to-bottom weld is fully released</span></span>
+    </div>
+    <div class="row">
+      <input id="belowDLL" type="checkbox" checked style="width:auto">
+      <span id="lDLL">Door sheet is located below the design liquid level</span>
+    </div>
+    <div class="row">
+      <input id="crossesHoriz" type="checkbox" checked style="width:auto">
+      <span id="lHoriz">Door sheet crosses an existing horizontal shell seam</span>
+    </div>
+    <div class="row">
+      <input id="origNoOffset" type="checkbox" style="width:auto">
+      <span id="lOrig">Reinstalling original door sheet across seam without vertical offset (Para. 9.2.4.6)</span>
+    </div>
+
+    <button class="go" id="go" type="button">Generate API 653 Repair Controls</button>
+    <p class="fine" id="fine" style="margin-top:10px;"><span data-label="workedExample">Default example: 28 mm plate gives 140 mm clearance (5t). Apply the API 653 examination requirements to the actual joint and geometry.</span></p>
+  </section>
+
+  <section>
+    <h3 id="hOut">Required API 653 Controls and Gates</h3>
+    <div id="out" class="fine">Calculating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Do Not Mix the Two Cut Distances</strong>
+      <ul id="notesList">
+        <li><b>300 mm (12 in.) release cut:</b> Frees the shell from the bottom plate past each vertical weld before welding verticals.</li>
+        <li><b>max(75 mm or 3 in., 5t) clearance:</b> Keeps the shell-to-bottom cut termination clear of existing bottom plate welds.</li>
+        <li><b>Para. 9.2.4.3 Stiffening:</b> For large sheets, stiffen the opening to a storage tank engineer's details until fully reinstalled.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Planning aid using API 653 SI limits. Verify details against API 653 (2014, Addendum 4, 2025) and the storage tank engineer's procedure.</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.DoorSheetCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  function evaluateDoorSheet(inp) {
+    if (!inp || typeof inp !== "object") return { ok: false, error: "Missing inputs." };
+    var tPlate = Number(inp.tPlate);
+    var dsLen = Number(inp.dsLen);
+    var reachesBottom = Boolean(inp.reachesBottom);
+    var belowDLL = Boolean(inp.belowDLL);
+    var crossesHoriz = Boolean(inp.crossesHoriz);
+    var origNoOffset = Boolean(inp.origNoOffset);
+
+    if (![tPlate, dsLen].every(Number.isFinite) || !(tPlate > 0 && dsLen > 0) || (origNoOffset && !crossesHoriz)) {
+      return { ok: false, error: "Enter finite positive plate dimensions. The original-sheet no-offset option requires a crossed horizontal seam." };
+    }
+
+    // Release and clearance limits (Figures 9.4 and 9.5)
+    var bottomReleaseMin = reachesBottom ? 300.0 : 0.0;
+    var offsetSeam = crossesHoriz && !origNoOffset;
+    var horizReleaseMin = offsetSeam ? 300.0 : 0.0;
+    var clearance5t = 5.0 * tPlate;
+    var bottomWeldClearance = reachesBottom ? Math.max(75.0, clearance5t) : 0.0;
+    var fiveTGoverns = reachesBottom && (clearance5t > 75.0);
+
+    // Thickness trigger (> 25 mm / 1 in.) for root/final MT or PT (Para. 12.1.5)
+    var thickPlateTrigger = tPlate > 25.0;
+
+    // Major repair and hydrotest decision (Paras. 12.3.2 and 12.3.3)
+    var isMajorRepair = reachesBottom || (belowDLL && dsLen > 300.0);
+    var hydroExemptionExcluded = isMajorRepair && reachesBottom;
+    var hydroRequired = isMajorRepair;
+    var hydroHoldHours = hydroRequired ? 24 : 0;
+
+    // Weld sequence steps (Para. 9.2.4.7)
+    var weldSequence = [];
+    weldSequence.push("For a large door sheet, install engineer-detailed stiffening before cutting where safe and retain it through reinstallation (Para. 9.2.4.3).");
+    if (reachesBottom) {
+      weldSequence.push("Cut shell-to-bottom weld at least 300 mm (12 in.) beyond each vertical door sheet joint, keeping cut ends at least " + bottomWeldClearance.toFixed(1) + " mm from existing bottom plate welds (Figures 9.4 and 9.5).");
+    }
+    if (offsetSeam) {
+      weldSequence.push("Cut crossed horizontal shell seam at least 300 mm (12 in.) beyond the new vertical welds before welding verticals; confirm vertical weld offset V per Figure 9.5 and Figure 9.1 table.");
+    }
+    weldSequence.push("Weld vertical door sheet butt joints first with complete joint penetration and complete fusion (Para. 9.2.4.7).");
+    if (offsetSeam) {
+      weldSequence.push("Weld the released horizontal seam after the vertical welds are completed.");
+    }
+    if (reachesBottom) {
+      weldSequence.push("Close and weld the shell-to-bottom joint last, after all shell butt welds are finished.");
+    }
+
+    // NDE and leak test requirements (Paras. 12.1.5, 12.1.6, 12.2.1.6)
+    var ndeList = [];
+    ndeList.push("Radiograph door sheet welds and all junctions. If defects are found, fully radiograph the repaired weld. Follow Para. 12.2.1.6.2 for rectangular replacement plates.");
+    if (thickPlateTrigger) {
+      ndeList.push("Plate thickness exceeds 25 mm (1 in.): add full-length MT or PT of back-gouged root and final passes on each side (Para. 12.1.5).");
+    }
+    if (origNoOffset) {
+      ndeList.push("At a reused no-offset crossing, examine the back-gouged root and final passes on both sides, and the existing seam 150 mm (6 in.) each side, by MT or PT (Para. 9.2.4.6).");
+    }
+    if (reachesBottom) {
+      ndeList.push("Diesel route, new shell-to-bottom first pass: apply light diesel oil on opposite side, hold at least 4 hr, check for wicking, and remove oil completely before completing weld (Para. 12.1.6).");
+      ndeList.push("Diesel route: test the completed weld in full by right-angle vacuum box or light diesel oil. Alternatively, visually examine cleaned initial inside and outside passes and perform the 100 kPa (15 psig) air and solution-film test per Para. 12.1.6.2.");
+    }
+
+    return {
+      ok: true,
+      tPlate: tPlate,
+      dsLen: dsLen,
+      reachesBottom: reachesBottom,
+      belowDLL: belowDLL,
+      crossesHoriz: crossesHoriz,
+      offsetSeam: offsetSeam,
+      origNoOffset: origNoOffset,
+      bottomReleaseMin: bottomReleaseMin,
+      horizReleaseMin: horizReleaseMin,
+      clearance5t: clearance5t,
+      bottomWeldClearance: bottomWeldClearance,
+      fiveTGoverns: fiveTGoverns,
+      thickPlateTrigger: thickPlateTrigger,
+      isMajorRepair: isMajorRepair,
+      hydroExemptionExcluded: hydroExemptionExcluded,
+      hydroRequired: hydroRequired,
+      hydroHoldHours: hydroHoldHours,
+      weldSequence: weldSequence,
+      ndeList: ndeList
+    };
+  }
+  return { evaluateDoorSheet: evaluateDoorSheet };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+  var MM_PER_IN = 25.4;
+
+  var i18n = {
+    en: {
+      title: "API 653 Door Sheet Repair and Corner Control Calculator",
+      subtitle: "API 653 (2014, Addendum 4, 2025) Paras. 9.2.4.3, 9.2.4.7, Figures 9.4 and 9.5, Paras. 12.1.5, 12.1.6, 12.2.1.6, 12.3.2, and 12.3.3.",
+      hInputs: "Door Sheet Geometry and Repair Scope",
+      sDim: "Plate Dimensions",
+      sFlags: "Repair Configuration Flags",
+      lBottom: "Door sheet reaches the tank bottom and the shell-to-bottom weld is fully released",
+      lDLL: "Door sheet is located below the design liquid level",
+      lHoriz: "Door sheet crosses an existing horizontal shell seam",
+      lOrig: "Reinstalling original door sheet across seam without vertical offset (Para. 9.2.4.6)",
+      go: "Generate API 653 Repair Controls",
+      hOut: "Required API 653 Controls and Gates",
+      notesTitle: "Do Not Mix the Two Cut Distances",
+      notes: [
+        "<b>300 mm (12 in.) release cut:</b> Frees the shell from the bottom plate past each vertical weld before welding verticals.",
+        "<b>max(75 mm or 3 in., 5t) clearance:</b> Keeps the shell-to-bottom cut termination clear of existing bottom plate welds.",
+        "<b>Para. 9.2.4.3 Stiffening:</b> For large sheets, stiffen the opening to a storage tank engineer's details until fully reinstalled."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Planning aid using API 653 SI limits. Verify details against API 653 (2014, Addendum 4, 2025) and the storage tank engineer's procedure.",
+      langBtn: "العربية",
+      mRel: "Shell-to-Bottom Release Cut (Figures 9.4 and 9.5)",
+      mClr: "Weld-to-Weld Clearance from Bottom Plate Seams",
+      mSeq: "Weld Sequence (Para. 9.2.4.7 and Figures 9.4 and 9.5)",
+      mNde: "Required NDE and Leak Testing (Section 12)",
+      mHyd: "Hydrotest Gate vs. FFS Alternative (Paras. 12.3.2 and 12.3.3)"
+    },
+    ar: {
+      title: "حاسبة ضوابط إصلاح لوح الباب وزاوية القاع (API 653)",
+      subtitle: "API 653 (2014، الملحق 4، 2025) البنود 9.2.4.3، 9.2.4.7، الشكلان 9.4 و 9.5، البنود 12.1.5، 12.1.6، 12.2.1.6، 12.3.2، و 12.3.3.",
+      hInputs: "أبعاد لوح الباب ونطاق الإصلاح",
+      sDim: "أبعاد اللوح",
+      sFlags: "خصائص موقع الإصلاح",
+      lBottom: "لوح الباب يصل إلى قاع الخزان (لحام البدن بالقاع)",
+      lDLL: "لوح الباب يقع أسفل مستوى السائل التصميمي",
+      lHoriz: "لوح الباب يعبر لحاماً أفقياً قائماً في البدن",
+      lOrig: "إعادة تركيب اللوح الأصلي عبر اللحام الأفقي دون ترحيل رأسي (البند 9.2.4.6)",
+      go: "توليد ضوابط إصلاح API 653",
+      hOut: "ضوابط وبوابات API 653 المطلوبة",
+      notesTitle: "لا تخلط بين مسافتي القطع",
+      notes: [
+        "<b>قطع التحرير 300 مم (12 بوصة):</b> يحرر البدن من القاع بعد كل لحام رأسي قبل بدء لحام الوصلات الرأسية.",
+        "<b>خلوص اللحام max(75 مم أو 3 بوصات، 5t):</b> يبقي نهاية القطع بعيدة عن لحامات ألواح القاع القائمة.",
+        "<b>التدعيم المؤقت (البند 9.2.4.3):</b> للألواح الكبيرة، ادعم الفتحة وفق تفاصيل مهندس الخزانات حتى اكتمال إعادة التركيب."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة تخطيط تستخدم الحدود المترية. راجع جميع التفاصيل مقابل API 653 (2014، الملحق 4، 2025) وإجراء مهندس الخزانات.",
+      langBtn: "English",
+      mRel: "قطع تحرير لحام البدن بالقاع (الشكلان 9.4 و 9.5)",
+      mClr: "مسافة الخلوص من لحامات ألواح القاع القائمة",
+      mSeq: "تسلسل اللحام (البند 9.2.4.7 والشكلان 9.4 و9.5)",
+      mNde: "الفحوصات غير الإتلافية واختبار التسريب (القسم 12)",
+      mHyd: "بوابة الاختبار الهيدروستاتيكي مقابل بديل FFS (12.3.2 و 12.3.3)"
+    }
+  };
+
+  function getSiInputs() {
+    var lf = state.unit === "SI" ? 1 : MM_PER_IN;
+    return {
+      tPlate: Number(document.getElementById("tPlate").value) * lf,
+      dsLen: Number(document.getElementById("dsLen").value) * lf,
+      reachesBottom: document.getElementById("reachesBottom").checked,
+      belowDLL: document.getElementById("belowDLL").checked,
+      crossesHoriz: document.getElementById("crossesHoriz").checked,
+      origNoOffset: document.getElementById("origNoOffset").checked
+    };
+  }
+
+  var unitHistory = new WeakMap();
+  function convertField(field, converted) {
+    if (field.value === "") return;
+    var previous = unitHistory.get(field);
+    var next = previous && previous.converted === field.value
+      ? previous.original : String(converted);
+    unitHistory.set(field, { original: field.value, converted: next });
+    field.value = next;
+  }
+
+  function convertInputs(toUnit) {
+    var lf = toUnit === "USC" ? (1 / MM_PER_IN) : MM_PER_IN;
+    ["tPlate", "dsLen"].forEach(function (id) {
+      var el = document.getElementById(id);
+      convertField(el, (Number(el.value) * lf));
+    });
+  }
+
+  function fmtLen(mm, dec) {
+    if (state.unit === "SI") return mm.toFixed(dec) + " mm";
+    return (mm / MM_PER_IN).toFixed(Math.max(dec + 1, 3)) + " in.";
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    var r = window.DoorSheetCalc.evaluateDoorSheet(getSiInputs());
+    var out = document.getElementById("out");
+    if (!r.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + (state.lang === "ar" ? "خطأ" : "ERROR") + '</span> ' + (state.lang === "ar" ? "تحقق من المدخلات ونطاق التطبيق." : r.error) + '</div>';
+      return;
+    }
+
+    var ar = state.lang === "ar";
+    var lang = function (english, arabic) { return ar ? arabic : english; };
+    var statusNA = lang("Not applicable", "غير منطبق");
+    var sequence = [lang(
+      "For large door sheets, install engineer-detailed stiffening before cutting where safe. Retain it until reinstallation is complete (Para. 9.2.4.3).",
+      "للألواح الكبيرة، ركّب التدعيم وفق تفاصيل المهندس قبل القطع حيث يكون ذلك آمناً. أبقه حتى اكتمال إعادة التركيب (البند 9.2.4.3).")];
+    if (r.reachesBottom) sequence.push(lang(
+      "Make the bottom release cut and maintain the clearances shown above before welding the vertical joints.",
+      "نفّذ قطع تحرير القاع وحافظ على المسافات المبينة أعلاه قبل لحام الوصلات الرأسية."));
+    if (r.offsetSeam) sequence.push(lang(
+      "Before welding vertical joints, release the crossed horizontal seam at least " + fmtLen(r.horizReleaseMin, 2) + " beyond each new vertical joint. Verify offset V using Figures 9.5 and 9.1.",
+      "قبل لحام الوصلات الرأسية، حرّر اللحام الأفقي المتقاطع بمسافة لا تقل عن " + fmtLen(r.horizReleaseMin, 2) + " بعد كل وصلة رأسية جديدة. تحقق من الإزاحة V وفق الشكلين 9.5 و9.1."));
+    sequence.push(lang("Weld the vertical joints first with complete penetration and fusion (Para. 9.2.4.2).",
+      "الحم الوصلات الرأسية أولاً باختراق وانصهار كاملين (البند 9.2.4.2)."));
+    if (r.offsetSeam) sequence.push(lang("Weld the released horizontal seam after the vertical joints (Para. 9.2.4.7).",
+      "الحم الوصلة الأفقية المحررة بعد الوصلات الرأسية (البند 9.2.4.7)."));
+    if (r.reachesBottom) sequence.push(lang("Close the shell-to-bottom joint last (Figures 9.4 and 9.5).",
+      "الحم وصلة البدن بالقاع في النهاية (الشكلان 9.4 و9.5)."));
+
+    var exams = [lang(
+      "Radiograph door sheet welds and all junctions. If defects are found, fully radiograph the repaired weld. Apply Para. 12.2.1.6.2 to square or rectangular replacements, including full RT of vertical joints in existing shell plate thicker than " + fmtLen(25, 1) + ".",
+      "افحص لحامات لوح الباب وجميع التقاطعات بالأشعة. عند اكتشاف عيوب، صوّر كامل اللحام المُصلح. طبّق البند 12.2.1.6.2 للألواح المربعة أو المستطيلة، بما فيه تصوير كامل الوصلات الرأسية إذا تجاوز سمك لوح البدن القائم " + fmtLen(25, 1) + ".")];
+    if (r.thickPlateTrigger) exams.push(lang(
+      "Use full-length MT or PT on the back-gouged root and final passes on each side (Para. 12.1.5.1).",
+      "افحص كامل طول سطح الجذر بعد الحفر الخلفي والطبقة النهائية على كل جانب باستخدام MT أو PT (البند 12.1.5.1)."));
+    if (r.origNoOffset) exams.push(lang(
+      "At each no-offset crossing, use MT or PT on the back-gouged root and final passes on both sides and along the existing horizontal weld for " + fmtLen(150, 1) + " each side (Para. 9.2.4.6).",
+      "عند كل تقاطع دون إزاحة، افحص سطح الجذر بعد الحفر الخلفي والطبقات النهائية على الجانبين، واللحام الأفقي القائم لمسافة " + fmtLen(150, 1) + " بكل جانب باستخدام MT أو PT (البند 9.2.4.6)."));
+    if (r.reachesBottom) {
+      exams.push(lang(
+        "Diesel route (12.1.6.1): apply light diesel oil opposite the first pass, wait at least 4 hr, inspect for wicking and remove the oil before completion. Test the finished joint in full with a right-angle vacuum box or light diesel oil.",
+        "مسار الديزل (12.1.6.1): ضع زيت الديزل الخفيف مقابل الطبقة الأولى، وانتظر 4 ساعات على الأقل وافحص النفاذ ثم أزل الزيت قبل إكمال اللحام. اختبر الوصلة المكتملة بطولها بصندوق تفريغ قائم الزاوية أو بزيت الديزل الخفيف."));
+      exams.push(lang(
+        "Air alternative (12.1.6.2): visually examine both cleaned initial passes, then use air at " + (state.unit === "SI" ? "100 kPa" : "15 psig") + " and solution film on the completed welds.",
+        "بديل الهواء (12.1.6.2): افحص الطبقتين الأوليين بصرياً بعد تنظيفهما ثم اختبر اللحامين المكتملين بالهواء عند " + (state.unit === "SI" ? "100 kPa" : "15 psig") + " وبمحلول كشف التسرب."));
+    }
+
+    var hydro = lang("The modeled plate change alone does not trigger the major-repair threshold. Check all Sec. 3 and Para. 12.3.1 triggers.",
+      "تغيير اللوح المدخل وحده لا يبلغ حد الإصلاح الجسيم. تحقق من جميع الشروط في القسم 3 والبند 12.3.1.");
+    if (r.hydroExemptionExcluded) hydro = lang(
+      "Full bottom-weld release is a major repair under Para. 3.25(h). Para. 12.3.3.3.8 excludes the shell repair exemption. Plan a hydrotest with a 24 hr minimum hold, or use Para. 12.3.3.7 with written engineer concurrence and written owner or operator authorization under Para. 12.3.3.2.",
+      "التحرير الكامل للحام القاع إصلاح جسيم وفق البند 3.25(h). يستبعد البند 12.3.3.3.8 إعفاء إصلاح البدن. خطط لاختبار مائي لمدة تثبيت لا تقل عن 24 ساعة، أو طبّق البند 12.3.3.7 بموافقة كتابية من المهندس وتصريح كتابي من المالك أو المشغّل وفق البند 12.3.3.2.");
+    else if (r.isMajorRepair) hydro = lang(
+      "Major repair under Para. 3.25(c). Hydrotest with a 24 hr minimum hold unless the applicable exemption under Para. 12.3.3 is justified and authorized in writing.",
+      "إصلاح جسيم وفق البند 3.25(c). أجرِ الاختبار المائي لمدة تثبيت لا تقل عن 24 ساعة ما لم يُبرَّر الإعفاء المنطبق وفق البند 12.3.3 ويُعتمد كتابياً.");
+
+    function item(title, value) {
+      return '<div class="metric"><div class="metric-top"><span>' + title + '</span></div>' + value + '</div>';
+    }
+    function list(items) {
+      return '<ul>' + items.map(function (entry) { return '<li>' + entry + '</li>'; }).join('') + '</ul>';
+    }
+    out.innerHTML = item(t.mRel, r.reachesBottom ? '<b>≥ ' + (state.unit === "SI" ? "300 mm" : "11.811 in.") + '</b>' : statusNA) +
+      item(t.mClr, r.reachesBottom ? '<b>≥ ' + fmtLen(r.bottomWeldClearance, 2) + '</b> (5t = ' + fmtLen(r.clearance5t, 1) + ')' : statusNA) +
+      item(t.mSeq, list(sequence)) + item(t.mNde, list(exams)) + item(t.mHyd, '<p class="fine">' + hydro + '</p>');
+  }
+
+  var labelArabic = {
+  "workedExample": "يعطي اللوح الافتراضي بسماكة 28 مم خلوصاً قدره 140 مم (5t). طبّق متطلبات الفحص في API 653 حسب الوصلة والأبعاد الفعلية.",
+  "lt": "سماكة لوح الاستبدال",
+  "lLen": "أطول بُعد للوح الاستبدال",
+  "lBottom": "لوح الباب يصل إلى القاع ويُحرَّر لحام البدن بالقاع بالكامل"
+};
+  var labels = Array.from(document.querySelectorAll("[data-label]"), function (el) {
+    return { el: el, english: el.innerHTML };
+  });
+  function applyLabels() {
+    labels.forEach(function (item) {
+      if (state.lang === "ar") item.el.textContent = labelArabic[item.el.dataset.label];
+      else item.el.innerHTML = item.english;
+    });
+  }
+
+  function applyLang() {
+    var t = i18n[state.lang];
+    applyLabels();
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    ["title", "subtitle", "hInputs", "sDim", "sFlags", "lBottom", "lDLL", "lHoriz", "lOrig", "go", "hOut", "notesTitle", "footLeft", "footRight", "langBtn"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    render();
+  }
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+    this.textContent = next === "SI" ? "SI (mm)" : "USC (in.)";
+    document.querySelectorAll(".uLen").forEach(function (el) { el.textContent = next === "SI" ? "mm" : "in."; });
+    render();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input, select").forEach(function (el) { el.addEventListener("change", render); });
+  applyLang();
+}
+</script>
+</body>
+</html>
