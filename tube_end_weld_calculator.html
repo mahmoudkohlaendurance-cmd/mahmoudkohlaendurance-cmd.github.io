@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASME VIII-1 Tube-End Weld Sizing Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.28rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.15rem; color: var(--navy); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  table.mini { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+  table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  html[dir="rtl"] .mini :is(th, td) { text-align: start; }
+  input[type="number"] { direction: ltr; text-align: start; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">ASME VIII-1 Tube-End Weld Full Strength Calculator</h1>
+      <p id="subtitle">ASME BPVC Section VIII Div. 1 (2025) UW-20.1.2, UW-20.3.4, and Table UW-20.1.</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (mm)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Tube Wall and Weld Geometry Inputs</h3>
+    <div class="subhead" id="sJoint">Joint Configuration (UW-20.1.2 and UW-20.3.4)</div>
+    <div>
+      <label id="lJointType">Joint type on drawing</label>
+      <select id="jointType">
+        <option value="face_combo" id="optFace">Full Strength: Face Fillet plus Groove</option>
+        <option value="inset_groove" id="optInset">Full Strength: Inset Fillet plus Groove</option>
+        <option value="inset_no_groove" id="optInsetNoG">Inset Fillet Without Groove</option>
+        <option value="seal" id="optSeal">Seal Weld (Supplements Expanded Joint)</option>
+      </select>
+    </div>
+
+    <div class="subhead" id="sDims">Tube and Weld Dimensions</div>
+    <div class="grid2">
+      <div><label id="lT">Nominal tube wall t (<span class="uLen">mm</span>)</label><input id="tWall" type="number" step="any" value="2.11"></div>
+      <div><label id="lAr">Calculated min weld length a<sub>r</sub> (<span class="uLen">mm</span>)</label><input id="ar" type="number" step="any" value="2.40"></div>
+      <div><label id="lAf">Fillet leg a<sub>f</sub>, smaller if unequal (<span class="uLen">mm</span>)</label><input id="af" type="number" step="any" value="1.2411764705882353"></div>
+      <div><label id="lAg">Groove depth a<sub>g</sub> (<span class="uLen">mm</span>)</label><input id="ag" type="number" step="any" value="1.2411764705882353"></div>
+    </div>
+
+    <button class="go" id="go" type="button">Check Tube-End Weld Sizing</button>
+    <p class="fine" id="fine" style="margin-top:10px;">Defaults illustrate the 1.18t vs. 1.2t trap on a 2.11 mm (14 BWG) tube: a<sub>f</sub> = a<sub>g</sub> = 1.25 mm exceeds throat 0.7a<sub>f</sub> + a<sub>g</sub> = 2.13 mm ≥ t, yet a<sub>c</sub> = 2.50 mm (1.18t) falls short of the 2.53 mm (1.2t) full strength minimum.</p>
+  </section>
+
+  <section>
+    <h3 id="hOut">UW-20.3.4 Sizing Results</h3>
+    <div id="out" class="fine">Calculating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Key UW-20 Drawing and Field Checks</strong>
+      <ul id="notesList">
+        <li><b>Throat vs. Full Strength:</b> 0.7a<sub>f</sub> + a<sub>g</sub> ≥ t sorts joint types in Table UW-20.1 for allowable load. With a<sub>f</sub> = a<sub>g</sub>, it is reached at 1.18t, below the 1.2t full strength minimum.</li>
+        <li><b>Inset Welds:</b> Keep a<sub>f</sub> ≤ t. An inset fillet without a groove cannot be full strength.</li>
+        <li><b>Field Verification:</b> Measure groove depth a<sub>g</sub> before weld metal covers it. The example repair procedure specified visual and penetrant testing after light rolling, cleaning, preheat, root pass magnetic particle or penetrant testing, and a final shell-side pressure test.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Screening aid only. Verify all weld sizes against ASME VIII-1 (2025) UW-20 and the design calculations.</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.TubeEndWeldCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  function readNumber(value) {
+    return typeof value === "number" || (typeof value === "string" && value.trim() !== "") ? Number(value) : NaN;
+  }
+
+  function evaluateTubeWeld(inp) {
+    if (!inp || typeof inp !== "object") {
+      return { ok: false, error: "Input values are required." };
+    }
+    var jointType = inp.jointType || "face_combo";
+    var t = readNumber(inp.t);
+    var af = readNumber(inp.af);
+    var ag = readNumber(inp.ag);
+    var ar = jointType === "seal" ? 0 : readNumber(inp.ar);
+
+    if (![t, af, ag, ar].every(Number.isFinite)) {
+      return { ok: false, error: "Enter finite numeric values in the required fields." };
+    }
+    if (!(t > 0 && af >= 0 && ag >= 0 && ar >= 0)) {
+      return { ok: false, error: "Tube wall t must be positive, and a_f, a_g, a_r must be non-negative." };
+    }
+
+    if (!["seal", "inset_no_groove", "inset_groove", "face_combo"].includes(jointType)) {
+      return { ok: false, error: "Select a supported weld configuration." };
+    }
+    if (jointType !== "seal" && !(ar > 0)) {
+      return { ok: false, error: "Enter the positive required weld length from UW-20.3.4." };
+    }
+    if ((jointType === "face_combo" || jointType === "inset_groove") && !(af > 0 && ag > 0)) {
+      return { ok: false, error: "A combined joint requires both a positive fillet leg and groove depth." };
+    }
+    if (jointType === "inset_no_groove" && !(af > 0 && ag === 0)) {
+      return { ok: false, error: "An inset fillet without groove requires a positive leg and zero groove depth." };
+    }
+
+    var ac = af + ag;
+    var throat = 0.7 * af + ag;
+    var throatMeetsT = throat >= t - 1e-9;
+    var acOverT = ac / t;
+
+    if (jointType === "seal") {
+      return {
+        ok: true,
+        jointType: "seal",
+        branch: "seal",
+        t: t,
+        af: af,
+        ag: ag,
+        ar: ar,
+        ac: ac,
+        acOverT: acOverT,
+        throat: throat,
+        throatMeetsT: throatMeetsT,
+        reqStrength: 0,
+        reqGeom: 0,
+        acRequired: 0,
+        afCapPass: true,
+        groovePresent: ag > 0,
+        fullStrengthPass: false,
+        throatTrap: false
+      };
+    }
+
+    if (jointType === "inset_no_groove") {
+      return {
+        ok: true,
+        jointType: "inset_no_groove",
+        branch: "inset_no_groove",
+        t: t,
+        af: af,
+        ag: 0,
+        ar: ar,
+        ac: af,
+        acOverT: af / t,
+        throat: 0.7 * af,
+        throatMeetsT: 0.7 * af >= t - 1e-9,
+        reqStrength: 0,
+        reqGeom: 0,
+        acRequired: 0,
+        afCapPass: af <= t + 1e-9,
+        groovePresent: false,
+        fullStrengthPass: false,
+        throatTrap: false
+      };
+    }
+
+    if (jointType === "inset_groove") {
+      var afCapPass = af <= t + 1e-9;
+      var groovePresent = ag > 0;
+      var reqStrengthIn = ar + af;
+      var reqGeomIn = t + 0.3 * af;
+      var acReqIn = Math.max(reqStrengthIn, reqGeomIn);
+      var passIn = afCapPass && groovePresent && (ac >= acReqIn - 1e-9);
+      return {
+        ok: true,
+        jointType: "inset_groove",
+        branch: "inset_groove",
+        t: t,
+        af: af,
+        ag: ag,
+        ar: ar,
+        ac: ac,
+        acOverT: acOverT,
+        throat: throat,
+        throatMeetsT: throatMeetsT,
+        reqStrength: reqStrengthIn,
+        reqGeom: reqGeomIn,
+        acRequired: acReqIn,
+        afCapPass: afCapPass,
+        groovePresent: groovePresent,
+        fullStrengthPass: passIn,
+        throatTrap: throatMeetsT && !passIn
+      };
+    }
+
+    // Face fillet plus groove (auto-select equal vs unequal per UW-20.3.4)
+    var isEqual = Math.abs(af - ag) <= Number.EPSILON * 8 * Math.max(af, ag);
+    var reqStrength, reqGeom, branch;
+    if (isEqual) {
+      branch = "face_equal";
+      reqStrength = ar;
+      reqGeom = 1.2 * t;
+    } else {
+      branch = "face_unequal";
+      reqStrength = ar + ag;
+      reqGeom = 1.4 * t - 0.4 * ag;
+    }
+    var acRequired = Math.max(reqStrength, reqGeom);
+    var fullStrengthPass = ac >= acRequired - 1e-9;
+
+    return {
+      ok: true,
+      jointType: "face_combo",
+      branch: branch,
+      t: t,
+      af: af,
+      ag: ag,
+      ar: ar,
+      ac: ac,
+      acOverT: acOverT,
+      throat: throat,
+      throatMeetsT: throatMeetsT,
+      reqStrength: reqStrength,
+      reqGeom: reqGeom,
+      acRequired: acRequired,
+      afCapPass: true,
+      groovePresent: ag > 0,
+      fullStrengthPass: fullStrengthPass,
+      throatTrap: throatMeetsT && !fullStrengthPass
+    };
+  }
+
+  return { evaluateTubeWeld: evaluateTubeWeld };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+  var MM_PER_IN = 25.4;
+  var convertedInputs = new Map();
+
+  function inputNumber(id) {
+    var value = document.getElementById(id).value;
+    return value.trim() === "" ? NaN : Number(value);
+  }
+
+  function readMetric(id, toMetric) {
+    var value = document.getElementById(id).value;
+    var entry = convertedInputs.get(id);
+    return entry && entry.displayed === value ? entry.metric : toMetric(inputNumber(id));
+  }
+
+  function readLength(id) {
+    return readMetric(id, function (value) {
+      return state.unit === "SI" ? value : value * MM_PER_IN;
+    });
+  }
+
+  function convertInput(id, toUnit, toMetric, fromMetric) {
+    var el = document.getElementById(id);
+    if (el.value === "") {
+      convertedInputs.delete(id);
+      return;
+    }
+    var metric = readMetric(id, toMetric);
+    var display = toUnit === "SI" ? metric : fromMetric(metric);
+    if (!Number.isFinite(display)) return;
+    el.value = String(Number(display.toPrecision(15)));
+    convertedInputs.set(id, { displayed: el.value, metric: metric });
+  }
+
+  var i18n = {
+    en: {
+      requiredLabel: "required",
+      title: "ASME VIII-1 Tube-End Weld Full Strength Calculator",
+      subtitle: "ASME BPVC Section VIII Div. 1 (2025) UW-20.1.2, UW-20.3.4, and Table UW-20.1.",
+      hInputs: "Tube Wall and Weld Geometry Inputs",
+      sJoint: "Joint Configuration (UW-20.1.2 and UW-20.3.4)",
+      lJointType: "Joint type on drawing",
+      optFace: "Full Strength: Face Fillet plus Groove",
+      optInset: "Full Strength: Inset Fillet plus Groove",
+      optInsetNoG: "Inset Fillet Without Groove",
+      optSeal: "Seal Weld (Supplements Expanded Joint)",
+      sDims: "Tube and Weld Dimensions",
+      lT: "Nominal tube wall t",
+      lAr: "Calculated min weld length a<sub>r</sub>",
+      lAf: "Fillet leg a<sub>f</sub>, smaller if unequal",
+      lAg: "Groove depth a<sub>g</sub>",
+      go: "Check Tube-End Weld Sizing",
+      fine: "Defaults illustrate the 1.18t vs. 1.2t trap on a 2.11 mm (14 BWG) tube: a_f = a_g = t divided by 1.7 (about 1.241 mm) gives throat equal to t, and a_c ≈ 2.482 mm (1.18t) falls short of the 2.53 mm (1.2t) full strength minimum.",
+      hOut: "UW-20.3.4 Sizing Results",
+      notesTitle: "Key UW-20 Drawing and Field Checks",
+      notes: [
+        "<b>Throat vs. Full Strength:</b> 0.7a<sub>f</sub> + a<sub>g</sub> ≥ t sorts joint types in Table UW-20.1 for allowable load. With a<sub>f</sub> = a<sub>g</sub>, it is reached at 1.18t, below the 1.2t full strength minimum.",
+        "<b>Inset Welds:</b> Keep a<sub>f</sub> ≤ t. An inset fillet without a groove cannot be full strength.",
+        "<b>Field Verification:</b> Measure groove depth a<sub>g</sub> before weld metal covers it. The example repair procedure specified visual and penetrant testing after light rolling, cleaning, preheat, root pass magnetic particle or penetrant testing, and a final shell-side pressure test."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Screening aid only. Verify all weld sizes against ASME VIII-1 (2025) UW-20 and the design calculations.",
+      langBtn: "العربية",
+      pass: "PASS", fail: "FAIL", info: "SEAL ONLY", trap: "1.18t TRAP",
+      mVerdict: "UW-20.3.4 Full Strength Verdict",
+      mBranch: "Governing Formula Breakdown",
+      mThroat: "Table UW-20.1 Throat Check (0.7a_f + a_g vs. t)",
+      sealMsg: "Seal weld supplements an expanded joint for leak tightness (UW-20.1.2). Axial tube load does not set its size.",
+      insetNoGMsg: "An inset fillet weld without a groove cannot be full strength under UW-20.3.4.",
+      afCapFail: "Inset fillet leg a_f exceeds nominal tube wall t (violates a_f ≤ t).",
+      grooveFail: "Inset full strength weld requires a groove (a_g > 0).",
+      trapNote: "Throat 0.7a_f + a_g is near or above t, but combined length a_c fails the UW-20.3.4 full strength minimum.",
+      brFaceEq: "Face Fillet + Groove (a_f = a_g): a_r covers combined weld",
+      brFaceUn: "Face Fillet + Groove (a_f ≠ a_g): a_r covers fillet leg",
+      brInset: "Inset Fillet + Groove (a_f ≤ t): a_r covers groove",
+      thParam: "Check Parameter", thVal: "Value"
+    },
+    ar: {
+      requiredLabel: "المطلوب",
+      title: "حاسبة مقاس لحام نهايات الأنابيب كاملة المقاومة (ASME VIII-1)",
+      subtitle: "ASME BPVC Section VIII Div. 1 (2025) البنود UW-20.1.2 و UW-20.3.4 والجدول UW-20.1.",
+      hInputs: "مدخلات سماكة الأنبوب وهندسة اللحام",
+      sJoint: "نوع وصلة اللحام (UW-20.1.2 و UW-20.3.4)",
+      lJointType: "نوع اللحام المحدد على الرسم الهندسي",
+      optFace: "كامل المقاومة: لحام وجهي (زاوي + أخدود)",
+      optInset: "كامل المقاومة: لحام غاطس (زاوي + أخدود)",
+      optInsetNoG: "لحام غاطس بدون أخدود",
+      optSeal: "لحام إحكام فقط (Seal Weld مع التوسيع)",
+      sDims: "أبعاد الأنبوب واللحام",
+      lT: "السماكة الاسمية للأنبوب t",
+      lAr: "الحد الأدنى المحسوب لطول اللحام a<sub>r</sub>",
+      lAf: "ساق اللحام الزاوي a<sub>f</sub> (الأصغر عند الاختلاف)",
+      lAg: "عمق الأخدود a<sub>g</sub>",
+      go: "فحص مقاس لحام نهاية الأنبوب",
+      fine: "القيم الافتراضية توضح فخ 1.18t مقابل 1.2t على أنبوب بسماكة 2.11 مم: عندما يساوي كل من a_f وa_g نحو 1.241 مم، يساوي سمك حلق اللحام سماكة الأنبوب t ويقل الطول المجمع 2.482 مم (1.18t) عن الحد الأدنى 2.53 مم (1.2t).",
+      hOut: "نتائج فحص المقاس (UW-20.3.4)",
+      notesTitle: "ضوابط الرسم والتنفيذ الميداني في UW-20",
+      notes: [
+        "<b>الحلق مقابل المقاومة الكاملة:</b> المعيار 0.7a<sub>f</sub> + a<sub>g</sub> ≥ t يصنف الوصلات في الجدول UW-20.1 للحمل المسموح فقط، ويتحقق عند 1.18t وهو أقل من الحد الأدنى 1.2t.",
+        "<b>اللحام الغاطس:</b> يجب ألا تتجاوز الساق a<sub>f</sub> سماكة الأنبوب t، ولا يمكن للحام الغاطس بدون أخدود أن يكون كامل المقاومة.",
+        "<b>التحقق الميداني:</b> قس عمق الأخدود a<sub>g</sub> قبل تغطيته بمعدن اللحام، والتزم بالفحص البصري وبالسائل النافذ بعد الدرفلة الخفيفة، والتنظيف والتسخين المسبق وفحص الجذر واختبار الضغط."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة فحص مبدئي فقط. راجع جميع مقاسات اللحام مقابل ASME VIII-1 (2025) UW-20 والحسابات التصميمية.",
+      langBtn: "English",
+      pass: "ناجح", fail: "راسب", info: "إحكام فقط", trap: "فخ 1.18t",
+      mVerdict: "نتيجة فحص المقاومة الكاملة (UW-20.3.4)",
+      mBranch: "تفصيل المعادلة الحاكمة",
+      mThroat: "فحص الحلق للجدول UW-20.1 (0.7a_f + a_g مقابل t)",
+      sealMsg: "لحام الإحكام يدعم الوصلة الموسعة لمنع التسرب فقط (UW-20.1.2) ولا يحدد مقاسه بالحمل المحوري.",
+      insetNoGMsg: "اللحام الغاطس بدون أخدود لا يمكن أن يكون كامل المقاومة وفق UW-20.3.4.",
+      afCapFail: "ساق اللحام الغاطس a_f تتجاوز سماكة الأنبوب t (مخالف للشرط a_f ≤ t).",
+      grooveFail: "اللحام الغاطس كامل المقاومة يتطلب وجود أخدود (a_g > 0).",
+      trapNote: "الحلق 0.7a_f + a_g يقارب أو يتجاوز t لكن الطول المجمع a_c أقل من الحد الأدنى للمقاومة الكاملة.",
+      brFaceEq: "لحام وجهي (a_f = a_g): المعامل a_r يغطي اللحام المجمع",
+      brFaceUn: "لحام وجهي (a_f ≠ a_g): المعامل a_r يغطي ساق اللحام الزاوي",
+      brInset: "لحام غاطس (a_f ≤ t): المعامل a_r يغطي الأخدود",
+      thParam: "معامل الفحص", thVal: "القيمة"
+    }
+  };
+
+  function getSiInputs() {
+    return {
+      jointType: document.getElementById("jointType").value,
+      t: readLength("tWall"),
+      ar: readLength("ar"),
+      af: readLength("af"),
+      ag: readLength("ag")
+    };
+  }
+
+  function convertInputs(toUnit) {
+    ["tWall", "ar", "af", "ag"].forEach(function (id) {
+      convertInput(id, toUnit,
+        function (value) { return state.unit === "SI" ? value : value * MM_PER_IN; },
+        function (value) { return value / MM_PER_IN; });
+    });
+  }
+
+  function fmtLen(mm) {
+    if (state.unit === "SI") return mm.toFixed(3) + " mm";
+    return (mm / MM_PER_IN).toFixed(4) + " in.";
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    var r = window.TubeEndWeldCalc.evaluateTubeWeld(getSiInputs());
+    var out = document.getElementById("out");
+    if (!r.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + t.fail + '</span> ' + (state.lang === "ar" ? 'راجع القيم المدخلة وتأكد من اكتمال الحقول المطلوبة وصحة الأبعاد والحدود.' : r.error) + '</div>';
+      return;
+    }
+
+    if (r.branch === "seal") {
+      out.innerHTML =
+        '<div class="metric">' +
+          '<div class="metric-top"><span>' + t.mVerdict + '</span><span class="pill ok">' + t.info + '</span></div>' +
+          '<div><b>a<sub>c</sub> = ' + fmtLen(r.ac) + '</b> <span class="fine">(' + r.acOverT.toFixed(2) + 't)</span></div>' +
+          '<div class="fine">' + t.sealMsg + '</div>' +
+        '</div>';
+      return;
+    }
+
+    if (r.branch === "inset_no_groove") {
+      out.innerHTML =
+        '<div class="metric">' +
+          '<div class="metric-top"><span>' + t.mVerdict + '</span><span class="pill bad">' + t.fail + '</span></div>' +
+          '<div><b>NOT ALLOWED AS FULL STRENGTH</b></div>' +
+          '<div class="fine">' + t.insetNoGMsg + '</div>' +
+        '</div>';
+      return;
+    }
+
+    var badge = r.fullStrengthPass ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var branchText = r.branch === "face_equal" ? t.brFaceEq : (r.branch === "face_unequal" ? t.brFaceUn : t.brInset);
+    var extraWarn = "";
+    if (!r.afCapPass) extraWarn += '<div class="fine" style="color:#991B1B;font-weight:700;">' + t.afCapFail + '</div>';
+    if (r.branch === "inset_groove" && !r.groovePresent) extraWarn += '<div class="fine" style="color:#991B1B;font-weight:700;">' + t.grooveFail + '</div>';
+
+    var throatBadge = r.throatTrap ? '<span class="pill warn">' + t.trap + '</span>' : (r.throatMeetsT ? '<span class="pill ok">≥ t</span>' : '<span class="pill warn">< t</span>');
+
+    out.innerHTML =
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mVerdict + '</span>' + badge + '</div>' +
+        '<div><b>a<sub>c</sub> = ' + fmtLen(r.ac) + '</b> <span class="fine">' + t.requiredLabel + ' ' + fmtLen(r.acRequired) + ' (' + r.acOverT.toFixed(2) + 't)</span></div>' +
+        extraWarn +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mBranch + '</span></div>' +
+        '<div class="fine" style="margin-bottom:4px;">' + branchText + '</div>' +
+        '<table class="mini">' +
+          '<tr><th>' + t.thParam + '</th><th>' + t.thVal + '</th></tr>' +
+          '<tr><td>Strength term (from a<sub>r</sub>)</td><td>' + fmtLen(r.reqStrength) + '</td></tr>' +
+          '<tr><td>Geometry floor (from t)</td><td>' + fmtLen(r.reqGeom) + '</td></tr>' +
+          '<tr><td><b>Governing minimum a<sub>c</sub></b></td><td><b>' + fmtLen(r.acRequired) + '</b></td></tr>' +
+        '</table>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mThroat + '</span>' + throatBadge + '</div>' +
+        '<div><b>' + fmtLen(r.throat) + '</b> <span class="fine">| t = ' + fmtLen(r.t) + ' (' + (r.throat / r.t).toFixed(2) + 't)</span></div>' +
+        (r.throatTrap ? '<div class="fine" style="color:#92400E;font-weight:600;">' + t.trapNote + '</div>' : '') +
+      '</div>';
+  }
+
+  function updateUnitLabels() {
+    var u = state.unit === "SI" ? "mm" : "in.";
+    var t = i18n[state.lang];
+    document.getElementById("lT").innerHTML = t.lT + ' (<span class="uLen">' + u + '</span>)';
+    document.getElementById("lAr").innerHTML = t.lAr + ' (<span class="uLen">' + u + '</span>)';
+    document.getElementById("lAf").innerHTML = t.lAf + ' (<span class="uLen">' + u + '</span>)';
+    document.getElementById("lAg").innerHTML = t.lAg + ' (<span class="uLen">' + u + '</span>)';
+  }
+
+  function applyLang() {
+    var t = i18n[state.lang];
+    document.documentElement.lang = state.lang;
+    document.title = t.title;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    ["title", "subtitle", "hInputs", "sJoint", "lJointType", "optFace", "optInset", "optInsetNoG", "optSeal", "sDims", "go", "fine", "hOut", "notesTitle", "footLeft", "footRight", "langBtn"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    updateUnitLabels();
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    render();
+  }
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+    this.textContent = next === "SI" ? "SI (mm)" : "USC (in.)";
+    updateUnitLabels();
+    render();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input, select").forEach(function (el) { el.addEventListener("change", render); });
+  applyLang();
+}
+</script>
+</body>
+</html>

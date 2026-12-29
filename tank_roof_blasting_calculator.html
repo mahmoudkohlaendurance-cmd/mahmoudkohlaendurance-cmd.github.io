@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API 653 Tank Roof Blasting Pre-Job Screening Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.28rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.15rem; color: var(--navy); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  table.mini { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+  table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  html[dir="rtl"] input[type="number"] { direction: ltr; text-align: right; }
+  html[dir="rtl"] .mini th { text-align: start; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">API 653 Tank Roof Blasting Pre-Job Screening Calculator</h1>
+      <p id="subtitle">API 653 Para. 4.2.1.2 and Para. 1.4, API RP 575 Para. 8.2.10.1, and Pre-Blast Leak Response Gates.</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (mm)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Roof Thickness Survey and Safety Gate Inputs</h3>
+    <div class="subhead" id="sThick">Roof Plate and Wet-Weld UT Readings</div>
+    <div class="grid2">
+      <div><label id="lTnom">Nominal roof thickness t<sub>nom</sub> (<span class="uLen">mm</span>)</label><input id="tNom" type="number" step="any" value="5.0"></div>
+      <div><label id="lTavg">General roof-wide average (<span class="uLen">mm</span>)</label><input id="tRoofAvg" type="number" step="any" value="4.6"></div>
+      <div><label id="lTpatch">Wet-weld 250 mm by 250 mm (100 in.<sup>2</sup>) avg (<span class="uLen">mm</span>)</label><input id="tPatchAvg" type="number" step="any" value="1.8"></div>
+      <div><label id="lTmin">Lowest UT reading at and beside weld (<span class="uLen">mm</span>)</label><input id="tLocalMin" type="number" step="any" value="0.9"></div>
+      <div><label id="lScale">Expected rust and scale removed by blast (<span class="uLen">mm</span>)</label><input id="scaleLoss" type="number" step="any" value="0.5"></div>
+      <div><label id="lLimit">Governing limit (API 653 benchmark 2.2 <span class="uLen">mm</span>)</label><input id="tLimit" type="number" step="any" value="2.2"></div>
+      <div class="field"><label id="labelRefrigeratedLimitVerified" for="refrigeratedLimitVerified">Has the engineer confirmed the entered refrigerated tank limit?</label><select id="refrigeratedLimitVerified"><option value="no">No</option><option value="yes">Yes</option></select></div>
+    </div>
+
+    <div class="subhead" id="sCond">Plate Integrity and Access Controls (API RP 575)</div>
+    <div class="grid2">
+      <div><label id="lHole">Any roof plate hole or perforation?</label>
+        <select id="hasHole">
+          <option value="no" id="oHoleNo">No hole observed</option>
+          <option value="yes" id="oHoleYes">Yes (hole present)</option>
+        </select>
+      </div>
+      <div><label id="lRafters">Walkway plank span (number of rafters)</label><input id="rafterSpan" type="number" step="1" min="0" value="2"></div>
+      <div class="field"><label id="labelRoofAccessVerified" for="roofAccessVerified">Roof strength verified for planned access, or independent access approved?</label><select id="roofAccessVerified"><option value="no">No</option><option value="yes">Yes</option></select></div>
+    </div>
+
+    <div class="subhead" id="sSafety">Hot Work and Leak Response Gates (API 653 Para. 1.4)</div>
+    <div class="grid2">
+      <div><label id="lFall">Suitable fall protection in place?</label>
+        <select id="fallProtection">
+          <option value="yes" id="oFallYes">Yes</option>
+          <option value="no" id="oFallNo">No</option>
+        </select>
+      </div>
+      <div><label id="lHotWork">Hazard assessment and hot work permit?</label>
+        <select id="hotWorkPermit">
+          <option value="yes" id="oHwYes">Yes (issued)</option>
+          <option value="no" id="oHwNo">No (missing)</option>
+        </select>
+      </div>
+      <div><label id="lLeak">Pre-agreed leak response and temp repair plan?</label>
+        <select id="leakPlan">
+          <option value="no" id="oLeakNo">No (not agreed yet)</option>
+          <option value="yes" id="oLeakYes">Yes (agreed with end date)</option>
+        </select>
+      </div>
+      <div><label id="lTankType">Tank standard scope</label>
+        <select id="tankType">
+          <option value="refrigerated" id="oTankRef">Refrigerated Tank (engineer limit)</option>
+          <option value="api650" id="oTank650">API 650 Tank (2.2 mm (0.09 in.))</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="go" id="go" type="button">Run Pre-Blast Roof Screening</button>
+    <p class="fine" id="fine" style="margin-top:10px;">Defaults reflect a standing-water weld patch (1.8 mm avg over 250 mm by 250 mm, 0.9 mm of steel at the weld toe with 0.5 mm of observed scale) on a roof whose general average reads 4.6 mm. Adjust inputs to verify hold points before blasting.</p>
+  </section>
+
+  <section>
+    <h3 id="hOut">Pre-Blast Screening Results</h3>
+    <div id="out" class="fine">Calculating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Key Field and Code Reminders</strong>
+      <ul id="notesList">
+        <li><b>API 653 Para. 4.2.1.2:</b> For API 650 tanks, roof plates averaging below 2.2 mm (0.09 in.) over any 250 mm by 250 mm (100 in.<sup>2</sup>) area, or with any hole, shall be repaired or replaced.</li>
+        <li><b>Refrigerated tanks:</b> Use 2.2 mm as a benchmark only; the responsible engineer must confirm the limit under the governing construction standard.</li>
+        <li><b>Scale-bridged leaks:</b> Rust and scale can close a thin spot until blasting removes them. Always agree the gas-test, stop-work, and temporary repair plan first.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Screening aid only. Verify against API 653, API RP 575, and the governing tank design standard.</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.TankRoofBlastingCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  function evaluateRoofBlasting(inp) {
+    inp = inp || {};
+    function numeric(value) {
+      return typeof value === "number" || (typeof value === "string" && value.trim() !== "") ? Number(value) : NaN;
+    }
+    var tNom = numeric(inp.tNom);
+    var tRoofAvg = numeric(inp.tRoofAvg);
+    var tPatchAvg = numeric(inp.tPatchAvg);
+    var tLocalMin = numeric(inp.tLocalMin);
+    var scaleLoss = numeric(inp.scaleLoss);
+    var tLimit = numeric(inp.tLimit);
+    var hasHole = (inp.hasHole === true || inp.hasHole === "yes");
+    var rafterSpan = numeric(inp.rafterSpan);
+    var fallProtection = (inp.fallProtection === true || inp.fallProtection === "yes");
+    var hotWorkPermit = (inp.hotWorkPermit === true || inp.hotWorkPermit === "yes");
+    var leakPlan = (inp.leakPlan === true || inp.leakPlan === "yes");
+    var tankType = inp.tankType || "refrigerated";
+    var benchmarkMm = 2.2;
+
+    if (!["api650", "refrigerated"].includes(tankType)) {
+      return { ok: false, error: "Select a recognized tank scope." };
+    }
+    if (tankType === "api650") tLimit = benchmarkMm;
+    if (![tNom, tRoofAvg, tPatchAvg, tLocalMin, scaleLoss, tLimit].every(Number.isFinite) || !(tNom > 0 && tRoofAvg > 0 && tPatchAvg >= 0 && tLocalMin >= 0 && scaleLoss >= 0 && tLimit > 0 && Number.isSafeInteger(rafterSpan) && rafterSpan >= 0)) {
+      return { ok: false, error: "Check the wall readings, governing limit, scale estimate, and whole rafter count." };
+    }
+    if (tLocalMin > tPatchAvg) {
+      return { ok: false, error: "The minimum at the screened weld cannot exceed the patch average." };
+    }
+
+    var patchAvgPass = (tPatchAvg >= tLimit) && !hasHole && tLocalMin > 0;
+    var marginToLimit = tPatchAvg - tLimit;
+    var postBlastMin = tLocalMin;
+    var breakthroughRisk = hasHole || tLocalMin === 0;
+    var roofWideMasking = (tRoofAvg >= tLimit) && !patchAvgPass;
+    var walkwayPass = rafterSpan >= 2;
+    var accessPass = walkwayPass && fallProtection && inp.roofAccessVerified === true;
+    var ignitionPass = hotWorkPermit;
+    var leakPlanPass = leakPlan;
+    var allSafetyPass = accessPass && ignitionPass && leakPlanPass && (tankType === "api650" || inp.refrigeratedLimitVerified === true);
+
+    var overallStatus = "SCREEN_COMPLETE_ENGINEER_REVIEW";
+    if (!patchAvgPass || breakthroughRisk) {
+      overallStatus = "DO_NOT_BLAST_REPAIR_REQUIRED";
+    } else if (!allSafetyPass) {
+      overallStatus = "HOLD_SAFETY_GATES";
+    }
+
+    return {
+      ok: true,
+      tankType: tankType,
+      benchmarkMm: benchmarkMm,
+      tLimit: tLimit,
+      tPatchAvg: tPatchAvg,
+      marginToLimit: marginToLimit,
+      hasHole: hasHole,
+      patchAvgPass: patchAvgPass,
+      tLocalMin: tLocalMin,
+      scaleLoss: scaleLoss,
+      postBlastMin: postBlastMin,
+      breakthroughRisk: breakthroughRisk,
+      tRoofAvg: tRoofAvg,
+      roofWideMasking: roofWideMasking,
+      rafterSpan: rafterSpan,
+      walkwayPass: walkwayPass,
+      fallProtection: fallProtection,
+      accessPass: accessPass,
+      hotWorkPermit: ignitionPass,
+      leakPlan: leakPlanPass,
+      allSafetyPass: allSafetyPass,
+      overallStatus: overallStatus
+    };
+  }
+  return { evaluateRoofBlasting: evaluateRoofBlasting };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+  var unitInputs = new Map();
+
+  function readNumber(id, factor) {
+    var value = document.getElementById(id).value;
+    if (value === "") return NaN;
+    var saved = unitInputs.get(id);
+    return saved && saved.unit === state.unit && saved.display === value ? saved.si : Number(value) * factor;
+  }
+
+  function convertNumber(id, factor, toUnit) {
+    var input = document.getElementById(id);
+    if (input.value === "") {
+      unitInputs.delete(id);
+      return;
+    }
+    var si = readNumber(id, state.unit === "SI" ? 1 : factor);
+    var display = String(Number((toUnit === "SI" ? si : si / factor).toPrecision(14)));
+    input.value = display;
+    unitInputs.set(id, { si: si, unit: toUnit, display: display });
+  }
+  var MM_PER_IN = 25.4;
+
+  var errorsAr = {
+    "Select a recognized tank scope.": "اختر نطاق الخزان المعتمد.",
+    "Check the wall readings, governing limit, scale estimate, and whole rafter count.": "راجع قراءات الجدار والحد الحاكم وسماكة القشور وعدد العوارض الصحيح.",
+    "The minimum at the screened weld cannot exceed the patch average.": "لا يجوز أن تتجاوز أقل سماكة متوسط رقعة اللحام."
+};
+
+  var i18n = {
+    en: {
+      title: "API 653 Tank Roof Blasting Pre-Job Screening Calculator",
+      subtitle: "API 653 Para. 4.2.1.2 and Para. 1.4, API RP 575 Para. 8.2.10.1, and Pre-Blast Leak Response Gates.",
+      hInputs: "Roof Thickness Survey and Safety Gate Inputs",
+      sThick: "Roof Plate and Wet-Weld UT Readings",
+      sCond: "Plate Integrity and Access Controls (API RP 575)",
+      sSafety: "Hot Work and Leak Response Gates (API 653 Para. 1.4)",
+      lTnom: "Nominal roof thickness t_nom",
+      lTavg: "General roof-wide average",
+      lTpatch: "Wet-weld 250 mm by 250 mm (100 in.2) avg",
+      lTmin: "Lowest UT reading at and beside weld",
+      lScale: "Observed scale thickness for context",
+      lLimit: "Engineer-set limit for refrigerated tanks",
+      lHole: "Any roof plate hole or perforation?",
+      oHoleNo: "No hole observed",
+      oHoleYes: "Yes (hole present)",
+      lRafters: "Walkway plank span (number of rafters)",
+      lFall: "Suitable fall protection in place?",
+      oFallYes: "Yes",
+      oFallNo: "No",
+      lHotWork: "Hazard assessment and hot work permit?",
+      oHwYes: "Yes (issued)",
+      oHwNo: "No (missing)",
+      lLeak: "Pre-agreed leak response and temp repair plan?",
+      oLeakNo: "No (not agreed yet)",
+      oLeakYes: "Yes (agreed with end date)",
+      lTankType: "Tank standard scope",
+      oTankRef: "Refrigerated Tank (engineer limit)",
+      oTank650: "API 650 Tank (2.2 mm (0.09 in.))",
+      go: "Run Pre-Blast Roof Screening",
+      fine: "Defaults reflect a standing-water weld patch (1.8 mm avg over 250 mm by 250 mm, 0.9 mm of steel at the weld toe with 0.5 mm of observed scale) on a roof whose general average reads 4.6 mm. Adjust inputs to verify hold points before blasting.",
+      hOut: "Pre-Blast Screening Results",
+      notesTitle: "Key Field and Code Reminders",
+      notes: [
+        "<b>API 653 Para. 4.2.1.2:</b> For API 650 tanks, roof plates averaging below 2.2 mm (0.09 in.) over any 250 mm by 250 mm (100 in.<sup>2</sup>) area, or with any hole, shall be repaired or replaced.",
+        "<b>Refrigerated tanks:</b> Use 2.2 mm as a benchmark only; the responsible engineer must confirm the limit under the governing construction standard.",
+        "<b>Scale-bridged leaks:</b> Rust and scale can close a thin spot until blasting removes them. Always agree the gas-test, stop-work, and temporary repair plan first."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Screening aid only. Verify against API 653, API RP 575, and the governing tank design standard.",
+      langBtn: "العربية",
+      pass: "PASS", fail: "FAIL", hold: "HOLD", warn: "HIGH RISK",
+      mOverall: "Overall Pre-Blast Disposition",
+      sClear: "Inputs meet the entered screening checks. Obtain engineering and work authorization.",
+      sHold: "HOLD: CLOSE OPEN SAFETY GATES",
+      sStop: "Hold blasting. Resolve the thickness or perforation finding with the responsible engineer.",
+      mPatch: "API 653 Para. 4.2.1.2 Local 250 mm by 250 mm Screening",
+      mPost: "Lowest verified steel thickness",
+      mMask: "Roof-Wide Average Masking Check",
+      mAccess: "API RP 575 Para. 8.2.10.1 Roof Access Gate",
+      mPermit: "API 653 Para. 1.4 Ignition and Leak Response Gates",
+      maskWarn: "Roof-wide average passes, but the local wet weld fails. Do not let general averages clear blasting.",
+      maskOk: "No contradiction between roof-wide average and local wet-weld screening.",
+      riskHigh: "A hole or zero verified steel thickness requires a hold.",
+      riskOk: "This reading excludes scale and does not predict remaining thickness after blasting.",
+      thMargin: "Margin vs. Limit",
+      thPost: "Est. Steel After Scale Removal",
+      thRafter: "Rafters spanned and fall protection",
+      thHw: "Hot Work Permit and Leak Plan"
+    },
+    ar: {
+      title: "حاسبة الفحص المبدئي قبل السفع الرملي لسقف الخزان (API 653)",
+      subtitle: "API 653 البند 4.2.1.2 والبند 1.4، وAPI RP 575 البند 8.2.10.1، وبوابات خطة الاستجابة للتسرب.",
+      hInputs: "مدخلات فحص سماكة السقف وبوابات السلامة",
+      sThick: "قراءات سماكة لوح السقف ومنطقة اللحام الرطبة",
+      sCond: "سلامة اللوح وضوابط الوصول للسقف (API RP 575)",
+      sSafety: "تصريح العمل الساخن وخطة التسرب (API 653 البند 1.4)",
+      lTnom: "السماكة الاسمية للسقف t_nom",
+      lTavg: "متوسط السماكة العام للسقف بالكامل",
+      lTpatch: "متوسط منطقة اللحام الرطبة 250×250 مم (100 بوصة مربعة)",
+      lTmin: "أقل قراءة سماكة عند أو بجوار اللحام",
+      lScale: "سماكة القشور المرصودة لأغراض التوثيق",
+      lLimit: "الحد الذي يحدده المهندس للخزانات المبردة",
+      lHole: "هل يوجد ثقب أو نفاذية في لوح السقف؟",
+      oHoleNo: "لا يوجد ثقب",
+      oHoleYes: "نعم (يوجد ثقب)",
+      lRafters: "عدد الروافد التي تمتد عليها ألواح المشي",
+      lFall: "هل تتوفر حماية مناسبة من السقوط؟",
+      oFallYes: "نعم",
+      oFallNo: "لا",
+      lHotWork: "تقييم المخاطر وتصريح العمل الساخن؟",
+      oHwYes: "نعم (صادر)",
+      oHwNo: "لا (غير متوفر)",
+      lLeak: "خطة متفق عليها للتسرب والإصلاح المؤقت؟",
+      oLeakNo: "لا (لم يتفق عليها بعد)",
+      oLeakYes: "نعم (متفق عليها بتاريخ انتهاء)",
+      lTankType: "نطاق مواصفة الخزان",
+      oTankRef: "خزان مبرد (الحد يحدده المهندس)",
+      oTank650: "خزان API 650 (حد 2.2 مم (0.09 بوصة))",
+      go: "تشغيل فحص الجاهزية قبل السفع",
+      fine: "القيم الافتراضية تمثل منطقة لحام رطبة (متوسط 1.8 مم على مساحة 250×250 مم، وأقل نقطة 0.9 مم مع 0.5 مم قشور) على سقف متوسطه العام 4.6 مم.",
+      hOut: "نتائج الفحص قبل السفع",
+      notesTitle: "تذكيرات هندسية وكودية أساسية",
+      notes: [
+        "<b>API 653 البند 4.2.1.2:</b> لخزانات API 650، يجب إصلاح أو استبدال أي لوح سقف يقل متوسطه عن 2.2 مم (0.09 بوصة) على مساحة 250×250 مم أو به أي ثقب.",
+        "<b>الخزانات المبردة:</b> يستخدم الرقم 2.2 مم كمرجع استرشادي فقط، ويجب أن يحدد المهندس المسؤول الحد وفق مواصفة التصنيع الحاكمة.",
+        "<b>التسرب المغطى بالصدأ:</b> قد تكون القشور هي العائق الوحيد الذي يغلق نقطة رقيقة حتى يزيلها السفع. اتفق على خطة فحص الغاز والإيقاف والإصلاح المؤقت أولاً."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة فحص مبدئي فقط. راجع جميع النتائج مقابل API 653 وAPI RP 575 ومواصفة تصميم الخزان.",
+      langBtn: "English",
+      pass: "ناجح", fail: "راسب", hold: "إيقاف", warn: "خطر مرتفع",
+      mOverall: "القرار الإجمالي قبل السفع",
+      sClear: "حققت المدخلات شروط الفرز المدخلة. يلزم اعتماد المهندس وتصريح العمل.",
+      sHold: "إيقاف مؤقت: استكمل بوابات السلامة أولاً",
+      sStop: "أوقف السفع واعرض نتيجة السماكة أو الثقب على المهندس المسؤول.",
+      mPatch: "فحص المنطقة الموضعية 250×250 مم (API 653 البند 4.2.1.2)",
+      mPost: "أقل سماكة فولاذ مؤكدة",
+      mMask: "فحص تضليل المتوسط العام للسقف",
+      mAccess: "بوابة الوصول للسقف (API RP 575 البند 8.2.10.1)",
+      mPermit: "بوابة العمل الساخن وخطة التسرب (API 653 البند 1.4)",
+      maskWarn: "المتوسط العام للسقف ناجح لكن منطقة اللحام الرطبة راسبة. لا تجعل المتوسط العام يجيز السفع.",
+      maskOk: "لا يوجد تعارض بين المتوسط العام للسقف وفحص منطقة اللحام الرطبة.",
+      riskHigh: "وجود ثقب أو سماكة فولاذ مؤكدة تساوي صفراً يستلزم إيقاف العمل.",
+      riskOk: "تستبعد هذه القراءة القشور ولا تتنبأ بالسماكة بعد السفع.",
+      thMargin: "الهامش مقابل الحد",
+      thPost: "المعدن المتوقع بعد إزالة القشور",
+      thRafter: "عدد العوارض الممتدة تحت الممر والحماية من السقوط",
+      thHw: "تصريح العمل الساخن وخطة التسرب"
+    }
+  };
+
+  function getSiInputs() {
+    var lf = state.unit === "SI" ? 1 : MM_PER_IN;
+    function v(id, factor) { return readNumber(id, factor || 1); }
+    return {
+      refrigeratedLimitVerified: document.getElementById("refrigeratedLimitVerified").value === "yes",
+      roofAccessVerified: document.getElementById("roofAccessVerified").value === "yes",
+      tNom: v("tNom", lf),
+      tRoofAvg: v("tRoofAvg", lf),
+      tPatchAvg: v("tPatchAvg", lf),
+      tLocalMin: v("tLocalMin", lf),
+      scaleLoss: v("scaleLoss", lf),
+      tLimit: v("tLimit", lf),
+      hasHole: document.getElementById("hasHole").value === "yes",
+      rafterSpan: v("rafterSpan"),
+      fallProtection: document.getElementById("fallProtection").value === "yes",
+      hotWorkPermit: document.getElementById("hotWorkPermit").value === "yes",
+      leakPlan: document.getElementById("leakPlan").value === "yes",
+      tankType: document.getElementById("tankType").value
+    };
+  }
+
+  function convertInputs(toUnit) {
+    ["tNom", "tRoofAvg", "tPatchAvg", "tLocalMin", "scaleLoss", "tLimit"].forEach(function (id) { convertNumber(id, MM_PER_IN, toUnit); });
+  }
+
+  function fmtLen(mm, dec) {
+    if (state.unit === "SI") return mm.toFixed(dec) + " mm";
+    return (mm / MM_PER_IN).toFixed(dec + 1) + " in.";
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    var r = window.TankRoofBlastingCalc.evaluateRoofBlasting(getSiInputs());
+    var out = document.getElementById("out");
+    document.getElementById("tLimit").disabled = document.getElementById("tankType").value === "api650";
+    if (!r.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + t.fail + '</span> ' + (state.lang === "ar" ? (errorsAr[r.error] || "راجع المدخلات.") : r.error) + '</div>';
+      return;
+    }
+
+    var overallBadge = '<span class="pill ok">' + t.pass + '</span>';
+    var overallText = t.sClear;
+    if (r.overallStatus === "DO_NOT_BLAST_REPAIR_REQUIRED") {
+      overallBadge = '<span class="pill bad">' + t.fail + '</span>';
+      overallText = t.sStop;
+    } else if (r.overallStatus === "HOLD_SAFETY_GATES") {
+      overallBadge = '<span class="pill warn">' + t.hold + '</span>';
+      overallText = t.sHold;
+    }
+
+    var patchBadge = r.patchAvgPass ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var postBadge = r.breakthroughRisk ? '<span class="pill bad">' + t.warn + '</span>' : '<span class="pill ok">' + t.pass + '</span>';
+    var maskBadge = r.roofWideMasking ? '<span class="pill warn">' + t.warn + '</span>' : '<span class="pill ok">' + t.pass + '</span>';
+    var accessBadge = r.accessPass ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.hold + '</span>';
+    var permitBadge = (r.hotWorkPermit && r.leakPlan) ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.hold + '</span>';
+
+    out.innerHTML =
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mOverall + '</span>' + overallBadge + '</div>' +
+        '<div><b>' + overallText + '</b></div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mPatch + '</span>' + patchBadge + '</div>' +
+        '<div><b>' + fmtLen(r.tPatchAvg, 2) + '</b> <span class="fine">' + fmtLen(r.tLimit, 2) + '</span></div>' +
+        '<table class="mini">' +
+          '<tr><th>' + t.thMargin + '</th><td>' + (r.marginToLimit >= 0 ? "+" : "") + fmtLen(r.marginToLimit, 2) + '</td></tr>' +
+        '</table>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mPost + '</span>' + postBadge + '</div>' +
+        '<div><b>' + fmtLen(r.postBlastMin, 2) + '</b></div>' +
+        '<div class="fine">' + (r.breakthroughRisk ? t.riskHigh : t.riskOk) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mMask + '</span>' + maskBadge + '</div>' +
+        '<div class="fine">' + (r.roofWideMasking ? t.maskWarn : t.maskOk) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mAccess + '</span>' + accessBadge + '</div>' +
+        '<table class="mini">' +
+          '<tr><th>' + t.thRafter + '</th><td>' + r.rafterSpan + ' (≥ 2) | ' + (r.fallProtection ? t.pass : t.fail) + '</td></tr>' +
+        '</table>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mPermit + '</span>' + permitBadge + '</div>' +
+        '<table class="mini">' +
+          '<tr><th>' + t.thHw + '</th><td>' + (r.hotWorkPermit ? t.pass : t.fail) + ' | ' + (r.leakPlan ? t.pass : t.fail) + '</td></tr>' +
+        '</table>' +
+      '</div>';
+  }
+
+  function applyLang() {
+    var t = i18n[state.lang];
+    var u = state.unit === "SI" ? "mm" : "in.";
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    document.getElementById("unitBtn").textContent = state.lang === "ar" ? (state.unit === "SI" ? "متري (SI)" : "أمريكي (USC)") : state.unit;
+    [
+      "title", "subtitle", "hInputs", "sThick", "sCond", "sSafety",
+      "lHole", "oHoleNo", "oHoleYes", "lRafters", "lFall", "oFallYes", "oFallNo",
+      "lHotWork", "oHwYes", "oHwNo", "lLeak", "oLeakNo", "oLeakYes",
+      "lTankType", "oTankRef", "oTank650", "go", "fine", "hOut",
+      "notesTitle", "footLeft", "footRight", "langBtn"
+    ].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    document.getElementById("lTnom").innerHTML = t.lTnom + ' (<span class="uLen">' + u + '</span>)';
+    document.getElementById("lTavg").innerHTML = t.lTavg + ' (<span class="uLen">' + u + '</span>)';
+    document.getElementById("lTpatch").innerHTML = t.lTpatch + ' (<span class="uLen">' + u + '</span>)';
+    document.getElementById("lTmin").innerHTML = t.lTmin + ' (<span class="uLen">' + u + '</span>)';
+    document.getElementById("lScale").innerHTML = t.lScale + ' (<span class="uLen">' + u + '</span>)';
+    document.getElementById("tLimit").disabled = document.getElementById("tankType").value === "api650";
+    document.getElementById("lLimit").innerHTML = t.lLimit + ' (<span class="uLen">' + u + '</span>)';
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    document.getElementById("labelRoofAccessVerified").textContent = state.lang === "ar" ? "هل تحققت قدرة السقف على تحمل الوصول المخطط أو اعتُمد وصول مستقل؟" : "Roof strength verified for planned access, or independent access approved?";
+    var choices = document.getElementById("roofAccessVerified").options;
+    choices[0].textContent = state.lang === "ar" ? "لا" : "No";
+    choices[1].textContent = state.lang === "ar" ? "نعم" : "Yes";
+    document.getElementById("labelRefrigeratedLimitVerified").textContent = state.lang === "ar" ? "هل اعتمد المهندس الحد المدخل للخزان المبرد؟" : "Has the engineer confirmed the entered refrigerated tank limit?";
+    var choices = document.getElementById("refrigeratedLimitVerified").options;
+    choices[0].textContent = state.lang === "ar" ? "لا" : "No";
+    choices[1].textContent = state.lang === "ar" ? "نعم" : "Yes";
+    render();
+  }
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+
+    document.querySelectorAll(".uLen").forEach(function (el) { el.textContent = next === "SI" ? "mm" : "in."; });
+    applyLang();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input, select").forEach(function (el) { el.addEventListener("change", render); });
+  applyLang();
+}
+</script>
+</body>
+</html>

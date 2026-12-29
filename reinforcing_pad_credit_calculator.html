@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASME VIII-1 and API 579-1 Reinforcing Pad Credit Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.28rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .checkrow { display: flex; align-items: center; gap: 8px; margin: 7px 0; font-size: 0.84rem; color: var(--text); cursor: pointer; }
+  .checkrow input { width: auto; margin: 0; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.12rem; color: var(--navy); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  table.mini { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+  table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  input[type="number"], .uLen, .uLong, .uStr, .uTemp { direction: ltr; unicode-bidi: isolate; }
+  [dir="rtl"] .mini th, [dir="rtl"] .mini td { text-align: start; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">ASME VIII-1 and API 579-1 Reinforcing Pad Credit Calculator</h1>
+      <p id="subtitle">API 579-1 Para. 2C.3.4.2, Para. 2C.3.4.3, and ASME VIII-1 UG-37(g), UG-40, and UG-41 Opening Reinforcement Screening.</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (mm, MPa)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Shell, Nozzle, and Reinforcing Pad Inputs</h3>
+    <div class="subhead" id="sShell">Cylindrical Shell and Opening Geometry (Bare Metal)</div>
+    <div class="grid2">
+      <div><label id="lD">Shell inside diameter D (<span class="uLen">mm</span>)</label><input id="D" type="number" step="any" value="1400"></div>
+      <div><label id="ld">Corroded opening diameter d (<span class="uLen">mm</span>)</label><input id="d" type="number" step="any" value="200"></div>
+      <div><label id="lt">Corroded shell thickness t (<span class="uLen">mm</span>)</label><input id="t" type="number" step="any" value="19.0"></div>
+      <div><label id="ltr">Required shell thickness t<sub>r</sub> (<span class="uLen">mm</span>)</label><input id="tr" type="number" step="any" value="12.0"></div>
+      <div><label id="ltn">Corroded nozzle wall t<sub>n</sub> (<span class="uLen">mm</span>)</label><input id="tn" type="number" step="any" value="12.0"></div>
+      <div><label id="ltrn">Required nozzle wall t<sub>rn</sub> (<span class="uLen">mm</span>)</label><input id="trn" type="number" step="any" value="3.0"></div>
+    </div>
+
+    <div class="subhead" id="sPad">Reinforcing Pad Dimensions and Material</div>
+    <div class="grid2">
+      <div><label id="lDp">Pad outer diameter D<sub>p</sub> (<span class="uLen">mm</span>)</label><input id="Dp" type="number" step="any" value="380"></div>
+      <div><label id="lte">Pad bare-metal thickness t<sub>e</sub> (<span class="uLen">mm</span>)</label><input id="te" type="number" step="any" value="14.0"></div>
+      <div><label id="lSv">Shell allowable stress S<sub>v</sub> (<span class="uStr">MPa</span>)</label><input id="Sv" type="number" step="any" value="138"></div>
+      <div><label id="lSp">Pad allowable stress S<sub>p</sub> (<span class="uStr">MPa</span>)</label><input id="Sp" type="number" step="any" value="138"></div>
+      <div><label id="lPaint">Unremoved paint thickness error (<span class="uLen">mm</span>)</label><input id="paintErr" type="number" step="any" min="0" value="0"></div>
+      <div><label id="lVent">Tell-tale vent hole diameter (<span class="uLen">mm</span>)</label><input id="ventDia" type="number" step="any" min="0" value="10"></div>
+    </div>
+
+    <div class="subhead" id="sProof">Verification and Weld Proof Hold Points</div>
+    <label class="checkrow"><input id="bareMetal" type="checkbox" checked><span id="cBare">Readings taken on bare metal (paint and scale removed)</span></label>
+    <label class="checkrow"><input id="drawingOk" type="checkbox"><span id="cDraw">Fabrication drawing confirms pad geometry and thickness</span></label>
+    <label class="checkrow"><input id="matOk" type="checkbox"><span id="cMat">Pad material grade verified (MTC or PMI)</span></label>
+    <label class="checkrow"><input id="weldOk" type="checkbox"><span id="cWeld">Pad weld sizes verified and weld strength check passed</span></label>
+    <label class="checkrow"><input id="nozzleLoads" type="checkbox"><span id="cLoads">Significant external nozzle loads act on this nozzle</span></label>
+
+    <label for="codeUnit" id="codeUnitLabel">Code limit basis</label>
+    <select id="codeUnit" aria-labelledby="codeUnitLabel">
+      <option value="SI">SI code values</option>
+      <option value="USC">USC code values</option>
+    </select>
+    <button class="go" id="go" type="button">Evaluate Opening and Pad Credit</button>
+    <p class="fine" id="fine" style="margin-top:10px;">Defaults match Worked Case B (D = 1,400 mm, d = 200 mm, bare shell t = 19 mm, t<sub>r</sub> = 12 mm). Unchecked pad proof withholds A<sub>5</sub> so you see immediately whether the opening passes without the pad or needs document and weld verification.</p>
+  </section>
+
+  <section>
+    <h3 id="hOut">Reinforcement and Credit Results</h3>
+    <div id="out" class="fine">Calculating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Key Code Boundaries and Field Rules</strong>
+      <ul id="notesList">
+        <li><b>API 579-1 Para. 2C.3.4.2:</b> Shell ID ≤ 1,524 mm (60 in.) limits d ≤ min(0.5 D, 508 mm (20 in.)). Shell ID &gt; 1,524 mm limits d ≤ min(D/3, 1,016 mm (40 in.)).</li>
+        <li><b>ASME VIII-1 UG-40 and UG-41:</b> Metal outside 2 L<sub>h</sub> gives zero area. Stronger pad steel is capped at f<sub>r4</sub> = 1.0; weaker pad steel scales down by S<sub>p</sub> / S<sub>v</sub>.</li>
+        <li><b>API 579-1 Para. 2C.3.4.3 and UG-37(g):</b> A pad requires a weld strength check. A vent hole (max 11 mm (7/16 in.)) proves only that a hole was drilled.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Pressure-area example for an isolated radial nozzle, equal shell and neck allowable stresses, sufficient external projection, zero weld-area credit and a flat solid pad. Verify against ASME VIII-1 UG-37, UG-40 and UG-41 and API 579-1 Annex 2C.3.4.</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.PadCreditCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  function numeric(value) {
+    return typeof value === "number" || (typeof value === "string" && value.trim() !== "")
+      ? Number(value)
+      : NaN;
+  }
+
+  function enabled(value) {
+    return value === true || value === "yes";
+  }
+
+  function evaluatePadCredit(inp) {
+    if (!inp || typeof inp !== "object") {
+      return { ok: false, error: "Supply an input object." };
+    }
+    var usc = inp.codeUnit === "USC";
+    var D = numeric(inp.D);
+    var d = numeric(inp.d);
+    var t = numeric(inp.t);
+    var tr = numeric(inp.tr);
+    var tn = numeric(inp.tn);
+    var trn = numeric(inp.trn);
+    var Dp = numeric(inp.Dp);
+    var te = numeric(inp.te);
+    var Sv = numeric(inp.Sv);
+    var Sp = numeric(inp.Sp);
+    var paintErr = numeric(inp.paintErr === undefined ? 0 : inp.paintErr);
+    var ventDia = numeric(inp.ventDia === undefined ? 0 : inp.ventDia);
+
+    var bareMetal = inp.bareMetal === undefined || enabled(inp.bareMetal);
+    var drawingOk = enabled(inp.drawingOk);
+    var matOk = enabled(inp.matOk);
+    var weldOk = enabled(inp.weldOk);
+    var nozzleLoads = enabled(inp.nozzleLoads);
+
+    if (![D, d, t, tr, tn, trn, Dp, te, Sv, Sp, paintErr, ventDia].every(Number.isFinite) || !(D > 0 && d > 0 && t > 0 && tr > 0 && tn > 0 && trn > 0 && Dp >= 0 && te >= 0 && Sv > 0 && Sp > 0 && paintErr >= 0 && ventDia >= 0)) {
+      return { ok: false, error: "Check that all geometry and stress inputs are positive and errors are non-negative." };
+    }
+    if (d >= D) {
+      return { ok: false, error: "Opening diameter d must be smaller than shell inside diameter D." };
+    }
+
+    // Bare-metal adjusted shell thickness if paint error entered
+    var tEff = Math.max(0, t - paintErr);
+    if (tEff <= 0) {
+      return { ok: false, error: "Effective shell thickness after subtracting paint error must be positive." };
+    }
+
+    // API 579-1 Para. 2C.3.4.2 opening size limit
+    var maxOpening = D <= 1524 ? Math.min(0.5 * D, 508) : Math.min(D / 3, 1016);
+    var openingLimitPass = d <= maxOpening;
+
+    // ASME VIII-1 UG-37 / UG-40 areas (F = 1.0, E1 = 1.0, fr1 = fr2 = 1.0)
+    var Areq = d * tr;
+    var Lh = Math.max(d, 0.5 * d + tEff + tn);
+    var spanLimit = 2 * Lh;
+
+    var excessShell = Math.max(0, tEff - tr);
+    var A1 = Math.max(d, 2 * (tEff + tn)) * excessShell;
+
+    var LvNoPad = Math.min(2.5 * tEff, 2.5 * tn);
+    var A2NoPad = 2 * LvNoPad * Math.max(0, tn - trn);
+    var AavailNoPad = A1 + A2NoPad;
+    var passWithoutPad = AavailNoPad >= Areq;
+
+    // Strength reduction factor fr4 capped at 1.0 (UG-41)
+    var fr4 = Math.min(Sp / Sv, 1.0);
+    var padQualifyingSpan = Math.max(0, Math.min(Dp, spanLimit) - (d + 2 * tn));
+    var padExists = Dp > d + 2 * tn && te > 0;
+    var padThicknessInZone = Math.min(te, 2.5 * tEff, 2.5 * tn + te);
+    var A5Potential = padExists ? padQualifyingSpan * padThicknessInZone * fr4 : 0;
+
+    var LvWithPad = Math.min(2.5 * tEff, 2.5 * tn + (A5Potential > 0 ? te : 0));
+    var A2WithPad = 2 * LvWithPad * Math.max(0, tn - trn);
+    var AavailWithPad = A1 + A2WithPad + A5Potential;
+    var passWithPad = AavailWithPad >= Areq;
+
+    // Credit gate
+    var ventHoleMax = usc ? (7 / 16) * 25.4 : 11;
+    var ventHoleCompliant = !padExists || (ventDia > 0 && ventDia <= ventHoleMax);
+    var screenApplicable = openingLimitPass && !nozzleLoads && bareMetal && paintErr === 0;
+    var padCreditAllowed = screenApplicable && A5Potential > 0 && drawingOk && matOk && weldOk && ventHoleCompliant;
+    var AavailCredited = padCreditAllowed ? AavailWithPad : AavailNoPad;
+    var overallAreaPass = screenApplicable && AavailCredited >= Areq;
+
+    // Change in credited shell area in the simplified area model
+    var paintAreaBias = Math.max(d, 2 * (t + tn)) * Math.max(0, t - tr) - A1;
+
+    // UG-37(g) vent hole max 11 mm (7/16 in.)
+
+    var missingProof = [];
+    if (!bareMetal || paintErr > 0) missingProof.push("bare_metal");
+    if (!drawingOk) missingProof.push("drawing");
+    if (!matOk) missingProof.push("material");
+    if (!weldOk) missingProof.push("welds");
+    if (!ventHoleCompliant) missingProof.push("vent");
+    if (![Areq, AavailNoPad, AavailWithPad, paintAreaBias].every(Number.isFinite)) {
+      return { ok: false, error: "Geometry is outside the calculable range." };
+    }
+
+    return {
+      ok: true,
+      screenApplicable: screenApplicable,
+      padExists: padExists,
+      maxOpening: maxOpening,
+      openingLimitPass: openingLimitPass,
+      nozzleLoads: nozzleLoads,
+      tEff: tEff,
+      Areq: Areq,
+      Lh: Lh,
+      spanLimit: spanLimit,
+      A1: A1,
+      A2NoPad: A2NoPad,
+      AavailNoPad: AavailNoPad,
+      passWithoutPad: passWithoutPad,
+      fr4: fr4,
+      padQualifyingSpan: padQualifyingSpan,
+      A5Potential: A5Potential,
+      A2WithPad: A2WithPad,
+      AavailWithPad: AavailWithPad,
+      passWithPad: passWithPad,
+      padCreditAllowed: padCreditAllowed,
+      AavailCredited: AavailCredited,
+      overallAreaPass: overallAreaPass,
+      paintAreaBias: paintAreaBias,
+      ventDia: ventDia,
+      ventHoleMax: ventHoleMax,
+      ventHoleCompliant: ventHoleCompliant,
+      missingProof: missingProof
+    };
+  }
+  return { evaluatePadCredit: evaluatePadCredit };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+  var MM_PER_IN = 25.4;
+  var PSI_PER_MPA = 145.0377;
+
+  var i18n = {
+    en: {
+      title: "ASME VIII-1 and API 579-1 Reinforcing Pad Credit Calculator",
+      subtitle: "API 579-1 Para. 2C.3.4.2, Para. 2C.3.4.3, and ASME VIII-1 UG-37(g), UG-40, and UG-41 Opening Reinforcement Screening.",
+      hInputs: "Shell, Nozzle, and Reinforcing Pad Inputs",
+      sShell: "Cylindrical Shell and Opening Geometry (Bare Metal)",
+      sPad: "Reinforcing Pad Dimensions and Material",
+      sProof: "Verification and Weld Proof Hold Points",
+      cBare: "Readings taken on bare metal (paint and scale removed)",
+      cDraw: "Fabrication drawing confirms pad geometry and thickness",
+      cMat: "Pad material grade verified (MTC or PMI)",
+      cWeld: "Inner and outer pad weld sizes measured and UG-41 checked",
+      cLoads: "Significant external nozzle loads act on this nozzle",
+      go: "Evaluate Opening and Pad Credit",
+      fine: "Defaults match Worked Case B (D = 1,400 mm, d = 200 mm, bare shell t = 19 mm, t_r = 12 mm). Unchecked pad proof withholds A5 so you see immediately whether the opening passes without the pad or needs document and weld verification.",
+      hOut: "Reinforcement and Credit Results",
+      notesTitle: "Key Code Boundaries and Field Rules",
+      notes: [
+        "<b>API 579-1 Para. 2C.3.4.2:</b> Shell ID ≤ 1,524 mm (60 in.) limits d ≤ min(0.5 D, 508 mm (20 in.)). Shell ID &gt; 1,524 mm limits d ≤ min(D/3, 1,016 mm (40 in.)).",
+        "<b>ASME VIII-1 UG-40 and UG-41:</b> Metal outside 2 L<sub>h</sub> gives zero area. Stronger pad steel is capped at f<sub>r4</sub> = 1.0; weaker pad steel scales down by S<sub>p</sub> / S<sub>v</sub>.",
+        "<b>API 579-1 Para. 2C.3.4.3 and UG-37(g):</b> A pad requires a weld strength check. A vent hole (max 11 mm (7/16 in.)) proves only that a hole was drilled."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Pressure-area example for an isolated radial nozzle, equal shell and neck allowable stresses, sufficient external projection, zero weld-area credit and a flat solid pad. Verify against ASME VIII-1 UG-37, UG-40 and UG-41 and API 579-1 Annex 2C.3.4.",
+      langBtn: "العربية",
+      pass: "PASS", fail: "FAIL", warn: "CHECK REQUIRED",
+      mGeo: "API 579-1 Para. 2C.3.4.2 Opening Size and Load Screen",
+      mNoPad: "Opening Check WITHOUT Pad Credit",
+      mPadGate: "Reinforcing Pad Credit Gate (UG-40, UG-41, 2C.3.4.3)",
+      mWithPad: "Opening Area WITH Verified Pad Credit",
+      mVent: "Paint Error and UG-37(g) Vent Hole Check",
+      creditYes: "PAD CREDITED",
+      creditNo: "PAD WITHHELD",
+      loadsWarn: "External nozzle loads flagged: separate stress analysis is required per Para. 2C.3.4.2.",
+      loadsOk: "No significant external nozzle loads flagged.",
+      noPadPassMsg: "Opening passes without pad credit. Area result does not depend on pad paperwork (check corroded nozzle welds per Para. 2C.3.4.3).",
+      noPadFailMsg: "Opening fails without pad credit. Retrieve missing pad proof or plan repair.",
+      ventNote: "A compliant vent hole confirms only that a hole was drilled; it does not prove pad grade or weld size."
+    },
+    ar: {
+      title: "حاسبة اعتماد لوح التقوية للفتحات (ASME VIII-1 و API 579-1)",
+      subtitle: "فحص تقوية الفتحات وفق API 579-1 البند 2C.3.4.2 و 2C.3.4.3 و ASME VIII-1 البنود UG-37(g) و UG-40 و UG-41.",
+      hInputs: "مدخلات البدن والفوهة ولوح التقوية",
+      sShell: "أبعاد البدن الأسطواني والفتحة (معدن عارٍ)",
+      sPad: "أبعاد ومادة لوح التقوية",
+      sProof: "نقاط التحقق وإثبات اللحامات",
+      cBare: "تم أخذ القراءات على معدن عارٍ بعد إزالة الطلاء والقشور",
+      cDraw: "الرسومات التنفيذية تؤكد أبعاد وسماكة لوح التقوية",
+      cMat: "تم التحقق من نوع معدن لوح التقوية (شهادة مادة أو PMI)",
+      cWeld: "تم قياس لحامات اللوح الداخلية والخارجية وفحصها وفق UG-41",
+      cLoads: "توجد أحمال خارجية مؤثرة على الفوهة",
+      go: "تقييم الفتحة واعتماد لوح التقوية",
+      fine: "القيم الافتراضية تطابق الحالة الموضحة (D = 1400 مم، d = 200 مم، سماكة البدن 19 مم، المطلوب 12 مم). إيقاف إثبات اللوح يحجب مساحة A5 لتعرف فوراً هل تنجح الفتحة بدونه أم تحتاج لإثبات الوثائق واللحامات.",
+      hOut: "نتائج التقوية واعتماد اللوح",
+      notesTitle: "الحدود الكودية والقواعد الميدانية الأساسية",
+      notes: [
+        "<b>API 579-1 البند 2C.3.4.2:</b> للأقطار ≤ 1,524 مم (60 بوصة) الحد هو الأصغر من 0.5 D أو 508 مم. وللأكبر من 1,524 مم الحد هو الأصغر من D/3 أو 1,016 مم.",
+        "<b>ASME VIII-1 UG-40 و UG-41:</b> المعدن خارج حدود التقوية 2 L<sub>h</sub> لا يُحسب. المعدن الأقوى لا يعطي رصيداً إضافياً (f<sub>r4</sub> ≤ 1.0) والأضعف يُخفض بنسبة S<sub>p</sub> / S<sub>v</sub>.",
+        "<b>API 579-1 البند 2C.3.4.3 و UG-37(g):</b> وجود لوح تقوية يتطلب فحص مقاومة اللحام. ثقب التهوية (بحد أقصى 11 مم) يثبت وجود ثقب فقط ولا يثبت نوع المعدن أو جودة اللحام."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة فحص مبدئي فقط. راجع جميع الحسابات مقابل ASME VIII-1 و API 579-1.",
+      langBtn: "English",
+      pass: "ناجح", fail: "راسب", warn: "يلزم التحقق",
+      mGeo: "فحص حدود قطر الفتحة والأحمال (البند 2C.3.4.2)",
+      mNoPad: "فحص الفتحة بدون اعتماد لوح التقوية",
+      mPadGate: "بوابة اعتماد لوح التقوية (UG-40 و UG-41 و 2C.3.4.3)",
+      mWithPad: "مساحة التقوية عند اعتماد اللوح المثبت",
+      mVent: "تأثير خطأ الطلاء وفحص ثقب التهوية UG-37(g)",
+      creditYes: "اللوح معتمد",
+      creditNo: "اللوح محجوب",
+      loadsWarn: "تم تحديد أحمال خارجية مؤثرة: يلزم تحليل إجهادات مستقل وفق البند 2C.3.4.2.",
+      loadsOk: "لا توجد أحمال خارجية مؤثرة محددة.",
+      noPadPassMsg: "الفتحة تنجح بدون لوح التقوية. النتيجة لا تعتمد على أوراق اللوح (مع بقاء فحص لحامات الفوهة المتآكلة).",
+      noPadFailMsg: "الفتحة ترسب بدون لوح التقوية. يلزم توفير إثباتات اللوح واللحامات أو التخطيط للإصلاح.",
+      ventNote: "ثقب التهوية المطابق يثبت فقط أن أحداً ثقبه، ولا يثبت نوع معدن اللوح أو مقاس اللحام."
+    }
+  };
+
+  function tr(en, ar) {
+    return state.lang === "ar" ? ar : en;
+  }
+
+  function fieldNumber(value) {
+    return value === "" ? NaN : Number(value);
+  }
+
+  function siInput(id, convert) {
+    var el = document.getElementById(id);
+    var previous = el.unitConversion;
+    if (state.unit === "USC" && previous && previous.to === el.value) {
+      return fieldNumber(previous.from);
+    }
+    return convert(fieldNumber(el.value));
+  }
+
+  function convertField(el, convert) {
+    if (el.value === "") return;
+    var previous = el.unitConversion;
+    var source = el.value;
+    el.value = previous && previous.to === source
+      ? previous.from
+      : String(Number(convert(Number(source)).toPrecision(15)));
+    el.unitConversion = { from: source, to: el.value };
+  }
+
+  function getSiInputs() {
+    var lf = state.unit === "SI" ? 1 : MM_PER_IN;
+    var sf = state.unit === "SI" ? 1 : (1 / PSI_PER_MPA);
+    return {
+      codeUnit: document.getElementById("codeUnit").value,
+      D: siInput("D", function (value) { return value * lf; }),
+      d: siInput("d", function (value) { return value * lf; }),
+      t: siInput("t", function (value) { return value * lf; }),
+      tr: siInput("tr", function (value) { return value * lf; }),
+      tn: siInput("tn", function (value) { return value * lf; }),
+      trn: siInput("trn", function (value) { return value * lf; }),
+      Dp: siInput("Dp", function (value) { return value * lf; }),
+      te: siInput("te", function (value) { return value * lf; }),
+      Sv: siInput("Sv", function (value) { return value * sf; }),
+      Sp: siInput("Sp", function (value) { return value * sf; }),
+      paintErr: siInput("paintErr", function (value) { return value * lf; }),
+      ventDia: siInput("ventDia", function (value) { return value * lf; }),
+      bareMetal: document.getElementById("bareMetal").checked,
+      drawingOk: document.getElementById("drawingOk").checked,
+      matOk: document.getElementById("matOk").checked,
+      weldOk: document.getElementById("weldOk").checked,
+      nozzleLoads: document.getElementById("nozzleLoads").checked
+    };
+  }
+
+  function convertInputs(toUnit) {
+    var lf = toUnit === "USC" ? (1 / MM_PER_IN) : MM_PER_IN;
+    var sf = toUnit === "USC" ? PSI_PER_MPA : (1 / PSI_PER_MPA);
+    ["D", "d", "t", "tr", "tn", "trn", "Dp", "te", "paintErr", "ventDia"].forEach(function (id) {
+      var el = document.getElementById(id);
+      convertField(el, function (value) { return value * lf; });
+    });
+    ["Sv", "Sp"].forEach(function (id) {
+      var el = document.getElementById(id);
+      convertField(el, function (value) { return value * sf; });
+    });
+  }
+
+  function fmtLen(mm, dec) {
+    if (state.unit === "SI") return mm.toFixed(dec) + " mm";
+    return (mm / MM_PER_IN).toFixed(dec + 1) + " in.";
+  }
+
+  function fmtArea(mm2) {
+    if (state.unit === "SI") return mm2.toFixed(0) + " mm²";
+    return (mm2 / (MM_PER_IN * MM_PER_IN)).toFixed(2) + " in.²";
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    var r = window.PadCreditCalc.evaluatePadCredit(getSiInputs());
+    var out = document.getElementById("out");
+    if (!r.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + t.fail + '</span> ' + tr(r.error, 'تحقق من القيم المدخلة والحدود المسموح بها.') + '</div>';
+      return;
+    }
+
+    var geoBadge = (r.openingLimitPass && !r.nozzleLoads) ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill warn">' + t.warn + '</span>';
+    var noPadBadge = !r.screenApplicable ? '<span class="pill warn">' + t.warn + '</span>' : r.passWithoutPad ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var gateBadge = r.padCreditAllowed ? '<span class="pill ok">' + t.creditYes + '</span>' : '<span class="pill warn">' + t.creditNo + '</span>';
+    var withPadBadge = (r.padCreditAllowed && r.passWithPad) ? '<span class="pill ok">' + t.pass + '</span>' : (r.passWithPad ? '<span class="pill warn">' + t.warn + '</span>' : '<span class="pill bad">' + t.fail + '</span>');
+    var ventBadge = !r.padExists ? '<span class="pill warn">' + tr('NO PAD', 'لا توجد صفيحة') + '</span>' : r.ventHoleCompliant ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+
+    out.innerHTML =
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mGeo + '</span>' + geoBadge + '</div>' +
+        '<div><b>' + tr("Max d = ", "أقصى قطر = ") + fmtLen(r.maxOpening, 1) + '</b></div>' +
+        '<div class="fine">' + (r.nozzleLoads ? t.loadsWarn : t.loadsOk) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mNoPad + '</span>' + noPadBadge + '</div>' +
+        '<div><b>' + fmtArea(r.AavailNoPad) + '</b> <span class="fine">' + tr("vs. A", "مقابل A") + '<sub>req</sub> = ' + fmtArea(r.Areq) + ' (' + ((r.AavailNoPad / r.Areq) * 100).toFixed(1) + '%)</span></div>' +
+        '<table class="mini">' +
+          '<tr><th>' + tr("Shell Excess Area", "مساحة الزيادة في الغلاف") + ' A<sub>1</sub></th><td>' + fmtArea(r.A1) + '</td></tr>' +
+          '<tr><th>' + tr("Nozzle Wall Area", "مساحة جدار الفوهة") + ' A<sub>2</sub> ' + tr("(no pad)", "(دون صفيحة)") + '</th><td>' + fmtArea(r.A2NoPad) + '</td></tr>' +
+        '</table>' +
+        '<div class="fine" style="margin-top:6px;">' + (!r.screenApplicable ? tr("Scope or measurement check required before using this area result.", "تحقق من نطاق التطبيق والقياسات قبل استخدام نتيجة المساحة.") : (r.passWithoutPad ? t.noPadPassMsg : t.noPadFailMsg)) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mPadGate + '</span>' + gateBadge + '</div>' +
+        '<table class="mini">' +
+          '<tr><th>' + tr("Strength Factor", "معامل المقاومة") + ' f<sub>r4</sub> = min(S<sub>p</sub>/S<sub>v</sub>, 1.0)</th><td>' + r.fr4.toFixed(3) + '</td></tr>' +
+          '<tr><th>' + tr("Qualifying Pad Width inside", "عرض الصفيحة المؤهل ضمن") + ' 2 L<sub>h</sub></th><td>' + fmtLen(r.padQualifyingSpan, 1) + ' (' + tr("limit ", "الحد ") + fmtLen(r.spanLimit, 1) + ')</td></tr>' +
+          '<tr><th>' + tr("Potential Pad Area", "مساحة الصفيحة المحتملة") + ' A<sub>5</sub></th><td>' + fmtArea(r.A5Potential) + '</td></tr>' +
+        '</table>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mWithPad + '</span>' + withPadBadge + '</div>' +
+        '<div><b>' + fmtArea(r.AavailWithPad) + '</b> <span class="fine">' + tr("vs. A", "مقابل A") + '<sub>req</sub> = ' + fmtArea(r.Areq) + ' (' + ((r.AavailWithPad / r.Areq) * 100).toFixed(1) + '%)</span></div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mVent + '</span>' + ventBadge + '</div>' +
+        '<div><b>' + tr("Vent = ", "قطر فتحة التنفيس = ") + fmtLen(r.ventDia, 1) + '</b> <span class="fine">(UG-37(g) ' + tr("max ≤ ", "الحد الأقصى ≤ ") + fmtLen(r.ventHoleMax, 1) + ') | ' + tr("Paint A", "أثر الطلاء على A") + '<sub>1</sub> bias = ' + fmtArea(r.paintAreaBias) + '</span></div>' +
+        '<div class="fine">' + t.ventNote + '</div>' +
+      '</div>';
+  }
+
+  function applyLang() {
+    var t = i18n[state.lang];
+    document.getElementById("codeUnitLabel").textContent = tr("Code limit basis", "نظام وحدات حدود المعيار");
+    document.getElementById("codeUnit").options[0].textContent = tr("SI code values", "قيم المعيار بالنظام الدولي");
+    document.getElementById("codeUnit").options[1].textContent = tr("USC code values", "قيم المعيار بالوحدات الأمريكية");
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    ["title", "subtitle", "hInputs", "sShell", "sPad", "sProof", "cBare", "cDraw", "cMat", "cWeld", "cLoads", "go", "fine", "hOut", "notesTitle", "footLeft", "footRight", "langBtn"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    render();
+  }
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+    this.textContent = next === "SI" ? "SI (mm, MPa)" : "USC (in., psi)";
+    document.querySelectorAll(".uLen").forEach(function (el) { el.textContent = next === "SI" ? "mm" : "in."; });
+    document.querySelectorAll(".uStr").forEach(function (el) { el.textContent = next === "SI" ? "MPa" : "psi"; });
+    render();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input, select").forEach(function (el) { el.addEventListener("change", render); });
+  applyLang();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API 579-1 Part 6 Pitting and Reduced MAWP Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.28rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.15rem; color: var(--navy); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  table.mini { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+  table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  html[dir="rtl"] input[type="number"] { direction: ltr; text-align: right; }
+  html[dir="rtl"] .mini th { text-align: start; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">API 579-1 Part 6 Pitting and Reduced MAWP Calculator</h1>
+      <p id="subtitle">API 579-1 Para. 6.2.5.1, Para. 6.4.2.2, Para. 2.4.2.2, and NBIC Part 3 Para. 3.4.1 Nameplate Check.</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (mm and MPa)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Pitting Inspection and Pressure Inputs</h3>
+    <div class="subhead" id="sGates">Level 1 Screening Gates (API 579-1 Para. 6.2.5.1)</div>
+    <div class="grid2">
+      <div><label id="lOneSide">Pitting on one surface only?</label>
+        <select id="oneSided">
+          <option value="yes" id="oOneYes">Yes (one surface)</option>
+          <option value="no" id="oOneNo">No (both surfaces)</option>
+        </select>
+      </div>
+      <div><label id="lArrested">Pitting arrested (backed by history)?</label>
+        <select id="arrested">
+          <option value="yes" id="oArrYes">Yes (arrested)</option>
+          <option value="no" id="oArrNo">No (active growth)</option>
+        </select>
+      </div>
+      <div><label id="lCyclic">Component in cyclic service?</label>
+        <select id="cyclicService">
+          <option value="no" id="oCycNo">No (non-cyclic)</option>
+          <option value="yes" id="oCycYes">Yes (cyclic service)</option>
+        </select>
+      </div>
+      <div><label id="lWidePit">Any pit wider than diameter limit?</label>
+        <select id="pitExceedsDia">
+          <option value="no" id="oDiaNo">No (within pitting limit)</option>
+          <option value="yes" id="oDiaYes">Yes (assess as local thin area under Part 6 Para. 6.4.3.4)</option>
+        </select>
+      </div>
+      <div class="field"><label id="labelTypeAScope" for="typeAScope">Other Level 1 limits verified for Type A, widespread pitting and internal pressure?</label><select id="typeAScope"><option value="no">No</option><option value="yes" selected>Yes</option></select></div>
+    </div>
+
+    <div class="subhead" id="sPit">Deepest Pit and Standard Chart (Para. 6.4.2.2)</div>
+    <div class="grid2">
+      <div><label id="lTref">Reference wall thickness t<sub>c</sub> (<span class="uLen">mm</span>)</label><input id="tRef" type="number" step="any" value="36.0"></div>
+      <div><label id="lWmax">Deepest pit depth w<sub>max</sub> (<span class="uLen">mm</span>)</label><input id="wMax" type="number" step="any" value="10.8"></div>
+      <div><label id="lFca">Opposite-side FCA (<span class="uLen">mm</span>)</label><input id="fcaOther" type="number" step="any" value="0.0"></div>
+      <div><label id="lChartMode">150 mm by 150 mm (6 in. by 6 in.) chart basis</label>
+        <select id="chartMode">
+          <option value="chart_rsf" id="oChartStd">Matched to standard chart</option>
+          <option value="worse_than_last" id="oChartWorse">Worse than last chart (RSF = R_wt)</option>
+        </select>
+      </div>
+      <div><label id="lChartRsf">Chart RSF (ignored if worse than last)</label><input id="chartRsf" type="number" step="0.01" min="0.10" max="1.00" value="0.84"></div>
+      <div><label id="lRsfa">Allowable RSF<sub>a</sub> (default 0.90)</label><input id="rsfa" type="number" step="0.01" min="0.50" max="0.99" value="0.90"></div>
+    </div>
+
+    <div class="subhead" id="sPress">Pressure Comparison (Para. 2.4.2.2 and NBIC 3.4.1)</div>
+    <div class="grid2">
+      <div><label id="lMawpC">Calculated wall MAWP<sub>c</sub> (<span class="uPres">MPa</span>)</label><input id="mawpCalc" type="number" step="any" value="8.40"></div>
+      <div><label id="lHead">Static head pressure P<sub>head</sub> (<span class="uPres">MPa</span>)</label><input id="staticHead" type="number" step="any" value="0.05"></div>
+      <div><label id="lPdes">Required design pressure (<span class="uPres">MPa</span>)</label><input id="pDesign" type="number" step="any" value="7.20"></div>
+      <div><label id="lNp">Nameplate MAWP (<span class="uPres">MPa</span>)</label><input id="mawpNameplate" type="number" step="any" value="8.00"></div>
+    </div>
+
+    <button class="go" id="go" type="button">Evaluate Pitting and Reduced MAWP</button>
+    <p class="fine" id="fine" style="margin-top:10px;">Defaults illustrate a steam drum with arrested internal pitting: Grade 7 cylinder RSF = 0.84 (Figure 6.12) reduces calculated MAWP from 8.40 MPa to 7.79 MPa net (after 0.05 MPa head). It still covers 7.20 MPa design pressure, while flagging the 8.00 MPa nameplate under NBIC Part 3 Para. 3.4.1.</p>
+  </section>
+
+  <section>
+    <h3 id="hOut">Assessment Results</h3>
+    <div id="out" class="fine">Calculating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Why Reduced Does Not Mean Rejected</strong>
+      <ul id="notesList">
+        <li><b>Local Pinhole Floor (Para. 6.4.2.2):</b> Remaining wall at the deepest pit must satisfy ≥ 2.5 mm (0.10 in.) and R<sub>wt</sub> ≥ 0.20 regardless of average condition.</li>
+        <li><b>Design Pressure Check (Para. 2.4.2.2):</b> Reduction applies to calculated wall capacity. If net reduced MAWP (after static head) still covers design pressure, the vessel is fit for its design parameters.</li>
+        <li><b>Nameplate Governance (NBIC Part 3 Para. 3.4.1):</b> If net reduced MAWP is below the stamped nameplate MAWP, contact the applicable jurisdiction and follow its rerating procedure.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Screening aid only. Verify all calculations against API 579-1 Part 6 and NBIC Part 3.</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.PittingMawpCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  function evaluatePittingMawp(inp) {
+    inp = inp || {};
+    function numeric(value) {
+      return typeof value === "number" || (typeof value === "string" && value.trim() !== "") ? Number(value) : NaN;
+    }
+    var oneSided = (inp.oneSided === true || inp.oneSided === "yes");
+    var arrested = (inp.arrested === true || inp.arrested === "yes");
+    var cyclicService = (inp.cyclicService === true || inp.cyclicService === "yes");
+    var pitExceedsDia = (inp.pitExceedsDia === true || inp.pitExceedsDia === "yes");
+    var tRef = numeric(inp.tRef);
+    var wMax = numeric(inp.wMax);
+    var fcaOther = numeric(inp.fcaOther);
+    var chartMode = inp.chartMode || "chart_rsf";
+    var chartRsf = numeric(inp.chartRsf);
+    var rsfa = numeric(inp.rsfa);
+    var mawpCalc = numeric(inp.mawpCalc);
+    var staticHead = numeric(inp.staticHead);
+    var pDesign = numeric(inp.pDesign);
+    var mawpNameplate = numeric(inp.mawpNameplate);
+
+    if (![tRef, wMax, fcaOther, rsfa, mawpCalc, staticHead, pDesign, mawpNameplate].every(Number.isFinite) || !(tRef > 0 && wMax >= 0 && fcaOther >= 0 && rsfa > 0 && rsfa < 1 && mawpCalc > 0 && staticHead >= 0 && pDesign > 0 && mawpNameplate > 0)) {
+      return { ok: false, error: "Check positive wall and pressure inputs, non-negative pit depth, allowance and head, and 0 < RSFa < 1." };
+    }
+    if (!["chart_rsf", "worse_than_last"].includes(chartMode)) {
+      return { ok: false, error: "Select a recognized chart mode." };
+    }
+    if (chartMode === "chart_rsf" && !(chartRsf > 0 && chartRsf <= 1)) {
+      return { ok: false, error: "Chart RSF must be above zero and at most 1." };
+    }
+    var tBaseNet = tRef - fcaOther;
+    if (tBaseNet <= 0) {
+      return { ok: false, error: "Opposite-side FCA consumes the entire reference wall thickness." };
+    }
+    var tMinNet = tBaseNet - wMax;
+    if (tMinNet < 0) {
+      return { ok: false, error: "Pit depth plus opposite-side FCA exceeds wall thickness (through-wall)." };
+    }
+
+    var gatesPass = oneSided && arrested && !cyclicService && inp.typeAScope !== false;
+    var Rwt = tMinNet / tBaseNet;
+    var floorMm = 2.5;
+    var floorPass = tMinNet >= floorMm - 4 * Number.EPSILON * tRef;
+    var rtPass = Rwt >= 0.20 - 4 * Number.EPSILON;
+    var localPitPass = floorPass && rtPass && !pitExceedsDia;
+
+    var rsfUsed = chartMode === "worse_than_last" ? Rwt : chartRsf;
+    var reductionFactor = rsfUsed < rsfa ? (rsfUsed / rsfa) : 1.0;
+    var isReduced = rsfUsed < rsfa;
+    var mawpReducedGross = mawpCalc * reductionFactor;
+    var mawpReducedNet = mawpReducedGross - staticHead;
+
+    var coversDesign = mawpReducedNet >= pDesign - 4 * Number.EPSILON * mawpCalc;
+    var marginDesign = mawpReducedNet - pDesign;
+    var coversNameplate = mawpReducedNet >= mawpNameplate - 4 * Number.EPSILON * mawpCalc;
+    var marginNameplate = mawpReducedNet - mawpNameplate;
+    var nameplateActionNeeded = !coversNameplate;
+
+    var overallVerdict = "FIT_FOR_DESIGN";
+    if (!gatesPass) {
+      overallVerdict = "LEVEL1_NOT_APPLICABLE";
+    } else if (pitExceedsDia) {
+      overallVerdict = "ASSESS_AS_PART5_LTA";
+    } else if (!floorPass || !rtPass) {
+      overallVerdict = "FAILS_LOCAL_PIT_FLOOR";
+    } else if (!coversDesign) {
+      overallVerdict = "DERATE_OR_REPAIR_REQUIRED";
+    } else if (nameplateActionNeeded) {
+      overallVerdict = "FIT_FOR_DESIGN_CHECK_NAMEPLATE";
+    }
+
+    return {
+      ok: true,
+      gatesPass: gatesPass,
+      oneSided: oneSided,
+      arrested: arrested,
+      cyclicService: cyclicService,
+      pitExceedsDia: pitExceedsDia,
+      tBaseNet: tBaseNet,
+      tMinNet: tMinNet,
+      Rt: Rwt,
+      Rwt: Rwt,
+      floorMm: floorMm,
+      floorPass: floorPass,
+      rtPass: rtPass,
+      localPitPass: localPitPass,
+      chartMode: chartMode,
+      rsfUsed: rsfUsed,
+      rsfa: rsfa,
+      isReduced: isReduced,
+      reductionFactor: reductionFactor,
+      mawpReducedGross: mawpReducedGross,
+      mawpReducedNet: mawpReducedNet,
+      pDesign: pDesign,
+      coversDesign: coversDesign,
+      marginDesign: marginDesign,
+      mawpNameplate: mawpNameplate,
+      coversNameplate: coversNameplate,
+      marginNameplate: marginNameplate,
+      nameplateActionNeeded: nameplateActionNeeded,
+      overallVerdict: overallVerdict
+    };
+  }
+  return { evaluatePittingMawp: evaluatePittingMawp };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+  var unitInputs = new Map();
+
+  function readNumber(id, factor) {
+    var value = document.getElementById(id).value;
+    if (value === "") return NaN;
+    var saved = unitInputs.get(id);
+    return saved && saved.unit === state.unit && saved.display === value ? saved.si : Number(value) * factor;
+  }
+
+  function convertNumber(id, factor, toUnit) {
+    var input = document.getElementById(id);
+    if (input.value === "") {
+      unitInputs.delete(id);
+      return;
+    }
+    var si = readNumber(id, state.unit === "SI" ? 1 : factor);
+    var display = String(Number((toUnit === "SI" ? si : si / factor).toPrecision(14)));
+    input.value = display;
+    unitInputs.set(id, { si: si, unit: toUnit, display: display });
+  }
+  var MM_PER_IN = 25.4;
+  var PSI_PER_MPA = 145.0377377;
+
+  var errorsAr = {
+    "Check positive wall and pressure inputs, non-negative pit depth, allowance and head, and 0 < RSFa < 1.": "راجع السماكة والضغوط وعمق النقرة وبدل التآكل وفرق الضغط الساكن وعامل القوة المسموح.",
+    "Select a recognized chart mode.": "اختر طريقة مخطط معرّفة.",
+    "Chart RSF must be above zero and at most 1.": "عامل القوة من المخطط يجب أن يكون أكبر من صفر وألا يتجاوز 1.",
+    "Opposite-side FCA consumes the entire reference wall thickness.": "بدل التآكل على الجانب المقابل يستنفد السماكة المرجعية.",
+    "Pit depth plus opposite-side FCA exceeds wall thickness (through-wall).": "عمق النقرة مع بدل التآكل يتجاوز سماكة الجدار."
+};
+
+  var i18n = {
+    en: {
+      title: "API 579-1 Part 6 Pitting and Reduced MAWP Calculator",
+      subtitle: "API 579-1 Para. 6.2.5.1, Para. 6.4.2.2, Para. 2.4.2.2, and NBIC Part 3 Para. 3.4.1 Nameplate Check.",
+      hInputs: "Pitting Inspection and Pressure Inputs",
+      sGates: "Level 1 Screening Gates (API 579-1 Para. 6.2.5.1)",
+      sPit: "Deepest Pit and Standard Chart (Para. 6.4.2.2)",
+      sPress: "Pressure Comparison (Para. 2.4.2.2 and NBIC 3.4.1)",
+      lOneSide: "Pitting on one surface only?",
+      oOneYes: "Yes (one surface)",
+      oOneNo: "No (both surfaces)",
+      lArrested: "Pitting arrested (backed by history)?",
+      oArrYes: "Yes (arrested)",
+      oArrNo: "No (active growth)",
+      lCyclic: "Component in cyclic service?",
+      oCycNo: "No (non-cyclic)",
+      oCycYes: "Yes (cyclic service)",
+      lWidePit: "Any pit wider than diameter limit?",
+      oDiaNo: "No (within pitting limit)",
+      oDiaYes: "Yes, use the Part 6 local thin area route",
+      lTref: "Reference wall thickness t_c",
+      lWmax: "Deepest pit depth w_max",
+      lFca: "Opposite-side FCA",
+      lChartMode: "150 mm by 150 mm (6 in. by 6 in.) chart basis",
+      oChartStd: "Matched to standard chart",
+      oChartWorse: "Worse than last chart (RSF = R_wt)",
+      lChartRsf: "RSF from the matched chart at Rwt",
+      lRsfa: "Allowable RSF_a (default 0.90)",
+      lMawpC: "Calculated wall MAWP_c",
+      lHead: "Static head pressure P_head",
+      lPdes: "Required design pressure",
+      lNp: "Nameplate MAWP",
+      go: "Evaluate Pitting and Reduced MAWP",
+      fine: "Defaults illustrate a steam drum with arrested internal pitting: Grade 7 cylinder RSF = 0.84 (Figure 6.12) reduces calculated MAWP from 8.40 MPa to 7.79 MPa net (after 0.05 MPa head). It still covers 7.20 MPa design pressure, while flagging the 8.00 MPa nameplate under NBIC Part 3 Para. 3.4.1.",
+      hOut: "Assessment Results",
+      notesTitle: "Why Reduced Does Not Mean Rejected",
+      notes: [
+        "<b>Local Pinhole Floor (Para. 6.4.2.2):</b> Remaining wall at the deepest pit must satisfy ≥ 2.5 mm (0.10 in.) and R<sub>wt</sub> ≥ 0.20 regardless of average condition.",
+        "<b>Design Pressure Check (Para. 2.4.2.2):</b> Reduction applies to calculated wall capacity. If net reduced MAWP (after static head) still covers design pressure, the vessel is fit for its design parameters.",
+        "<b>Nameplate Governance (NBIC Part 3 Para. 3.4.1):</b> If net reduced MAWP is below the stamped nameplate MAWP, contact the applicable jurisdiction and follow its rerating procedure."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Screening aid only. Verify all calculations against API 579-1 Part 6 and NBIC Part 3.",
+      langBtn: "العربية",
+      pass: "PASS", fail: "FAIL", warn: "CHECK",
+      mVerdict: "Overall Engineering Disposition",
+      vFit: "Level 1 pressure screen covers the design pressure.",
+      vFitNp: "Pressure screen covers design. Review the nameplate shortfall with the applicable jurisdiction.",
+      vNoL1: "LEVEL 1 NOT APPLICABLE (EXIT TO LEVEL 2 OR 3 OR REPAIR)",
+      vLta: "An oversized pit needs local thin area evaluation under Part 6 Para. 6.4.3.4.",
+      vFloor: "Local pit floor is unmet. Review Level 2 or 3, remediation or repair.",
+      vDerate: "Screen does not cover design pressure. Review Level 2 or 3, repair or rerating.",
+      mGates: "Para. 6.2.5.1 Level 1 Screening Gates",
+      mLocal: "Para. 6.4.2.2 Deepest Pit Floor and R_wt Check",
+      mRsf: "Para. 6.4.2.2 and 2.4.2.2 RSF and Reduced MAWP",
+      mDesign: "Para. 2.4.2.2 Comparison vs. Design Pressure",
+      mNp: "NBIC Part 3 Para. 3.4.1 Nameplate MAWP Check",
+      gatesOk: "One-sided, widespread and arrested pitting. Non-cyclic Type A scope is confirmed.",
+      gatesNo: "Verify all Level 1 scope limits before applying the chart result.",
+      thWall: "Net Wall at Deepest Pit",
+      thRt: "Remaining wall ratio Rwt",
+      thRed: "Gross and Net After Head",
+      thMar: "Margin vs. Target",
+      npOk: "Net reduced MAWP covers the stamped nameplate MAWP.",
+      npWarn: "Net reduced MAWP is below the nameplate MAWP: contact the applicable jurisdiction per NBIC Part 3 Para. 3.4.1."
+    },
+    ar: {
+      title: "حاسبة تقييم التآكل النقري وضغط التشغيل المخفض (API 579-1 الباب 6)",
+      subtitle: "API 579-1 البند 6.2.5.1، البند 6.4.2.2، البند 2.4.2.2، وفحص لوحة البيانات وفق NBIC الجزء 3 البند 3.4.1.",
+      hInputs: "مدخلات فحص النقر والضغوط",
+      sGates: "بوابات المستوى الأول (API 579-1 البند 6.2.5.1)",
+      sPit: "أعمق نقرة والمخططات القياسية (البند 6.4.2.2)",
+      sPress: "مقارنة الضغوط (البند 2.4.2.2 وNBIC 3.4.1)",
+      lOneSide: "هل النقر على سطح واحد فقط؟",
+      oOneYes: "نعم (سطح واحد)",
+      oOneNo: "لا (السطحان)",
+      lArrested: "هل النقر متوقف ومثبت بسجل الفحص؟",
+      oArrYes: "نعم (متوقف)",
+      oArrNo: "لا (نشط)",
+      lCyclic: "هل الوعاء في خدمة دورية (إجهاد متكرر)؟",
+      oCycNo: "لا (غير دوري)",
+      oCycYes: "نعم (خدمة دورية)",
+      lWidePit: "هل توجد نقرة أوسع من حد القطر؟",
+      oDiaNo: "لا (ضمن حد النقر)",
+      oDiaYes: "نعم، استخدم مسار الترقق الموضعي في الجزء 6",
+      lTref: "سماكة الجدار المرجعية t_c",
+      lWmax: "عمق أعمق نقرة w_max",
+      lFca: "سماح التآكل للسطح المقابل FCA",
+      lChartMode: "أساس مخطط 150×150 مم (6×6 بوصة)",
+      oChartStd: "مطابق لمخطط قياسي",
+      oChartWorse: "أسوأ من آخر مخطط (RSF = R_wt)",
+      lChartRsf: "عامل القوة المتبقية من المخطط المطابق عند Rwt",
+      lRsfa: "معامل المقاومة المسموح RSF_a (الافتراضي 0.90)",
+      lMawpC: "أقصى ضغط محسوب للجدار MAWP_c",
+      lHead: "ضغط العمود الساكن P_head",
+      lPdes: "ضغط التصميم المطلوب",
+      lNp: "أقصى ضغط على لوحة البيانات",
+      go: "تشغيل تقييم النقر والضغط المخفض",
+      fine: "القيم الافتراضية توضح أسطوانة بخار بنقر داخلي متوقف: قيمة RSF = 0.84 تخفض الضغط المحسوب من 8.40 إلى 7.79 ميجاباسكال صافي، وهو لا يزال يغطي ضغط التصميم (7.20) مع تنبيه لمراجعة لوحة البيانات (8.00).",
+      hOut: "نتائج التقييم الهندسي",
+      notesTitle: "لماذا لا يعني التخفيض الرفض التلقائي",
+      notes: [
+        "<b>حد السماكة الموضعي (البند 6.4.2.2):</b> يجب أن لا يقل الجدار المتبقي عند أعمق نقرة عن 2.5 مم (0.10 بوصة) وأن تكون نسبة R<sub>wt</sub> ≥ 0.20.",
+        "<b>مقارنة ضغط التصميم (البند 2.4.2.2):</b> التخفيض يطبق على السعة المحسوبة للجدار. إذا غطت القيمة الصافية بعد طرح العمود الساكن ضغط التصميم فالوعاء صالح للتصميم.",
+        "<b>لوحة البيانات (NBIC الجزء 3 البند 3.4.1):</b> إذا قلت القيمة الصافية عن ضغط لوحة البيانات، يجب التواصل مع الجهة الرقابية واتباع إجراء إعادة التصنيف."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة فحص مبدئي فقط. راجع جميع الحسابات مقابل API 579-1 الباب 6 وNBIC الجزء 3.",
+      langBtn: "English",
+      pass: "ناجح", fail: "راسب", warn: "مراجعة",
+      mVerdict: "القرار الهندسي الإجمالي",
+      vFit: "فرز الضغط في المستوى الأول يغطي ضغط التصميم.",
+      vFitNp: "فرز الضغط يغطي التصميم. راجع النقص عن ضغط اللوحة مع الجهة المختصة عند انطباقها.",
+      vNoL1: "المستوى الأول غير منطبق (انتقل للمستوى 2 أو 3 أو الإصلاح)",
+      vLta: "النقرة المتجاوزة للقطر تتطلب تقييم منطقة ترقق موضعي وفق الجزء 6، الفقرة 6.4.3.4.",
+      vFloor: "حد السماكة عند النقرة غير متحقق. راجع التقييم بالمستوى الثاني أو الثالث أو المعالجة أو الإصلاح.",
+      vDerate: "الفرز لا يغطي ضغط التصميم. راجع المستوى الثاني أو الثالث أو الإصلاح أو إعادة التصنيف.",
+      mGates: "بوابات المستوى الأول (البند 6.2.5.1)",
+      mLocal: "فحص أعمق نقرة ونسبة R_wt (البند 6.4.2.2)",
+      mRsf: "معامل RSF والضغط المخفض (البند 6.4.2.2 and 2.4.2.2)",
+      mDesign: "المقارنة مع ضغط التصميم (البند 2.4.2.2)",
+      mNp: "فحص لوحة البيانات (NBIC الجزء 3 البند 3.4.1)",
+      gatesOk: "تنقر متوقف واسع الانتشار من سطح واحد، ضمن نطاق النوع A غير الدوري.",
+      gatesNo: "تحقق من جميع حدود نطاق المستوى الأول قبل تطبيق نتيجة المخطط.",
+      thWall: "السماكة الصافية عند أعمق نقرة",
+      thRt: "نسبة السماكة المتبقية Rwt",
+      thRed: "الضغط المخفض الإجمالي والصافي بعد العمود",
+      thMar: "الهامش مقابل الهدف",
+      npOk: "الضغط الصافي المخفض يغطي ضغط لوحة البيانات المختوم.",
+      npWarn: "الضغط الصافي المخفض أقل من لوحة البيانات: راجع الجهة الرقابية وفق NBIC الجزء 3 البند 3.4.1."
+    }
+  };
+
+  function getSiInputs() {
+    var lf = state.unit === "SI" ? 1 : MM_PER_IN;
+    var pf = state.unit === "SI" ? 1 : (1 / PSI_PER_MPA);
+    function v(id, factor) { return readNumber(id, factor || 1); }
+    return {
+      typeAScope: document.getElementById("typeAScope").value === "yes",
+      oneSided: document.getElementById("oneSided").value === "yes",
+      arrested: document.getElementById("arrested").value === "yes",
+      cyclicService: document.getElementById("cyclicService").value === "yes",
+      pitExceedsDia: document.getElementById("pitExceedsDia").value === "yes",
+      tRef: v("tRef", lf),
+      wMax: v("wMax", lf),
+      fcaOther: v("fcaOther", lf),
+      chartMode: document.getElementById("chartMode").value,
+      chartRsf: v("chartRsf"),
+      rsfa: v("rsfa"),
+      mawpCalc: v("mawpCalc", pf),
+      staticHead: v("staticHead", pf),
+      pDesign: v("pDesign", pf),
+      mawpNameplate: v("mawpNameplate", pf)
+    };
+  }
+
+  function convertInputs(toUnit) {
+    ["tRef", "wMax", "fcaOther"].forEach(function (id) { convertNumber(id, MM_PER_IN, toUnit); });
+    ["mawpCalc", "staticHead", "pDesign", "mawpNameplate"].forEach(function (id) { convertNumber(id, 1 / PSI_PER_MPA, toUnit); });
+  }
+
+  function fmtLen(mm, dec) {
+    if (state.unit === "SI") return mm.toFixed(dec) + " mm";
+    return (mm / MM_PER_IN).toFixed(dec + 1) + " in.";
+  }
+
+  function fmtPres(mpa) {
+    if (state.unit === "SI") return mpa.toFixed(2) + " MPa";
+    return (mpa * PSI_PER_MPA).toFixed(1) + " psi";
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    var r = window.PittingMawpCalc.evaluatePittingMawp(getSiInputs());
+    var out = document.getElementById("out");
+    if (!r.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + t.fail + '</span> ' + (state.lang === "ar" ? (errorsAr[r.error] || "راجع المدخلات.") : r.error) + '</div>';
+      return;
+    }
+
+    var vMap = {
+      FIT_FOR_DESIGN: { cls: "ok", tag: t.pass, txt: t.vFit },
+      FIT_FOR_DESIGN_CHECK_NAMEPLATE: { cls: "warn", tag: t.warn, txt: t.vFitNp },
+      LEVEL1_NOT_APPLICABLE: { cls: "bad", tag: t.fail, txt: t.vNoL1 },
+      ASSESS_AS_PART5_LTA: { cls: "warn", tag: t.warn, txt: t.vLta },
+      FAILS_LOCAL_PIT_FLOOR: { cls: "bad", tag: t.fail, txt: t.vFloor },
+      DERATE_OR_REPAIR_REQUIRED: { cls: "bad", tag: t.fail, txt: t.vDerate }
+    };
+    var vm = vMap[r.overallVerdict];
+
+    var gateBadge = r.gatesPass ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var localBadge = r.localPitPass ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var desBadge = r.coversDesign ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var npBadge = r.coversNameplate ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill warn">' + t.warn + '</span>';
+
+    var showPressure = r.gatesPass && r.localPitPass;
+    out.innerHTML =
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mVerdict + '</span><span class="pill ' + vm.cls + '">' + vm.tag + '</span></div>' +
+        '<div><b>' + vm.txt + '</b></div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mGates + '</span>' + gateBadge + '</div>' +
+        '<div class="fine">' + (r.gatesPass ? t.gatesOk : t.gatesNo) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mLocal + '</span>' + localBadge + '</div>' +
+        '<table class="mini">' +
+          '<tr><th>' + t.thWall + '</th><td>' + fmtLen(r.tMinNet, 2) + ' (≥ ' + fmtLen(r.floorMm, 1) + ')</td></tr>' +
+          '<tr><th>' + t.thRt + '</th><td>' + r.Rwt.toFixed(3) + ' (≥ 0.200)</td></tr>' +
+        '</table>' +
+      '</div>' +
+      (showPressure ? '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mRsf + '</span><span class="pill ' + (r.isReduced ? "warn" : "ok") + '">RSF = ' + r.rsfUsed.toFixed(3) + '</span></div>' +
+        '<div><b>' + fmtPres(r.mawpReducedNet) + '</b></div>' +
+        '<table class="mini">' +
+          '<tr><th>' + t.thRed + '</th><td>' + fmtPres(r.mawpReducedGross) + ' | ' + fmtPres(r.mawpReducedNet) + '</td></tr>' +
+        '</table>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mDesign + '</span>' + desBadge + '</div>' +
+        '<div><b>' + fmtPres(r.mawpReducedNet) + '</b> <span class="fine">' + fmtPres(r.pDesign) + '</span></div>' +
+        '<table class="mini">' +
+          '<tr><th>' + t.thMar + '</th><td>' + (r.marginDesign >= 0 ? "+" : "") + fmtPres(r.marginDesign) + '</td></tr>' +
+        '</table>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mNp + '</span>' + npBadge + '</div>' +
+        '<div><b>' + fmtPres(r.mawpReducedNet) + '</b> <span class="fine">' + fmtPres(r.mawpNameplate) + '</span></div>' +
+        '<div class="fine">' + (r.coversNameplate ? t.npOk : t.npWarn) + '</div>' +
+      '</div>' : '');
+  }
+
+  function applyLang() {
+    var t = i18n[state.lang];
+    var uL = state.unit === "SI" ? "mm" : "in.";
+    var uP = state.unit === "SI" ? "MPa" : "psi";
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    document.getElementById("unitBtn").textContent = state.lang === "ar" ? (state.unit === "SI" ? "متري (SI)" : "أمريكي (USC)") : state.unit;
+    [
+      "title", "subtitle", "hInputs", "sGates", "sPit", "sPress",
+      "lOneSide", "oOneYes", "oOneNo", "lArrested", "oArrYes", "oArrNo",
+      "lCyclic", "oCycNo", "oCycYes", "lWidePit", "oDiaNo", "oDiaYes",
+      "lChartMode", "oChartStd", "oChartWorse", "lChartRsf", "lRsfa",
+      "go", "fine", "hOut", "notesTitle", "footLeft", "footRight", "langBtn"
+    ].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    document.getElementById("lTref").innerHTML = t.lTref + ' (<span class="uLen">' + uL + '</span>)';
+    document.getElementById("lWmax").innerHTML = t.lWmax + ' (<span class="uLen">' + uL + '</span>)';
+    document.getElementById("lFca").innerHTML = t.lFca + ' (<span class="uLen">' + uL + '</span>)';
+    document.getElementById("lMawpC").innerHTML = t.lMawpC + ' (<span class="uPres">' + uP + '</span>)';
+    document.getElementById("lHead").innerHTML = t.lHead + ' (<span class="uPres">' + uP + '</span>)';
+    document.getElementById("lPdes").innerHTML = t.lPdes + ' (<span class="uPres">' + uP + '</span>)';
+    document.getElementById("lNp").innerHTML = t.lNp + ' (<span class="uPres">' + uP + '</span>)';
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    document.getElementById("labelTypeAScope").textContent = state.lang === "ar" ? "هل تحققت بقية حدود المستوى الأول للمكوّن من النوع A والتنقر واسع الانتشار والضغط الداخلي؟" : "Other Level 1 limits verified for Type A, widespread pitting and internal pressure?";
+    var choices = document.getElementById("typeAScope").options;
+    choices[0].textContent = state.lang === "ar" ? "لا" : "No";
+    choices[1].textContent = state.lang === "ar" ? "نعم" : "Yes";
+    render();
+  }
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+
+    document.querySelectorAll(".uLen").forEach(function (el) { el.textContent = next === "SI" ? "mm" : "in."; });
+    document.querySelectorAll(".uPres").forEach(function (el) { el.textContent = next === "SI" ? "MPa" : "psi"; });
+    applyLang();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input, select").forEach(function (el) { el.addEventListener("change", render); });
+  applyLang();
+}
+</script>
+</body>
+</html>

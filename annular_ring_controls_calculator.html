@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API 653 and API 650 Annular Ring Replacement Controls Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.24rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.78rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.12rem; color: var(--navy); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  table.mini { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+  table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  html[dir="rtl"] input[type="number"] { direction: ltr; text-align: right; }
+  html[dir="rtl"] .mini th { text-align: start; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">API 653 and API 650 Annular Ring Controls Calculator</h1>
+      <p id="subtitle">API 653 Para. 12.3.3, Para. 12.1.6.2, and API 650 (2025) Para. 8.1.2.9 (ITP Hold Points and RT Screening).</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (m and mm)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Tank Geometry, Radial Joints, and Stage Test Inputs</h3>
+    <div class="subhead" id="sTank">Tank and Hydrotest Route (API 653 Para. 12.3.3)</div>
+    <div class="grid2">
+      <div><label id="lDia">Tank diameter D (<span class="uBig">m</span>)</label><input id="tankDia" type="number" step="any" value="18.0"></div>
+      <div><label id="lThk">Bottom-course thickness t (<span class="uSmall">mm</span>)</label><input id="botThk" type="number" step="any" value="18.0"></div>
+      <div><label id="lBoth">New weld on both sides of shell-to-bottom?</label>
+        <select id="bothSides">
+          <option value="yes" id="optBothYes">Yes (full ring replacement)</option>
+          <option value="no" id="optBothNo">No (single side only)</option>
+        </select>
+      </div>
+      <div><label id="lTough">Shell material toughness</label>
+        <select id="toughKnown">
+          <option value="unknown" id="optToughUnk">Unknown (apply max(75 mm, 5t))</option>
+          <option value="known" id="optToughKn">Known and verified</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="subhead" id="sRt">Radial Annular Butt Joints (API 650 Para. 8.1.2.9)</div>
+    <div class="grid2">
+      <div><label id="lJoints">Total radial annular butt joints</label><input id="nJoints" type="number" step="1" min="1" value="16"></div>
+      <div class="field"><label id="labelAnnularRequired" for="annularRequired">Are annular plates required by API 650 Para. 5.5.1 or M.4.1?</label><select id="annularRequired"><option value="no">No</option><option value="yes" selected>Yes</option></select></div>
+      <div><label id="lFilm">Planned weld length on film (<span class="uSmall">mm</span>)</label><input id="filmLen" type="number" step="any" value="150"></div>
+      <div style="grid-column: 1 / -1;"><label id="lWeldType">Radial joint welding and backing type</label>
+        <select id="weldType">
+          <option value="double_welded" id="optDouble">Double-welded radial butt joint (10% code min)</option>
+          <option value="single_removable_vt" id="optRemVt">Single-welded, removable backing WITH underside VT (10% code min)</option>
+          <option value="single_removable_no_vt" id="optRemNoVt">Single-welded, removable backing WITHOUT underside VT (50% code min)</option>
+          <option value="single_permanent" id="optPerm">Single-welded on permanent backing bar (50% code min)</option>
+        </select>
+      </div>
+      <div style="grid-column: 1 / -1;"><label id="lField100">Written field practice: radiograph 100% of radial joints?</label>
+        <select id="field100">
+          <option value="yes" id="optF100Yes">Yes (recommended engineer ITP practice)</option>
+          <option value="no" id="optF100No">No (use code minimum spot extent)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="subhead" id="sStage">First-Pass Shell-to-Bottom Stage Test (API 653 Para. 12.1.6.2)</div>
+    <div class="grid2">
+      <div><label id="lTestMethod">First-pass test method</label>
+        <select id="testMethod">
+          <option value="diesel" id="optDiesel">Light diesel from opposite side (≥ 4 hr)</option>
+          <option value="air" id="optAir">Air test + VT of first passes both sides</option>
+        </select>
+      </div>
+      <div><label id="lHours">Planned diesel dwell time (hours)</label><input id="dieselHr" type="number" step="0.5" min="0" value="4"></div>
+    </div>
+
+    <button class="go" id="go" type="button">Evaluate Annular Ring ITP Controls</button>
+    <p class="fine" id="fine" style="margin-top:10px;">Defaults reflect an 18 m diameter tank (> 9 m Para. 12.3.3 limit), 18 mm bottom course (5t = 90 mm), 16 radial annular joints, 150 mm outer-end film, and 4-hour light diesel first-pass check.</p>
+  </section>
+
+  <section>
+    <h3 id="hOut">ITP Control Results</h3>
+    <div id="out" class="fine">Calculating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Non-Negotiable Field Hold Points</strong>
+      <ul id="notesList">
+        <li><b>Engineer Hold Point:</b> Accept all radial joint radiographs and any repairs before lowering the shell onto the new annular ring.</li>
+        <li><b>Arc-gouged shell edge:</b> Perform magnetic particle testing (MT) on any arc-gouged shell bottom edge before fit-up.</li>
+        <li><b>Stage test is independent:</b> A full hydrostatic test never replaces the first-pass shell-to-bottom diesel or air test (Para. 12.1.6.2).</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Screening aid only. Verify all requirements against API 653 and API 650 (2025).</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.AnnularRingCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  var HYDRO_DIA_LIMIT_M = 9.0;
+  var THREE_PLATE_MIN_MM = 300.0;
+  var VERT_WELD_BASE_MM = 75.0;
+  var FILM_LEN_MIN_MM = 150.0;
+  var DIESEL_MIN_HR = 4.0;
+
+  function evaluateAnnularRingControls(inp) {
+    inp = inp || {};
+    function numeric(value) {
+      return typeof value === "number" || (typeof value === "string" && value.trim() !== "") ? Number(value) : NaN;
+    }
+    var diameterM = numeric(inp.diameterM);
+    var botThkMm = numeric(inp.botThkMm);
+    var bothSidesNewWeld = (inp.bothSidesNewWeld === true || inp.bothSidesNewWeld === "yes");
+    var toughnessKnown = (inp.toughnessKnown === true || inp.toughnessKnown === "yes");
+    var nJoints = numeric(inp.nJoints);
+    var weldType = String(inp.weldType || "double_welded");
+    var fieldPractice100 = (inp.fieldPractice100 === true || inp.fieldPractice100 === "yes");
+    var filmLenMm = numeric(inp.filmLenMm);
+    var testMethod = String(inp.testMethod || "diesel");
+    var dieselHours = numeric(inp.dieselHours);
+
+    if (![diameterM, botThkMm, filmLenMm].every(Number.isFinite) || !(diameterM > 0 && botThkMm > 0 && Number.isSafeInteger(nJoints) && nJoints >= 1 && filmLenMm > 0) || (testMethod === "diesel" && !(Number.isFinite(dieselHours) && dieselHours >= 0))) {
+      return { ok: false, error: "Check the positive dimensions, whole joint count, and non-negative diesel hold time when used." };
+    }
+
+    if (!["double_welded", "single_removable_vt", "single_removable_no_vt", "single_permanent"].includes(weldType) || !["air", "diesel"].includes(testMethod)) {
+      return { ok: false, error: "Select a recognized backing condition and stage test." };
+    }
+
+    var repairExemptionDiaEligible = !(bothSidesNewWeld && diameterM > HYDRO_DIA_LIMIT_M);
+
+    var fiveT = 5.0 * botThkMm;
+    var verticalWeldOffsetMm = toughnessKnown ? null : Math.max(VERT_WELD_BASE_MM, fiveT);
+
+    var annularRequired = inp.annularRequired !== false;
+    var codeRtPercent = !annularRequired ? null : (weldType === "double_welded" || weldType === "single_removable_vt") ? 10 : 50;
+    var removableBarTrap = annularRequired && weldType === "single_removable_no_vt";
+    var codeMinFilms = !annularRequired ? null : Math.ceil((nJoints * codeRtPercent) / 100.0);
+    var appliedFilms = fieldPractice100 ? nJoints : codeMinFilms;
+
+    var filmLenPass = annularRequired || fieldPractice100 ? filmLenMm >= FILM_LEN_MIN_MM : null;
+    var firstPassTestPass = testMethod === "air" ? null : (dieselHours >= DIESEL_MIN_HR);
+
+    return {
+      ok: true,
+      hydroDiaLimitM: HYDRO_DIA_LIMIT_M,
+      repairExemptionDiaEligible: repairExemptionDiaEligible,
+      threePlateMinMm: THREE_PLATE_MIN_MM,
+      toughnessKnown: toughnessKnown,
+      fiveTMm: fiveT,
+      verticalWeldOffsetMm: verticalWeldOffsetMm,
+      annularRequired: annularRequired,
+      codeRtPercent: codeRtPercent,
+      removableBarTrap: removableBarTrap,
+      codeMinFilms: codeMinFilms,
+      appliedFilms: appliedFilms,
+      fieldPractice100: fieldPractice100,
+      filmLenMinMm: FILM_LEN_MIN_MM,
+      filmLenPass: filmLenPass,
+      testMethod: testMethod,
+      dieselMinHr: DIESEL_MIN_HR,
+      dieselHours: dieselHours,
+      firstPassTestPass: firstPassTestPass
+    };
+  }
+
+  return { evaluateAnnularRingControls: evaluateAnnularRingControls };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+  var unitInputs = new Map();
+
+  function readNumber(id, factor) {
+    var value = document.getElementById(id).value;
+    if (value === "") return NaN;
+    var saved = unitInputs.get(id);
+    return saved && saved.unit === state.unit && saved.display === value ? saved.si : Number(value) * factor;
+  }
+
+  function convertNumber(id, factor, toUnit) {
+    var input = document.getElementById(id);
+    if (input.value === "") {
+      unitInputs.delete(id);
+      return;
+    }
+    var si = readNumber(id, state.unit === "SI" ? 1 : factor);
+    var display = String(Number((toUnit === "SI" ? si : si / factor).toPrecision(14)));
+    input.value = display;
+    unitInputs.set(id, { si: si, unit: toUnit, display: display });
+  }
+  var MM_PER_IN = 25.4;
+  var M_PER_FT = 0.3048;
+
+  var errorsAr = {
+    "Check the positive dimensions, whole joint count, and non-negative diesel hold time when used.": "راجع الأبعاد وعدد الوصلات الصحيح وزمن مكوث الديزل عند استخدامه.",
+    "Select a recognized backing condition and stage test.": "اختر حالة دعامة وطريقة اختبار معرّفتين."
+};
+
+  var i18n = {
+    en: {
+      rtScope: "Check the applicable inspection plan",
+
+      limit: "SI-basis limit",
+      films: "films",
+      bVerify: "VERIFY IN FIELD",
+
+      title: "API 653 and API 650 Annular Ring Controls Calculator",
+      subtitle: "API 653 Para. 12.3.3, Para. 12.1.6.2, and API 650 (2025) Para. 8.1.2.9 (ITP Hold Points and RT Screening).",
+      hInputs: "Tank Geometry, Radial Joints, and Stage Test Inputs",
+      sTank: "Tank and Hydrotest Route (API 653 Para. 12.3.3)",
+      sRt: "Radial Annular Butt Joints (API 650 Para. 8.1.2.9)",
+      sStage: "First-Pass Shell-to-Bottom Stage Test (API 653 Para. 12.1.6.2)",
+      lDia: "Tank diameter D",
+      lThk: "Bottom-course thickness t",
+      lBoth: "New weld on both sides of shell-to-bottom?",
+      lTough: "Shell material toughness",
+      lJoints: "Total radial annular butt joints",
+      lFilm: "Planned weld length on film",
+      lWeldType: "Radial joint welding and backing type",
+      lField100: "Written field practice: radiograph 100% of radial joints?",
+      lTestMethod: "First-pass test method",
+      lHours: "Planned diesel dwell time (hours)",
+      optBothYes: "Yes, new welds on both sides",
+      optBothNo: "No (single side only)",
+      optToughUnk: "Unknown (apply max(75 mm, 5t))",
+      optToughKn: "Known and verified",
+      optDouble: "Double-welded radial butt joint (10% code min)",
+      optRemVt: "Single-welded, removable backing WITH underside VT (10% code min)",
+      optRemNoVt: "Single-welded, removable backing WITHOUT underside VT (50% code min)",
+      optPerm: "Single-welded on permanent backing bar (50% code min)",
+      optF100Yes: "Yes (recommended engineer ITP practice)",
+      optF100No: "No (use code minimum spot extent)",
+      optDiesel: "Light diesel from opposite side (≥ 4 hr)",
+      optAir: "Air test + VT of first passes both sides",
+      go: "Evaluate Annular Ring ITP Controls",
+      fine: "Defaults reflect an 18 m diameter tank (> 9 m Para. 12.3.3 limit), 18 mm bottom course (5t = 90 mm), 16 radial annular joints, 150 mm outer-end film, and 4-hour light diesel first-pass check.",
+      hOut: "ITP Control Results",
+      notesTitle: "Non-Negotiable Field Hold Points",
+      notes: [
+        "<b>Engineer Hold Point:</b> Accept all radial joint radiographs and any repairs before lowering the shell onto the new annular ring.",
+        "<b>Arc-gouged shell edge:</b> Perform magnetic particle testing (MT) on any arc-gouged shell bottom edge before fit-up.",
+        "<b>Stage test is independent:</b> A full hydrostatic test never replaces the first-pass shell-to-bottom diesel or air test (Para. 12.1.6.2)."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Screening aid only. Verify all requirements against API 653 and API 650 (2025).",
+      langBtn: "العربية",
+      mHydro: "API 653 Para. 12.3.3 Hydrotest Exemption Gate",
+      mLay: "API 653 Joint Layout and Shell Edge Rules",
+      mRt: "API 650 (2025) Para. 8.1.2.9 Radial Joint Radiography",
+      mStage: "API 653 Para. 12.1.6.2 First-Pass Stage Test",
+      bHydroReq: "HYDROTEST OR FFS REQUIRED",
+      bExElig: "REPAIR EXEMPTION ELIGIBLE",
+      bHold: "HOLD BEFORE SHELL FIT-UP",
+      bPass: "SATISFIED",
+      bFail: "NOT SATISFIED",
+      hydroNo: "Diameter exceeds 9 m (30 ft in the code USC edition units) with a new two-sided shell-to-bottom weld: Para. 12.3.3 repair exemption does not apply. Plan a hydrotest or formal FFS exemption.",
+      hydroYes: "Diameter screen only. Confirm Figure 5.2 where applicable, material and examination requirements, and written engineer and owner authorization.",
+      thThree: "Three-plate lap spacing from other laps, shell and annular-to-bottom joints",
+      thVert: "Offset from bottom-course vertical weld",
+      thEdge: "Arc-gouged shell edge",
+      edgeVal: "MT arc-gouged shell-to-bottom weld areas",
+      vertKnown: "Shell toughness known (verify standard layout)",
+      thCodeRt: "Code minimum spot extent",
+      thPlanRt: "Planned film count (ITP)",
+      thFilmPos: "Film position and weld length",
+      filmPosOk: "Length meets the SI-basis minimum. Verify the preferred outer-edge location.",
+      filmPosBad: "Length is below the 150 mm SI-basis minimum.",
+      remTrap: "Removable bar without underside VT does NOT qualify for 10%; 50% code minimum applies.",
+      stageDieselOk: "Hold light diesel for at least 4 hours, check for wicking, and remove it before completion. Verify full-length examination of the completed weld.",
+      stageDieselBad: "Diesel dwell time is below the 4-hour minimum!",
+      stageAirOk: "Clean and visually examine both initial passes. Test both completed welds with solution film at 100 kPa (15 psig) between welds under Para. 12.1.6.2."
+    },
+    ar: {
+      rtScope: "راجع خطة الفحص المنطبقة",
+
+      limit: "الحد على الأساس المتري",
+      films: "صور",
+      bVerify: "تحقق ميدانياً",
+
+      title: "حاسبة ضوابط استبدال الحلقة الحلقية للخزانات (API 653 و API 650)",
+      subtitle: "API 653 البند 12.3.3 والبند 12.1.6.2 و API 650 (2025) البند 8.1.2.9 (نقاط التوقف والتصوير الإشعاعي).",
+      hInputs: "مدخلات الخزان والوصلات الشعاعية واختبار الشوط الأول",
+      sTank: "الخزان ومسار الاختبار الهيدروستاتيكي (API 653 البند 12.3.3)",
+      sRt: "الوصلات التناكبية الشعاعية للحلقية (API 650 البند 8.1.2.9)",
+      sStage: "اختبار الشوط الأول بين البدن والقاع (API 653 البند 12.1.6.2)",
+      lDia: "قطر الخزان D",
+      lThk: "سماكة المداميك السفلية للبدن t",
+      lBoth: "لحام جديد على جانبي وصلة البدن بالقاع؟",
+      lTough: "متانة معدن البدن (Toughness)",
+      lJoints: "إجمالي الوصلات الشعاعية للحلقة الحلقية",
+      lFilm: "طول اللحام المخطط على الفيلم",
+      lWeldType: "نوع اللحام وشريط الدعم للوصلات الشعاعية",
+      lField100: "ممارسة ميدانية مكتوبة: تصوير 100% من الوصلات الشعاعية؟",
+      lTestMethod: "طريقة اختبار الشوط الأول",
+      lHours: "زمن بقاء الديزل الخفيف (ساعات)",
+      optBothYes: "نعم، لحام جديد على الجانبين",
+      optBothNo: "لا (جانب واحد فقط)",
+      optToughUnk: "غير معروفة (تطبيق الأكبر من 75 مم أو 5t)",
+      optToughKn: "معروفة وموثقة",
+      optDouble: "لحام مزدوج للوصلة الشعاعية (الحد الأدنى بالكود 10%)",
+      optRemVt: "لحام أحادي بدعم قابل للإزالة مع فحص بصري سفلي (10%)",
+      optRemNoVt: "لحام أحادي بدعم قابل للإزالة بدون فحص بصري سفلي (50%)",
+      optPerm: "لحام أحادي على شريط دعم دائم (الحد الأدنى بالكود 50%)",
+      optF100Yes: "نعم (الممارسة الهندسية الموصى بها في خطة الفحص)",
+      optF100No: "لا (استخدام الحد الأدنى في الكود)",
+      optDiesel: "ديزل خفيف من الجهة المقابلة (4 ساعات على الأقل)",
+      optAir: "اختبار هواء + فحص بصري للشوط الأول من الجانبين",
+      go: "تقييم ضوابط استبدال الحلقة الحلقية",
+      fine: "القيم الافتراضية تمثل خزاناً بقطر 18 م (يتجاوز حد 9 م) وسماكة 18 مم (5t = 90 مم) و 16 وصلة شعاعية وفيلم 150 مم واختبار ديزل 4 ساعات.",
+      hOut: "نتائج ضوابط خطة الفحص والاختبار (ITP)",
+      notesTitle: "نقاط التوقف الميدانية غير القابلة للتنازل",
+      notes: [
+        "<b>نقطة توقف المهندس:</b> اعتماد جميع أفلام التصوير الإشعاعي للوصلات الشعاعية وأي إصلاحات قبل إنزال البدن على الحلقة الجديدة.",
+        "<b>حافة البدن المقطوعة بالقوس:</b> إجراء فحص الجسيمات المغناطيسية (MT) لأي حافة سفلية مقطوعة بالقوس قبل التركيب.",
+        "<b>استقلالية اختبار الشوط الأول:</b> الاختبار الهيدروستاتيكي لا يغني أبداً عن اختبار الديزل أو الهواء للشوط الأول (البند 12.1.6.2)."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة فحص مبدئي فقط. راجع جميع المتطلبات مقابل API 653 و API 650 (2025).",
+      langBtn: "English",
+      mHydro: "بوابة الإعفاء من الاختبار الهيدروستاتيكي (API 653 البند 12.3.3)",
+      mLay: "قواعد تخطيط الوصلات وحافة البدن (API 653)",
+      mRt: "التصوير الإشعاعي للوصلات الشعاعية (API 650 البند 8.1.2.9)",
+      mStage: "اختبار الشوط الأول لوصلة البدن بالقاع (API 653 البند 12.1.6.2)",
+      bHydroReq: "يلزم اختبار هيدروستاتيكي أو FFS",
+      bExElig: "مؤهل لمسار الإعفاء",
+      bHold: "توقف قبل إنزال البدن",
+      bPass: "مستوفي",
+      bFail: "غير مستوفي",
+      hydroNo: "القطر يتجاوز 9 م (30 قدماً) مع لحام جديد على الجانبين: لا ينطبق مسار الإعفاء في البند 12.3.3. خطط لاختبار هيدروستاتيكي أو إعفاء FFS.",
+      hydroYes: "هذا فحص للقطر فقط. تحقق من الشكل 5.2 عند انطباقه ومن اشتراطات المواد والفحوص وموافقة المهندس والمالك كتابةً.",
+      thThree: "تباعد التراكبات الثلاثية عن بعضها وعن البدن ووصلات الحلقة بالقاع",
+      thVert: "الإزاحة عن اللحام الرأسي للمداميك السفلية",
+      thEdge: "حافة البدن المقطوعة بالقوس",
+      edgeVal: "افحص مناطق قشط وصلة البدن بالقاع بالجسيمات المغناطيسية",
+      vertKnown: "متانة البدن معروفة (راجع التخطيط القياسي)",
+      thCodeRt: "الحد الأدنى للتصوير بالكود",
+      thPlanRt: "عدد الأفلام المخطط في خطة الفحص",
+      thFilmPos: "موضع الفيلم وطول اللحام",
+      filmPosOk: "الطول يحقق الحد الأدنى على الأساس المتري. تحقق من الموضع المفضل عند الحافة الخارجية.",
+      filmPosBad: "الطول أقل من الحد الأدنى 150 mm على الأساس المتري.",
+      remTrap: "شريط الدعم القابل للإزالة بدون فحص بصري سفلي لا يؤهل لنسبة 10%؛ تطبق نسبة 50%.",
+      stageDieselOk: "اترك الديزل الخفيف أربع ساعات على الأقل، وافحص التسرّب الشعري وأزل الديزل قبل إكمال اللحام. تحقق من فحص اللحام المكتمل بطوله بالكامل.",
+      stageDieselBad: "زمن بقاء الديزل أقل من الحد الأدنى 4 ساعات!",
+      stageAirOk: "نظّف وافحص بصرياً التمريرتين الأوليين، ثم اختبر اللحامين المكتملين بمحلول الكشف وبضغط هواء بينهما قدره 100 kPa (15 psig) وفق الفقرة 12.1.6.2."
+    }
+  };
+
+  function getSiInputs() {
+    var bigF = state.unit === "SI" ? 1 : M_PER_FT;
+    var smF = state.unit === "SI" ? 1 : MM_PER_IN;
+    function v(id, factor) { return readNumber(id, factor || 1); }
+    return {
+      annularRequired: document.getElementById("annularRequired").value === "yes",
+      diameterM: v("tankDia", bigF),
+      botThkMm: v("botThk", smF),
+      bothSidesNewWeld: document.getElementById("bothSides").value === "yes",
+      toughnessKnown: document.getElementById("toughKnown").value === "known",
+      nJoints: v("nJoints"),
+      weldType: document.getElementById("weldType").value,
+      fieldPractice100: document.getElementById("field100").value === "yes",
+      filmLenMm: v("filmLen", smF),
+      testMethod: document.getElementById("testMethod").value,
+      dieselHours: v("dieselHr")
+    };
+  }
+
+  function convertInputs(toUnit) {
+    ["tankDia"].forEach(function (id) { convertNumber(id, M_PER_FT, toUnit); });
+    ["botThk", "filmLen"].forEach(function (id) { convertNumber(id, MM_PER_IN, toUnit); });
+  }
+
+  function fmtBig(m) {
+    if (state.unit === "SI") return m.toFixed(1) + " m";
+    return (m / M_PER_FT).toFixed(1) + " ft";
+  }
+
+  function fmtSmall(mm, dec) {
+    if (state.unit === "SI") return mm.toFixed(dec) + " mm";
+    return (mm / MM_PER_IN).toFixed(dec + 1) + " in.";
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    var r = window.AnnularRingCalc.evaluateAnnularRingControls(getSiInputs());
+    var out = document.getElementById("out");
+    if (!r.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + (state.lang === "ar" ? "خطأ" : "Error") + '</span> ' + (state.lang === "ar" ? (errorsAr[r.error] || "راجع المدخلات.") : r.error) + '</div>';
+      return;
+    }
+
+    var hydroBadge = r.repairExemptionDiaEligible ? '<span class="pill ok">' + t.bExElig + '</span>' : '<span class="pill bad">' + t.bHydroReq + '</span>';
+    var stageBadge = r.testMethod === "air" ? '<span class="pill warn">' + t.bHold + '</span>' : r.firstPassTestPass ? '<span class="pill ok">' + t.bPass + '</span>' : '<span class="pill bad">' + t.bFail + '</span>';
+    var filmBadge = r.filmLenPass === null ? '<span class="pill warn">' + t.bVerify + '</span>' : r.filmLenPass ? '<span class="pill warn">' + t.bHold + '</span>' : '<span class="pill bad">' + t.bFail + '</span>';
+
+    var vertStr = r.toughnessKnown ? t.vertKnown : ('≥ ' + fmtSmall(r.verticalWeldOffsetMm, 1) + ' (5t = ' + fmtSmall(r.fiveTMm, 1) + ')');
+    var stageMsg = r.testMethod === "air" ? t.stageAirOk : (r.firstPassTestPass ? t.stageDieselOk : t.stageDieselBad);
+
+    out.innerHTML =
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mHydro + '</span>' + hydroBadge + '</div>' +
+        '<div><b>' + t.limit + ': ' + fmtBig(r.hydroDiaLimitM) + '</b></div>' +
+        '<div class="fine">' + (r.repairExemptionDiaEligible ? t.hydroYes : t.hydroNo) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mLay + '</span><span class="pill warn">' + t.bVerify + '</span></div>' +
+        '<table class="mini">' +
+          '<tr><th>' + t.thThree + '</th><td><b>≥ ' + fmtSmall(r.threePlateMinMm, 0) + '</b></td></tr>' +
+          '<tr><th>' + t.thVert + '</th><td><b>' + vertStr + '</b></td></tr>' +
+          '<tr><th>' + t.thEdge + '</th><td><b>' + t.edgeVal + '</b></td></tr>' +
+        '</table>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mRt + '</span>' + filmBadge + '</div>' +
+        '<table class="mini">' +
+          '<tr><th>' + t.thCodeRt + '</th><td><b>' + r.codeRtPercent + '% (' + r.codeMinFilms + ' ' + t.films + ')</b></td></tr>' +
+          '<tr><th>' + t.thPlanRt + '</th><td><b>' + (r.appliedFilms === null ? t.rtScope : r.appliedFilms + ' ' + t.films + (r.fieldPractice100 ? ' (100%)' : '')) + '</b></td></tr>' +
+          '<tr><th>' + t.thFilmPos + '</th><td>' + (r.filmLenPass === null ? t.rtScope : r.filmLenPass ? t.filmPosOk : '<b style="color:#991b1b;">' + t.filmPosBad + '</b>') + '</td></tr>' +
+        '</table>' +
+        (r.removableBarTrap ? '<div class="fine" style="margin-top:6px;color:#92400e;">' + t.remTrap + '</div>' : '') +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mStage + '</span>' + stageBadge + '</div>' +
+        '<div class="fine">' + stageMsg + '</div>' +
+      '</div>';
+  }
+
+  function applyLang() {
+    var t = i18n[state.lang];
+    var uBig = state.unit === "SI" ? "m" : "ft";
+    var uSm = state.unit === "SI" ? "mm" : "in.";
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    document.getElementById("unitBtn").textContent = state.lang === "ar" ? (state.unit === "SI" ? "متري (SI)" : "أمريكي (USC)") : state.unit;
+    ["title", "subtitle", "hInputs", "sTank", "sRt", "sStage", "lBoth", "lTough", "lJoints", "lWeldType", "lField100", "lTestMethod", "lHours", "optBothYes", "optBothNo", "optToughUnk", "optToughKn", "optDouble", "optRemVt", "optRemNoVt", "optPerm", "optF100Yes", "optF100No", "optDiesel", "optAir", "go", "fine", "hOut", "notesTitle", "footLeft", "footRight", "langBtn"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    document.getElementById("lDia").innerHTML = t.lDia + ' (<span class="uBig">' + uBig + '</span>)';
+    document.getElementById("lThk").innerHTML = t.lThk + ' (<span class="uSmall">' + uSm + '</span>)';
+    document.getElementById("lFilm").innerHTML = t.lFilm + ' (<span class="uSmall">' + uSm + '</span>)';
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    document.getElementById("labelAnnularRequired").textContent = state.lang === "ar" ? "هل الصفائح الحلقية مطلوبة وفق API 650 الفقرة 5.5.1 أو M.4.1؟" : "Are annular plates required by API 650 Para. 5.5.1 or M.4.1?";
+    var choices = document.getElementById("annularRequired").options;
+    choices[0].textContent = state.lang === "ar" ? "لا" : "No";
+    choices[1].textContent = state.lang === "ar" ? "نعم" : "Yes";
+    render();
+  }
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+
+    document.querySelectorAll(".uBig").forEach(function (el) { el.textContent = next === "SI" ? "m" : "ft"; });
+    document.querySelectorAll(".uSmall").forEach(function (el) { el.textContent = next === "SI" ? "mm" : "in."; });
+    applyLang();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input, select").forEach(function (el) { el.addEventListener("change", render); });
+  applyLang();
+}
+</script>
+</body>
+</html>

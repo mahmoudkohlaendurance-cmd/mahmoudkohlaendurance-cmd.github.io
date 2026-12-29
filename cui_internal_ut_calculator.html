@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API 579-1 CUI Internal UT Screening and Nozzle Zone Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.28rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.15rem; color: var(--navy); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  table.mini { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+  table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  html[dir="rtl"] .mini :is(th, td) { text-align: start; }
+  input[type="number"] { direction: ltr; text-align: start; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">API 579-1 CUI Internal UT Screening and Nozzle Zone Calculator</h1>
+      <p id="subtitle">API 510 (2022) Para. 5.5.6.3 and API 579-1/ASME FFS-1 (2021) Para. 4.3.3.2, 4.3.3.3, 4.3.3.4, 4.3.4.3, Eq. 4.7, and Table 4.4.</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (mm)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Shell, Internal UT Survey, and Nozzle Inputs</h3>
+    <div class="subhead" id="sShell">Vessel Shell and UT Measurements</div>
+    <div class="grid2">
+      <div><label id="lD">Inside diameter D (<span class="uLen">mm</span>)</label><input id="Dnom" type="number" step="any" value="1600"></div>
+      <div><label id="lTsound">Sound wall away from loss t<sub>sound</sub> (<span class="uLen">mm</span>)</label><input id="tSound" type="number" step="any" value="14.0"></div>
+      <div><label id="lNom" for="tNom"></label><input id="tNom" type="number" step="any" value="14"></div>
+          <div><label id="lL2" for="tL2"></label><input id="tL2" type="number" step="any"></div>
+          <div><label id="lTmin">Required thickness t<sub>min</sub> (<span class="uLen">mm</span>)</label><input id="tMin" type="number" step="any" value="8.5"></div>
+      <div><label id="lFCA">Future external CUI allowance FCA (<span class="uLen">mm</span>)</label><input id="FCA" type="number" step="any" value="1.0"></div>
+      <div><label id="lTam">Average thickness t<sub>am</sub> (<span class="uLen">mm</span>)</label><input id="tAm" type="number" step="any" value="11.8"></div>
+      <div><label id="lTmm">Minimum reading t<sub>mm</sub> (<span class="uLen">mm</span>)</label><input id="tmm" type="number" step="any" value="9.8"></div>
+    </div>
+
+    <div class="subhead" id="sUt">UT Crew Setup and Screening Controls</div>
+    <div class="grid2">
+      <div><label id="lNpts">Number of UT readings</label><input id="nPts" type="number" step="1" min="1" value="16"></div>
+      <div><label id="lProbe">UT probe diameter (<span class="uLen">mm</span>)</label><input id="probeDia" type="number" step="any" value="10.0"></div>
+      <div><label id="lRSFa">Allowable RSF<sub>a</sub> (default 0.90)</label><input id="RSFa" type="number" step="0.01" min="0.50" max="0.99" value="0.90"></div>
+      <div><label id="lComp">Component type (Table 4.4 floor)</label>
+        <select id="compType">
+          <option value="vessel" id="optVessel">Pressure Vessel (2.5 mm (0.10 in.))</option>
+          <option value="piping" id="optPiping">Piping (1.3 mm (0.05 in.))</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="subhead" id="sNoz">Nozzle Zone Geometry (Para. 4.3.3.4)</div>
+    <div class="grid2">
+      <div><label id="lDi">Nozzle bore d<sub>i</sub> (<span class="uLen">mm</span>)</label><input id="di" type="number" step="any" value="100"></div>
+      <div><label id="lTn">Nozzle neck thickness t<sub>n</sub> (<span class="uLen">mm</span>)</label><input id="tn" type="number" step="any" value="8.5"></div>
+      <div><label id="lTv">Shell thickness at nozzle t<sub>v</sub> (<span class="uLen">mm</span>)</label><input id="tv" type="number" step="any" value="14.0"></div>
+      <div><label id="lTe">Reinforcing pad thickness t<sub>e</sub> (<span class="uLen">mm</span>)</label><input id="te" type="number" step="any" value="0"></div>
+    </div>
+
+    <button class="go" id="go" type="button">Calculate Internal UT Grid and Screening</button>
+    <p class="fine" id="fine" style="margin-top:10px;">Defaults show an illustrative insulated drum shell and small nozzle surveyed from inside: PTR fails at 83.1% (requiring CTP), blind-face spacing is 25 mm, nozzle shell and neck zones are sized and capped by L, and the conservative thickness and floor checks pass.</p>
+  </section>
+
+  <section>
+    <h3 id="hOut">Internal UT Screening Results</h3>
+    <div id="out" class="fine">Calculating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Field Handover Reminders (API 510 and API 579-1)</strong>
+      <ul id="notesList">
+        <li><b>Calibration (Para. 4.3.4.3):</b> Calibrate UT for thickness, velocity, and metal temperature; prefer a probe &lt; 12.7 mm (0.5 in.) so CUI pitting is less likely to be missed.</li>
+        <li><b>Repeatability:</b> Tie the internal grid to weld seams and the nozzle centreline so the next turnaround survey can repeat the exact readings.</li>
+        <li><b>Nozzle reinforcement:</b> Evaluating nozzle reinforcement area belongs to the Level 2 assessment.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Screening aid only. Verify all calculations against API 510 (2022) and API 579-1/ASME FFS-1 (2021) Part 4.</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.CuiInternalUtCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  function readNumber(value) {
+    return typeof value === "number" || (typeof value === "string" && value.trim() !== "") ? Number(value) : NaN;
+  }
+
+  function evaluateCuiInternalUt(inp) {
+    if (!inp || typeof inp !== "object") {
+      return { ok: false, error: "Input values are required." };
+    }
+    var Dnom = readNumber(inp.Dnom);
+    var tSound = readNumber(inp.tSound);
+    var tNom = readNumber(inp.tNom ?? tSound);
+    var tMin = readNumber(inp.tMin);
+    var FCA = readNumber(inp.FCA);
+    var tAm = readNumber(inp.tAm);
+    var tmm = readNumber(inp.tmm);
+    var nPts = readNumber(inp.nPts);
+    var probeDia = readNumber(inp.probeDia);
+    var RSFa = readNumber(inp.RSFa !== undefined ? inp.RSFa : 0.90);
+    var compType = inp.compType === "piping" ? "piping" : "vessel";
+    var di = readNumber(inp.di);
+    var tn = readNumber(inp.tn);
+    var tv = readNumber(inp.tv);
+    var te = readNumber(inp.te ?? 0);
+
+    if (![Dnom, tSound, tNom, tMin, FCA, tAm, tmm, nPts, probeDia, RSFa, di, tn, tv, te].every(Number.isFinite)) {
+      return { ok: false, error: "Enter finite numeric values in the required fields." };
+    }
+    if (!(Dnom > 0 && tSound > 0 && tNom > 0 && tMin > 0 && FCA >= 0 && tAm > 0 && tmm > 0 && Number.isInteger(nPts) && nPts >= 1 && probeDia > 0 && RSFa > 0 && RSFa < 1)) {
+      return { ok: false, error: "Check positive shell and UT inputs and ensure 0 < RSF_a < 1." };
+    }
+    if (tmm > tAm) {
+      return { ok: false, error: "Minimum reading t_mm cannot exceed average thickness t_am." };
+    }
+    if (!["vessel", "piping"].includes(inp.compType ?? "vessel")) {
+      return { ok: false, error: "Select a supported component type." };
+    }
+    if (tAm > tSound) {
+      return { ok: false, error: "Average thickness t_am cannot exceed sound wall thickness t_sound." };
+    }
+    if (!(di > 0 && tn > 0 && tv > 0 && te >= 0)) {
+      return { ok: false, error: "Nozzle bore d_i, neck t_n, and shell t_v must be positive (t_e ≥ 0)." };
+    }
+
+    // External CUI leaves inside diameter unchanged; t_ml subtracts future corrosion allowance
+    var D = Dnom;
+    var tml = tNom - FCA;
+    var tAmNet = tAm - FCA;
+    var tmmNet = tmm - FCA;
+    if (tml <= 0 || tmmNet <= 0) {
+      return { ok: false, error: "Future corrosion allowance reduces remaining wall to zero or below." };
+    }
+
+    // 1. PTR vs CTP Screen (Para. 4.3.3.2)
+    var ptrRatio = tmm / tAm;
+    var ptrCountPass = nPts >= 15;
+    var ptrUniformPass = tmm >= 0.90 * tAm;
+    var ptrAllowed = ptrCountPass && ptrUniformPass;
+
+    // 2. Blind-side grid spacing & probe check (Para. 4.3.3.3 & 4.3.4.3)
+    var gridSpacingMm = Math.min(25.0, 2.0 * tSound);
+    var minReadingsPerPlane = 5;
+    var probePreferred = probeDia < 12.7;
+
+    // 3. Averaging length L (Eq. 4.7, Table 4.8)
+    var Rt = tmmNet / tml;
+    var Q = 50.0;
+    if (Rt < RSFa) {
+      var ratio = (1 - Rt) / (1 - Rt / RSFa);
+      var inner = ratio * ratio - 1;
+      Q = inner > 0 ? 1.123 * Math.sqrt(inner) : 50.0;
+
+    }
+    var L = Q * Math.sqrt(D * tml);
+
+    // 4. Nozzle Zone Coverage (Para. 4.3.3.4)
+    var shellZoneRawMm = Math.max(di, di / 2.0 + tn + tv);
+    var shellZoneCappedMm = Math.min(shellZoneRawMm, L);
+    var neckZoneRawMm = Math.min(2.5 * tv, 2.5 * tn + te);
+    var neckZoneCappedMm = Math.min(neckZoneRawMm, L);
+
+    // 5. Table 4.4 Acceptance & Minimum Wall Floor
+    // Table 4.4 Note 3 permits the minimum reading as a conservative substitute
+    // for both profile averages. Use the full-pressure governing wall for both checks.
+    var tMinLevel2 = readNumber(inp.tMinLevel2 ?? tMin);
+    if (!(Number.isFinite(tMinLevel2) && tMinLevel2 > 0 && tMinLevel2 <= tMin)) {
+      return { ok: false, error: "Level 2 wall must be positive and no larger than the full-pressure requirement." };
+    }
+
+    var absFloorMm = compType === "piping" ? 1.3 : 2.5;
+    var tLim = Math.max(0.2 * tNom, absFloorMm);
+    var halfTmin = 0.5 * tMin;
+    var minFloor = Math.max(halfTmin, tLim);
+    var minFloorPass = tmmNet >= minFloor;
+    var level1Pass = minFloorPass && tmmNet >= tMin;
+    var level2Pass = minFloorPass && tmmNet >= tMinLevel2;
+
+    return {
+      ok: true,
+      D: D,
+      tml: tml,
+      ptrRatio: ptrRatio,
+      ptrCountPass: ptrCountPass,
+      ptrUniformPass: ptrUniformPass,
+      ptrAllowed: ptrAllowed,
+      gridSpacingMm: gridSpacingMm,
+      minReadingsPerPlane: minReadingsPerPlane,
+      probeDia: probeDia,
+      probePreferred: probePreferred,
+      Rt: Rt,
+      Q: Q,
+      L: L,
+      shellZoneRawMm: shellZoneRawMm,
+      shellZoneCappedMm: shellZoneCappedMm,
+      neckZoneRawMm: neckZoneRawMm,
+      neckZoneCappedMm: neckZoneCappedMm,
+      tAmNet: tAmNet,
+      tMin: tMin,
+      level1Pass: level1Pass,
+      tMinLevel2: tMinLevel2,
+      level2Pass: level2Pass,
+      tmmNet: tmmNet,
+      tLim: tLim,
+      halfTmin: halfTmin,
+      minFloor: minFloor,
+      minFloorPass: minFloorPass
+    };
+  }
+
+  return { evaluateCuiInternalUt: evaluateCuiInternalUt };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+  var MM_PER_IN = 25.4;
+  var convertedInputs = new Map();
+
+  function inputNumber(id) {
+    var value = document.getElementById(id).value;
+    return value.trim() === "" ? NaN : Number(value);
+  }
+
+  function readMetric(id, toMetric) {
+    var value = document.getElementById(id).value;
+    var entry = convertedInputs.get(id);
+    return entry && entry.displayed === value ? entry.metric : toMetric(inputNumber(id));
+  }
+
+  function readLength(id) {
+    return readMetric(id, function (value) {
+      return state.unit === "SI" ? value : value * MM_PER_IN;
+    });
+  }
+
+  function convertInput(id, toUnit, toMetric, fromMetric) {
+    var el = document.getElementById(id);
+    if (el.value === "") {
+      convertedInputs.delete(id);
+      return;
+    }
+    var metric = readMetric(id, toMetric);
+    var display = toUnit === "SI" ? metric : fromMetric(metric);
+    if (!Number.isFinite(display)) return;
+    el.value = String(Number(display.toPrecision(15)));
+    convertedInputs.set(id, { displayed: el.value, metric: metric });
+  }
+
+  var i18n = {
+    en: {
+      confirmUniform: "CONFIRM UNIFORM LOSS",
+      ratioLimit: "threshold ≥ 90%",
+      perPlane: "recommended readings per plane",
+      capped: "capped",
+      floorOut: "Minimum wall floor",
+      neckOut: "Outer neck height",
+      shellOut: "Shell, each side of centreline",
+      avgLen: "Averaging length L (Eq. 4.7)",
+      probe: "UT probe",
+      floorScope: "Use the larger required wall for the two stress directions. The minimum reading substitutes for both profile averages (Table 4.4 Note 3). A blank Level 2 input uses full-pressure wall. Complete the applicable assessment before acceptance.",
+      l2Out: "Level 2 conservative thickness screen",
+      l1Out: "Level 1 conservative thickness screen",
+      l2Input: "Governing Level 2 required wall at P × RSF (optional)",
+      nominal: "Nominal wall t_nom",
+      title: "API 579-1 CUI Internal UT Screening and Nozzle Zone Calculator",
+      subtitle: "API 510 (2022) Para. 5.5.6.3 and API 579-1/ASME FFS-1 (2021) Para. 4.3.3.2, 4.3.3.3, 4.3.3.4, 4.3.4.3, Eq. 4.7, and Table 4.4.",
+      hInputs: "Shell, Internal UT Survey, and Nozzle Inputs",
+      sShell: "Vessel Shell and UT Measurements",
+      sUt: "UT Crew Setup and Screening Controls",
+      sNoz: "Nozzle Zone Geometry (Para. 4.3.3.4)",
+      lNpts: "Number of UT readings",
+      lRSFa: "Allowable RSF_a (default 0.90)",
+      lComp: "Component type (Table 4.4 floor)",
+      optVessel: "Pressure Vessel (2.5 mm (0.10 in.))",
+      optPiping: "Piping (1.3 mm (0.05 in.))",
+      go: "Calculate Internal UT Grid and Screening",
+      fine: "Defaults show an illustrative insulated drum shell and small nozzle surveyed from inside: PTR fails at 83.1% (requiring CTP), blind-face spacing is 25 mm, nozzle shell and neck zones are sized and capped by L, and the conservative thickness and floor checks pass.",
+      hOut: "Internal UT Screening Results",
+      notesTitle: "Field Handover Reminders (API 510 and API 579-1)",
+      notes: [
+        "<b>Calibration (Para. 4.3.4.3):</b> Calibrate UT for thickness, velocity, and metal temperature; prefer a probe &lt; 12.7 mm (0.5 in.) so CUI pitting is less likely to be missed.",
+        "<b>Repeatability:</b> Tie the internal grid to weld seams and the nozzle centreline so the next turnaround survey can repeat the exact readings.",
+        "<b>Nozzle reinforcement:</b> Evaluating nozzle reinforcement area belongs to the Level 2 assessment."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Screening aid only. Verify all calculations against API 510 (2022) and API 579-1/ASME FFS-1 (2021) Part 4.",
+      langBtn: "العربية",
+      pass: "PASS", fail: "FAIL", ctpReq: "CTP REQUIRED", warn: "CHECK PROBE",
+      mPtr: "1. Para. 4.3.3.2 Numeric PTR Gate",
+      mGrid: "2. Para. 4.3.3.3 and 4.3.4.3 Blind-Side Grid and Probe",
+      mNoz: "3. Para. 4.3.3.4 Nozzle Zone Coverage (Capped by L)",
+      mFloor: "4. Table 4.4 Average and Minimum Floor Checks",
+      ptrOk: "Uniformity gate met (≥ 15 readings and t_mm ≥ 0.90 × t_am). Confirm uniform loss with suitable examination before using PTR.",
+      ptrNo: "Uniformity gate not met: profile with CTP on at least two orthogonal planes if critical planes are unknown.",
+      probeOk: "Preferred (< 12.7 mm (0.5 in.))",
+      probeBig: "Larger probe: check whether it can resolve narrow pits"
+    },
+    ar: {
+      confirmUniform: "تحقق من انتظام الفقد",
+      ratioLimit: "الحد ≥ 90%",
+      perPlane: "قراءات موصى بها لكل مستوى",
+      capped: "بعد تطبيق الحد",
+      floorOut: "الحد الأدنى للسماكة",
+      neckOut: "ارتفاع العنق الخارجي",
+      shellOut: "البدن على جانبي خط المركز",
+      avgLen: "طول حساب المتوسط L (المعادلة 4.7)",
+      probe: "مجس الموجات فوق الصوتية",
+      floorScope: "استخدم أكبر سماكة مطلوبة لاتجاهي الإجهاد. يحل أقل قياس محل متوسطي القطاعين وفق الملاحظة 3 من الجدول 4.4. عند ترك سماكة المستوى الثاني فارغة تستخدم سماكة الضغط الكامل. استكمل التقييم المطبق قبل القبول.",
+      l2Out: "فحص السماكة التحفظي للمستوى الثاني",
+      l1Out: "فحص السماكة التحفظي للمستوى الأول",
+      l2Input: "السماكة المطلوبة الحاكمة للمستوى الثاني عند P × RSF (اختياري)",
+      nominal: "السماكة الاسمية t_nom",
+      title: "حاسبة فحص التآكل تحت العزل بالموجات فوق الصوتية من الداخل (API 579-1)",
+      subtitle: "API 510 (2022) البند 5.5.6.3 و API 579-1/ASME FFS-1 (2021) البنود 4.3.3.2، 4.3.3.3، 4.3.3.4، 4.3.4.3، المعادلة 4.7، والجدول 4.4.",
+      hInputs: "مدخلات البدن وفحص الموجات فوق الصوتية والفوهة",
+      sShell: "بيانات بدن الوعاء وقراءات السماكة",
+      sUt: "إعدادات فريق الفحص ومعاملات التقييم",
+      sNoz: "أبعاد منطقة الفوهة (البند 4.3.3.4)",
+      lNpts: "عدد قراءات السماكة (UT)",
+      lRSFa: "معامل المقاومة المسموح RSF_a (الافتراضي 0.90)",
+      lComp: "نوع المعدة (حد الجدول 4.4)",
+      optVessel: "وعاء ضغط (2.5 مم (0.10 بوصة))",
+      optPiping: "أنابيب (1.3 مم (0.05 بوصة))",
+      go: "حساب شبكة الفحص الداخلي والتقييم",
+      fine: "القيم الافتراضية تعرض مثالا توضيحيا لوعاء معزول وفوهة صغيرة تم قياسهما من الداخل: فشل شرط التجانس عند 83.1% يوجب استخدام ملفات السماكة، وتباعد الشبكة 25 مم، وتتحقق مقارنة السماكة التحفظية والحد الأدنى.",
+      hOut: "نتائج فحص التآكل تحت العزل من الداخل",
+      notesTitle: "تذكيرات تسليم العمل لفريق الفحص (API 510 و API 579-1)",
+      notes: [
+        "<b>المعايرة (البند 4.3.4.3):</b> عاير الجهاز للسماكة والسرعة ودرجة حرارة المعدن؛ يفضل مجس أقل من 12.7 مم (0.5 بوصة) لتجنب تفويت النقر.",
+        "<b>قابلية التكرار:</b> اربط شبكة الفحص الداخلية بخطوط اللحام ومحور الفوهة لإعادة القياس في العمرة القادمة.",
+        "<b>تدعيم الفوهة:</b> التحقق من مساحة تدعيم الفوهة يتبع تقييم المستوى الثاني."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة فحص مبدئي فقط. راجع جميع الحسابات مقابل API 510 (2022) و API 579-1 (2021) الباب الرابع.",
+      langBtn: "English",
+      pass: "ناجح", fail: "راسب", ctpReq: "يتطلب ملفات CTP", warn: "راجع المجس",
+      mPtr: "1. فحص التجانس (البند 4.3.3.2: PTR مقابل CTP)",
+      mGrid: "2. تباعد الشبكة للوجه المخفي وحجم المجس (4.3.3.3 و 4.3.4.3)",
+      mNoz: "3. تغطية منطقة الفوهة مقيدة بطول المتوسط L (البند 4.3.3.4)",
+      mFloor: "4. فحوصات المتوسط والحد الأدنى للسماكة (الجدول 4.4)",
+      ptrOk: "تحقق شرط التجانس (≥ 15 قراءة وأقل قراءة ≥ 90% من المتوسط). تأكد من انتظام التآكل قبل الاكتفاء بالقراءات النقطية.",
+      ptrNo: "لم يتحقق شرط التجانس: يجب بناء ملفات سماكة (CTP) على مستويين متعامدين على الأقل.",
+      probeOk: "مفضل (< 12.7 مم (0.5 بوصة))",
+      probeBig: "مجس أكبر: تحقق من قدرته على كشف النقر الضيقة"
+    }
+  };
+
+  function getSiInputs() {
+    return {
+      Dnom: readLength("Dnom"),
+      tSound: readLength("tSound"),
+      tNom: readLength("tNom"),
+      tMinLevel2: document.getElementById("tL2").value === "" ? undefined : readLength("tL2"),
+      tMin: readLength("tMin"),
+      FCA: readLength("FCA"),
+      tAm: readLength("tAm"),
+      tmm: readLength("tmm"),
+      nPts: inputNumber("nPts"),
+      probeDia: readLength("probeDia"),
+      RSFa: inputNumber("RSFa"),
+      compType: document.getElementById("compType").value,
+      di: readLength("di"),
+      tn: readLength("tn"),
+      tv: readLength("tv"),
+      te: readLength("te")
+    };
+  }
+
+  function convertInputs(toUnit) {
+    ["Dnom", "tSound", "tNom", "tL2", "tMin", "FCA", "tAm", "tmm", "probeDia", "di", "tn", "tv", "te"].forEach(function (id) {
+      convertInput(id, toUnit,
+        function (value) { return state.unit === "SI" ? value : value * MM_PER_IN; },
+        function (value) { return value / MM_PER_IN; });
+    });
+  }
+
+  function fmtLen(mm, dec) {
+    if (state.unit === "SI") return mm.toFixed(dec) + " mm";
+    return (mm / MM_PER_IN).toFixed(dec + 1) + " in.";
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    var r = window.CuiInternalUtCalc.evaluateCuiInternalUt(getSiInputs());
+    var out = document.getElementById("out");
+    if (!r.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + t.fail + '</span> ' + (state.lang === "ar" ? 'راجع القيم المدخلة وتأكد من اكتمال الحقول المطلوبة وصحة الأبعاد والحدود.' : r.error) + '</div>';
+      return;
+    }
+
+    var ptrBadge = r.ptrAllowed ? '<span class="pill warn">' + t.confirmUniform + '</span>' : '<span class="pill warn">' + t.ctpReq + '</span>';
+    var probeBadge = r.probePreferred ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill warn">' + t.warn + '</span>';
+    var l1Badge = r.level1Pass ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var l2Badge = r.level2Pass ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var floorBadge = r.minFloorPass ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+
+    out.innerHTML =
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mPtr + '</span>' + ptrBadge + '</div>' +
+        '<div><b>' + (r.ptrRatio * 100).toFixed(1) + '%</b> <span class="fine">(t<sub>mm</sub> / t<sub>am</sub>, ' + t.ratioLimit + ')</span></div>' +
+        '<div class="fine">' + (r.ptrAllowed ? t.ptrOk : t.ptrNo) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mGrid + '</span>' + probeBadge + '</div>' +
+        '<div><b>≤ ' + fmtLen(r.gridSpacingMm, 1) + '</b> <span class="fine">(' + r.minReadingsPerPlane + ' ' + t.perPlane + ')</span></div>' +
+        '<table class="mini">' +
+          '<tr><th>' + t.probe + ' (' + fmtLen(r.probeDia, 1) + ')</th><td>' + (r.probePreferred ? t.probeOk : t.probeBig) + '</td></tr>' +
+          '<tr><th>' + t.avgLen + '</th><td><b>' + fmtLen(r.L, 1) + '</b> (Q = ' + r.Q.toFixed(3) + ', R<sub>t</sub> = ' + r.Rt.toFixed(3) + ')</td></tr>' +
+        '</table>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mNoz + '</span><span class="pill ok">L = ' + fmtLen(r.L, 1) + '</span></div>' +
+        '<table class="mini">' +
+          '<tr><th>' + t.shellOut + '</th><td>' + fmtLen(r.shellZoneRawMm, 1) + ' (' + t.capped + ' <b>' + fmtLen(r.shellZoneCappedMm, 1) + '</b>)</td></tr>' +
+          '<tr><th>' + t.neckOut + '</th><td>' + fmtLen(r.neckZoneRawMm, 1) + ' (' + t.capped + ' <b>' + fmtLen(r.neckZoneCappedMm, 1) + '</b>)</td></tr>' +
+        '</table>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mFloor + '</span>' + floorBadge + '</div>' +
+        '<div class="fine">' + t.floorScope + '</div>' +
+        '<table class="mini">' +
+          '<tr><th>' + t.l1Out + '</th><td><b>' + fmtLen(r.tmmNet, 2) + '</b> vs. ' + fmtLen(r.tMin, 2) + ' ' + l1Badge + '</td></tr>' +
+          '<tr><th>' + t.l2Out + '</th><td><b>' + fmtLen(r.tmmNet, 2) + '</b> vs. ' + fmtLen(r.tMinLevel2, 2) + ' ' + l2Badge + '</td></tr>' +
+          '<tr><th>' + t.floorOut + '</th><td><b>' + fmtLen(r.tmmNet, 2) + '</b> vs. ' + fmtLen(r.minFloor, 2) + ' (t<sub>lim</sub> = ' + fmtLen(r.tLim, 2) + ')</td></tr>' +
+        '</table>' +
+      '</div>';
+  }
+
+  function applyLang() {
+    var t = i18n[state.lang];
+    document.documentElement.lang = state.lang;
+    document.getElementById("lNom").textContent = t.nominal + " (" + (state.unit === "SI" ? "mm" : "in.") + ")";
+    document.getElementById("lL2").textContent = t.l2Input + " (" + (state.unit === "SI" ? "mm" : "in.") + ")";
+    document.title = t.title;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    [
+      "title", "subtitle", "hInputs", "sShell", "sUt", "sNoz",
+      "lNpts", "lRSFa", "lComp", "optVessel", "optPiping",
+      "go", "fine", "hOut", "notesTitle", "footLeft", "footRight", "langBtn"
+    ].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    var uL = state.unit === "SI" ? "mm" : "in.";
+    if (state.lang === "ar") {
+      document.getElementById("lD").innerHTML = 'القطر الداخلي D (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lTsound").innerHTML = 'السماكة السليمة بعيداً عن التآكل t<sub>sound</sub> (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lTmin").innerHTML = 'السماكة المطلوبة t<sub>min</sub> (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lFCA").innerHTML = 'سماحية التآكل المستقبلي FCA (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lTam").innerHTML = 'متوسط السماكة المقاس t<sub>am</sub> (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lTmm").innerHTML = 'أقل قراءة سماكة t<sub>mm</sub> (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lProbe").innerHTML = 'قطر مجس الفحص (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lDi").innerHTML = 'قطر فتحة الفوهة d<sub>i</sub> (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lTn").innerHTML = 'سماكة رقبة الفوهة t<sub>n</sub> (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lTv").innerHTML = 'سماكة البدن عند الفوهة t<sub>v</sub> (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lTe").innerHTML = 'سماكة لوح التدعيم t<sub>e</sub> (<span class="uLen">' + uL + '</span>)';
+    } else {
+      document.getElementById("lD").innerHTML = 'Inside diameter D (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lTsound").innerHTML = 'Sound wall away from loss t<sub>sound</sub> (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lTmin").innerHTML = 'Required thickness t<sub>min</sub> (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lFCA").innerHTML = 'Future external CUI allowance FCA (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lTam").innerHTML = 'Average thickness t<sub>am</sub> (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lTmm").innerHTML = 'Minimum reading t<sub>mm</sub> (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lProbe").innerHTML = 'UT probe diameter (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lDi").innerHTML = 'Nozzle bore d<sub>i</sub> (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lTn").innerHTML = 'Nozzle neck thickness t<sub>n</sub> (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lTv").innerHTML = 'Shell thickness at nozzle t<sub>v</sub> (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lTe").innerHTML = 'Reinforcing pad thickness t<sub>e</sub> (<span class="uLen">' + uL + '</span>)';
+    }
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    render();
+  }
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+    this.textContent = next === "SI" ? "SI (mm)" : "USC (in.)";
+    applyLang();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input, select").forEach(function (el) { el.addEventListener("change", render); });
+  applyLang();
+}
+</script>
+</body>
+</html>

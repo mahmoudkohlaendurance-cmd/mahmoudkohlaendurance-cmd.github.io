@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API 510 and API 579-1 Relief Nozzle Remaining Life Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.28rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .checkrow { display: flex; align-items: center; gap: 8px; margin: 7px 0; font-size: 0.84rem; color: var(--text); cursor: pointer; }
+  .checkrow input { width: auto; margin: 0; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.12rem; color: var(--navy); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  table.mini { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+  table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  input[type="number"], .uLen, .uLong, .uStr, .uTemp { direction: ltr; unicode-bidi: isolate; }
+  [dir="rtl"] .mini th, [dir="rtl"] .mini td { text-align: start; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">API 510 and API 579-1 Relief Nozzle Remaining Life Calculator</h1>
+      <p id="subtitle">API 579-1 Para. 4.4.3.3, 4.5.1.2, 4.5.2, 2C.3.4, and API 510 Clause 7.1.1.1 Nozzle MAWP Remaining Life Screening.</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (mm, MPa)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Process Drum and Relief Nozzle Inputs</h3>
+    <div class="subhead" id="sDesign">Design Conditions and Nozzle Geometry</div>
+    <div class="grid2">
+      <div><label id="lD">Shell inside diameter D (<span class="uLen">mm</span>)</label><input id="D" type="number" step="any" value="1400"></div>
+      <div><label id="ld">Opening diameter d (<span class="uLen">mm</span>)</label><input id="d" type="number" step="any" value="150"></div>
+      <div><label id="lP">Design pressure P (<span class="uStr">MPa</span>)</label><input id="P" type="number" step="any" value="2.0"></div>
+      <div><label id="lS">Allowable stress S (<span class="uStr">MPa</span>)</label><input id="S" type="number" step="any" value="138"></div>
+      <div><label id="ltCurr">Current shell wall at junction t<sub>curr</sub> (<span class="uLen">mm</span>)</label><input id="tCurr" type="number" step="any" value="18.0"></div>
+      <div><label id="ltnCurr">Current nozzle wall t<sub>n</sub> (<span class="uLen">mm</span>)</label><input id="tnCurr" type="number" step="any" value="10.0"></div>
+    </div>
+
+    <div class="subhead" id="sRate">API 510 Clause 7.1.1.1 Two-Date Corrosion Rate</div>
+    <label class="checkrow"><input id="hasPrior" type="checkbox"><span id="cPrior">Prior thickness reading exists at the same junction location</span></label>
+    <div class="grid2">
+      <div><label id="ltPrev">Prior shell thickness t<sub>prev</sub> (<span class="uLen">mm</span>)</label><input id="tPrev" type="number" step="any" value="19.0"></div>
+      <div><label id="lYears">Years between readings (yr)</label><input id="yearsBetween" type="number" step="any" min="0.1" value="4.0"></div>
+    </div>
+
+    <div class="subhead" id="sRelief">Relief Nozzle Loads and Inspection Coverage</div>
+    <label class="checkrow"><input id="dischargeChecked" type="checkbox"><span id="cDischarge">Relief valve discharge reaction load checked</span></label>
+    <label class="checkrow"><input id="cornerMarked" type="checkbox" checked><span id="cCorner">Inside nozzle corner and thin-zone grid marked for Survey 2</span></label>
+
+    <button class="go" id="go" type="button">Evaluate Current Fitness and Remaining Life</button>
+    <p class="fine" id="fine" style="margin-top:10px;">Defaults match the worked process drum case (D = 1,400 mm, d = 150 mm, P = 2.0 MPa, t<sub>curr</sub> = 18.0 mm) with only one survey. Select the prior-reading option to compare the example opening-pressure projection (1.23 yr) against the misleading plain-shell formula (31.1 yr).</p>
+  </section>
+
+  <section>
+    <h3 id="hOut">Fitness and Remaining Life Results</h3>
+    <div id="out" class="fine">Calculating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Why Today's Pass Is Not a Remaining Life</strong>
+      <ul id="notesList">
+        <li><b>API 510 Clause 7.1.1.1:</b> A corrosion rate requires two readings at the same location divided by the years between them. Never borrow a plain-shell rate for a corroded nozzle junction.</li>
+        <li><b>API 579-1 Para. 4.5.2:</b> Step expected metal loss through the opening reinforcement and weld checks until MAWP reaches design pressure. Plain-shell formulas overstate nozzle life.</li>
+        <li><b>API 579-1 Para. 2C.3.4.2:</b> Check relief valve discharge reaction loads every time; area replacement does not cover external nozzle loads.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Screening aid only. Verify against API 579-1 Para. 4.4.3.3, 4.5.2, 2C.3.4, and API 510 Clause 7.1.1.1.</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.ReliefNozzleCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  function requiredThick(P, R, S, E) {
+    var denom = S * E - 0.6 * P;
+    if (denom <= 0) return Infinity;
+    return (P * R) / denom;
+  }
+
+  function openingMargin(P, D, d, t, tn, S, E) {
+    var tr = requiredThick(P, D / 2, S, 1);
+    var trn = requiredThick(P, d / 2, S, 1);
+    if (!isFinite(tr) || !isFinite(trn) || t * E < tr || tn < trn) {
+      return -1;
+    }
+    var Areq = d * tr;
+    var A1 = Math.max(d, 2 * (t + tn)) * (E * t - tr);
+    var Lv = Math.min(2.5 * t, 2.5 * tn);
+    var A2 = 2 * Lv * (tn - trn);
+    return (A1 + A2) - Areq;
+  }
+
+  function solveOpeningMAWP(D, d, t, tn, S, E) {
+    if (t <= 0 || tn <= 0) return 0;
+    var lo = 0;
+    var hi = (S * E * t) / (D / 2 + 0.6 * t);
+    if (openingMargin(hi, D, d, t, tn, S, E) >= 0) return hi;
+    for (var i = 0; i < 40; i++) {
+      var mid = 0.5 * (lo + hi);
+      if (openingMargin(mid, D, d, t, tn, S, E) >= 0) {
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    return lo;
+  }
+
+  function numeric(value) {
+    return typeof value === "number" || (typeof value === "string" && value.trim() !== "")
+      ? Number(value)
+      : NaN;
+  }
+
+  function enabled(value) {
+    return value === true || value === "yes";
+  }
+
+  function evaluateReliefNozzleLife(inp) {
+    if (!inp || typeof inp !== "object") {
+      return { ok: false, error: "Supply an input object." };
+    }
+    var D = numeric(inp.D);
+    var d = numeric(inp.d);
+    var P = numeric(inp.P);
+    var S = numeric(inp.S);
+    var E = inp.E !== undefined ? Number(inp.E) : 1.0;
+    var tCurr = numeric(inp.tCurr);
+    var tnCurr = numeric(inp.tnCurr);
+    var hasPrior = enabled(inp.hasPrior);
+    var tPrev = numeric(inp.tPrev);
+    var yearsBetween = numeric(inp.yearsBetween);
+    var dischargeChecked = enabled(inp.dischargeChecked);
+    var cornerMarked = inp.cornerMarked === undefined || enabled(inp.cornerMarked);
+
+    if (![D, d, P, S, E, tCurr, tnCurr].every(Number.isFinite) || !(D > 0 && d > 0 && P > 0 && S > 0 && E > 0 && E <= 1 && tCurr > 0 && tnCurr > 0)) {
+      return { ok: false, error: "Check that geometry, pressure, stress, and thickness inputs are positive." };
+    }
+    if (d >= D) {
+      return { ok: false, error: "Opening diameter d must be smaller than shell inside diameter D." };
+    }
+
+    // API 579-1 Para. 2C.3.4.2 opening size limit
+    var maxOpening = D <= 1524 ? Math.min(0.5 * D, 508) : Math.min(D / 3, 1016);
+    var openingLimitPass = d <= maxOpening;
+
+    // Current required thickness and reinforcement check
+    var trShell = requiredThick(P, D / 2, S, 1);
+    var trNozzle = requiredThick(P, d / 2, S, 1);
+    var Areq = d * trShell;
+    var A1 = Math.max(d, 2 * (tCurr + tnCurr)) * Math.max(0, E * tCurr - trShell);
+    var Lv = Math.min(2.5 * tCurr, 2.5 * tnCurr);
+    var A2 = 2 * Lv * Math.max(0, tnCurr - trNozzle);
+    var Aavail = A1 + A2;
+    var currentPass = openingLimitPass && Number.isFinite(Areq) && (Aavail >= Areq) && (E * tCurr >= trShell) && (tnCurr >= trNozzle);
+
+    if (![Areq, Aavail].every(Number.isFinite)) {
+      return { ok: false, error: "Inputs are outside the supported pressure and geometry range." };
+    }
+    var mawpCurrent = openingLimitPass ? solveOpeningMAWP(D, d, tCurr, tnCurr, S, E) : null;
+    var mawpPlainShell = (S * E * tCurr) / (D / 2 + 0.6 * tCurr);
+
+    // Remaining life evaluation
+    // The model uses the recorded shell rate for both components as an illustrative assumption.
+    var rateEstablished = false;
+    var corrosionRate = null;
+    var lifeNozzleMawp = null;
+    var lifePlainShell = null;
+    var statusText = "NOT_ESTABLISHED";
+
+    if (hasPrior) {
+      if (!(Number.isFinite(yearsBetween) && Number.isFinite(tPrev) && yearsBetween > 0 && tPrev >= tCurr)) {
+        return { ok: false, error: "For a two-date rate, years between readings must be positive and prior thickness must be greater than or equal to current thickness." };
+      }
+      rateEstablished = true;
+      corrosionRate = (tPrev - tCurr) / yearsBetween;
+
+      if (!Number.isFinite(corrosionRate)) {
+        return { ok: false, error: "Corrosion rate is outside the calculable range." };
+      }
+      if (!openingLimitPass) {
+        statusText = "OUTSIDE_SCOPE";
+      } else if (corrosionRate === 0) {
+        statusText = "ZERO_RATE";
+        if (!currentPass) lifeNozzleMawp = 0;
+      } else if (!currentPass) {
+        lifeNozzleMawp = 0;
+        lifePlainShell = Math.max(0, (tCurr - requiredThick(P, D / 2, S, E)) / corrosionRate);
+        statusText = "FAILED_NOW";
+      } else {
+        lifePlainShell = Math.max(0, (tCurr - requiredThick(P, D / 2, S, E)) / corrosionRate);
+        // Binary search years t where opening MAWP(t) = P (corroding both shell and nozzle at corrosionRate)
+        var loY = 0;
+        var hiY = Math.min(lifePlainShell, (tnCurr - trNozzle) / corrosionRate);
+        if (hiY < 0) hiY = 0;
+        for (var k = 0; k < 40; k++) {
+          var midY = 0.5 * (loY + hiY);
+          var tFut = tCurr - corrosionRate * midY;
+          var tnFut = tnCurr - corrosionRate * midY;
+          var mFut = solveOpeningMAWP(D, d, tFut, tnFut, S, E);
+          if (mFut >= P) {
+            loY = midY;
+          } else {
+            hiY = midY;
+          }
+        }
+        lifeNozzleMawp = loY;
+        statusText = "ESTABLISHED";
+      }
+    }
+
+    return {
+      ok: true,
+      maxOpening: maxOpening,
+      openingLimitPass: openingLimitPass,
+      trShell: trShell,
+      trNozzle: trNozzle,
+      Areq: Areq,
+      Aavail: Aavail,
+      currentPass: currentPass,
+      mawpCurrent: mawpCurrent,
+      mawpPlainShell: mawpPlainShell,
+      rateEstablished: rateEstablished,
+      corrosionRate: corrosionRate,
+      lifeNozzleMawp: lifeNozzleMawp,
+      lifePlainShell: lifePlainShell,
+      statusText: statusText,
+      dischargeChecked: dischargeChecked,
+      cornerMarked: cornerMarked
+    };
+  }
+  return { evaluateReliefNozzleLife: evaluateReliefNozzleLife, solveOpeningMAWP: solveOpeningMAWP };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+  var MM_PER_IN = 25.4;
+  var PSI_PER_MPA = 145.0377;
+
+  var i18n = {
+    en: {
+      title: "API 510 and API 579-1 Relief Nozzle Remaining Life Calculator",
+      subtitle: "API 579-1 Para. 4.4.3.3, 4.5.1.2, 4.5.2, 2C.3.4, and API 510 Clause 7.1.1.1 Nozzle MAWP Remaining Life Screening.",
+      hInputs: "Process Drum and Relief Nozzle Inputs",
+      sDesign: "Design Conditions and Nozzle Geometry",
+      sRate: "API 510 Clause 7.1.1.1 Two-Date Corrosion Rate",
+      cPrior: "Prior thickness reading exists at the same junction location",
+      sRelief: "Relief Nozzle Loads and Inspection Coverage",
+      cDischarge: "Relief valve discharge reaction load checked",
+      cCorner: "Inside nozzle corner and thin-zone grid marked for Survey 2",
+      go: "Evaluate Current Fitness and Remaining Life",
+      fine: "Defaults match the worked process drum case (D = 1,400 mm, d = 150 mm, P = 2.0 MPa, t_curr = 18.0 mm) with only one survey. Select the prior-reading option to compare the example opening-pressure projection (1.23 yr) against the misleading plain-shell formula (31.1 yr).",
+      hOut: "Fitness and Remaining Life Results",
+      notesTitle: "Why Today's Pass Is Not a Remaining Life",
+      notes: [
+        "<b>API 510 Clause 7.1.1.1:</b> A corrosion rate requires two readings at the same location divided by the years between them. Never borrow a plain-shell rate for a corroded nozzle junction.",
+        "<b>API 579-1 Para. 4.5.2:</b> Step expected metal loss through the opening reinforcement and weld checks until MAWP reaches design pressure. Plain-shell formulas overstate nozzle life.",
+        "<b>API 579-1 Para. 2C.3.4.2:</b> Check relief valve discharge reaction loads every time; area replacement does not cover external nozzle loads."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Screening aid only. Verify against API 579-1 Para. 4.4.3.3, 4.5.2, 2C.3.4, and API 510 Clause 7.1.1.1.",
+      langBtn: "العربية",
+      pass: "PASS", fail: "FAIL", warn: "ACTION REQUIRED",
+      mNow: "Illustrative Pressure-Only Opening Check (Para. 4.4.3.3 and 2C.3.4)",
+      mRate: "API 510 Clause 7.1.1.1 Corrosion Rate Status",
+      mLife: "API 579-1 Para. 4.5.2 Nozzle MAWP Remaining Life",
+      mTrap: "Plain-Shell Formula Comparison (Overstatement Trap)",
+      mLoads: "Relief Discharge Load and Re-Inspection Hold Points",
+      notEst: "NOT ESTABLISHED",
+      notEstMsg: "Only one survey exists at the junction. Report Remaining Life as Not Established, do not borrow a shell rate, and set an early date for Survey 2.",
+      dischargeWarn: "Relief valve discharge reaction load NOT checked yet (Para. 2C.3.4.2 hold point).",
+      dischargeOk: "Relief valve discharge reaction load reviewed.",
+      cornerOk: "Both the inside corner (peak stress) and thin-zone grid are marked for Survey 2.",
+      cornerWarn: "Mark both the inside corner (peak stress) and the thin-zone grid before closing the report."
+    },
+    ar: {
+      title: "حاسبة العمر المتبقي لفوهة صمام الأمان (API 510 و API 579-1)",
+      subtitle: "فحص العمر المتبقي بطريقة MAWP وفق API 579-1 البنود 4.4.3.3 و 4.5.1.2 و 4.5.2 و 2C.3.4 و API 510 البند 7.1.1.1.",
+      hInputs: "مدخلات وعاء التشغيل وفوهة صمام الأمان",
+      sDesign: "ظروف التصميم وأبعاد الفوهة",
+      sRate: "معدل التآكل من تاريخين (API 510 البند 7.1.1.1)",
+      cPrior: "توجد قراءة سماكة سابقة في نفس موضع التقاء الفوهة بالبدن",
+      sRelief: "أحمال صمام الأمان وتغطية التفتيش",
+      cDischarge: "تم فحص قوة رد فعل تفريغ صمام الأمان",
+      cCorner: "تم تعليم الزاوية الداخلية للفوهة وشبكة منطقة التآكل للفحص الثاني",
+      go: "تقييم الصلاحية الحالية والعمر المتبقي",
+      fine: "القيم الافتراضية تطابق حالة الوعاء الموضحة (D = 1400 مم، d = 150 مم، P = 2.0 ميجاباسكال، سماكة حالية 18 مم) بمسح واحد فقط. فعّل خيار القراءة السابقة لمقارنة عمر طريقة MAWP الحقيقي (1.23 سنة) بمعادلة البدن المضللة (31.1 سنة).",
+      hOut: "نتائج الصلاحية والعمر المتبقي",
+      notesTitle: "لماذا لا يعني نجاح اليوم وجود عمر متبقٍ",
+      notes: [
+        "<b>API 510 البند 7.1.1.1:</b> معدل التآكل يتطلب قراءتين في نفس الموضع مقسومتين على السنوات بينهما. لا تستعر معدل تآكل البدن لوصلة فوهة متآكلة.",
+        "<b>API 579-1 البند 4.5.2:</b> اطرح الفقد المتوقع وأعد فحص تقوية الفتحة واللحامات حتى ينخفض MAWP إلى ضغط التصميم. معادلة البدن تبالغ في العمر المتبقي.",
+        "<b>API 579-1 البند 2C.3.4.2:</b> افحص أحمال رد فعل تفريغ صمام الأمان دائماً؛ حساب تقوية الفتحة لا يغطي الأحمال الخارجية."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة فحص مبدئي فقط. راجع جميع الحسابات مقابل API 579-1 و API 510.",
+      langBtn: "English",
+      pass: "ناجح", fail: "راسب", warn: "إجراء مطلوب",
+      mNow: "الصلاحية الحالية: فحص تقوية الفتحة (البند 4.4.3.3 و 2C.3.4)",
+      mRate: "حالة معدل التآكل (API 510 البند 7.1.1.1)",
+      mLife: "العمر المتبقي للفوهة بطريقة MAWP (البند 4.5.2)",
+      mTrap: "مقارنة معادلة البدن العادي (فخ المبالغة)",
+      mLoads: "أحمال تفريغ صمام الأمان ونقاط إعادة الفحص",
+      notEst: "غير محدد",
+      notEstMsg: "يوجد مسح واحد فقط عند الوصلة. سجّل العمر المتبقي كغير محدد، ولا تستعر معدل البدن، وحدد موعداً مبكراً للفحص الثاني.",
+      dischargeWarn: "لم يتم فحص قوة رد فعل تفريغ صمام الأمان بعد (نقطة إيقاف وفق البند 2C.3.4.2).",
+      dischargeOk: "تمت مراجعة أحمال رد فعل تفريغ صمام الأمان.",
+      cornerOk: "تم تعليم كل من الزاوية الداخلية (ذروة الإجهاد) وشبكة المنطقة الرقيقة للفحص الثاني.",
+      cornerWarn: "يجب تعليم الزاوية الداخلية وشبكة المنطقة الرقيقة قبل إغلاق التقرير."
+    }
+  };
+
+  function tr(en, ar) {
+    return state.lang === "ar" ? ar : en;
+  }
+
+  function fieldNumber(value) {
+    return value === "" ? NaN : Number(value);
+  }
+
+  function siInput(id, convert) {
+    var el = document.getElementById(id);
+    var previous = el.unitConversion;
+    if (state.unit === "USC" && previous && previous.to === el.value) {
+      return fieldNumber(previous.from);
+    }
+    return convert(fieldNumber(el.value));
+  }
+
+  function convertField(el, convert) {
+    if (el.value === "") return;
+    var previous = el.unitConversion;
+    var source = el.value;
+    el.value = previous && previous.to === source
+      ? previous.from
+      : String(Number(convert(Number(source)).toPrecision(15)));
+    el.unitConversion = { from: source, to: el.value };
+  }
+
+  function getSiInputs() {
+    var lf = state.unit === "SI" ? 1 : MM_PER_IN;
+    var sf = state.unit === "SI" ? 1 : (1 / PSI_PER_MPA);
+    function v(id) { return fieldNumber(document.getElementById(id).value); }
+    return {
+      D: siInput("D", function (value) { return value * lf; }),
+      d: siInput("d", function (value) { return value * lf; }),
+      P: siInput("P", function (value) { return value * sf; }),
+      S: siInput("S", function (value) { return value * sf; }),
+      tCurr: siInput("tCurr", function (value) { return value * lf; }),
+      tnCurr: siInput("tnCurr", function (value) { return value * lf; }),
+      hasPrior: document.getElementById("hasPrior").checked,
+      tPrev: siInput("tPrev", function (value) { return value * lf; }),
+      yearsBetween: v("yearsBetween"),
+      dischargeChecked: document.getElementById("dischargeChecked").checked,
+      cornerMarked: document.getElementById("cornerMarked").checked
+    };
+  }
+
+  function convertInputs(toUnit) {
+    var lf = toUnit === "USC" ? (1 / MM_PER_IN) : MM_PER_IN;
+    var sf = toUnit === "USC" ? PSI_PER_MPA : (1 / PSI_PER_MPA);
+    ["D", "d", "tCurr", "tnCurr", "tPrev"].forEach(function (id) {
+      var el = document.getElementById(id);
+      convertField(el, function (value) { return value * lf; });
+    });
+    ["P", "S"].forEach(function (id) {
+      var el = document.getElementById(id);
+      convertField(el, function (value) { return value * sf; });
+    });
+  }
+
+  function fmtLen(mm, dec) {
+    if (state.unit === "SI") return mm.toFixed(dec) + " mm";
+    return (mm / MM_PER_IN).toFixed(dec + 1) + " in.";
+  }
+
+  function fmtRate(mmYr) {
+    if (state.unit === "SI") return mmYr.toFixed(3) + " mm/yr";
+    return ((mmYr / MM_PER_IN) * 1000).toFixed(1) + " mpy";
+  }
+
+  function fmtPres(mpa) {
+    if (state.unit === "SI") return mpa.toFixed(2) + " MPa";
+    return (mpa * PSI_PER_MPA).toFixed(1) + " psi";
+  }
+
+  function fmtArea(mm2) {
+    if (state.unit === "SI") return mm2.toFixed(0) + " mm²";
+    return (mm2 / (MM_PER_IN * MM_PER_IN)).toFixed(2) + " in.²";
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    var r = window.ReliefNozzleCalc.evaluateReliefNozzleLife(getSiInputs());
+    var out = document.getElementById("out");
+    if (!r.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + t.fail + '</span> ' + tr(r.error, 'تحقق من القيم المدخلة والحدود المسموح بها.') + '</div>';
+      return;
+    }
+
+    var nowBadge = (r.currentPass && r.openingLimitPass) ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var rateBadge = r.rateEstablished ? '<span class="pill ok">' + fmtRate(r.corrosionRate) + '</span>' : '<span class="pill warn">' + t.notEst + '</span>';
+    var lifeBadge = r.lifeNozzleMawp === null ? '<span class="pill warn">' + t.notEst + '</span>' : '<span class="pill warn">' + r.lifeNozzleMawp.toFixed(2) + ' yr</span>';
+    var loadBadge = (r.dischargeChecked && r.cornerMarked) ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill warn">' + t.warn + '</span>';
+
+    var lifeBody = "";
+    var trapBody = "";
+    if (r.lifeNozzleMawp === null) {
+      lifeBody = '<div><b>' + t.notEst + '</b></div><div class="fine">' + (r.statusText === 'ZERO_RATE' ? tr('Equal readings do not establish a future rate.', 'تساوي القراءتين لا يحدد معدل التآكل المستقبلي.') : (r.statusText === 'OUTSIDE_SCOPE' ? tr('Opening exceeds the method limit.', 'تتجاوز الفتحة حد الطريقة.') : t.notEstMsg)) + '</div>';
+      trapBody = '<div class="fine">' + tr("Enable the two-date prior reading option to compare Nozzle MAWP life against the plain-shell formula.", "أدخل القياس السابق للمقارنة بين تقديري الفوهة والغلاف.") + '</div>';
+    } else {
+      var nozStr = isFinite(r.lifeNozzleMawp) ? r.lifeNozzleMawp.toFixed(2) + " yr" : "" + tr("No measurable loss", "لا يوجد فقد قابل للقياس") + "";
+      var shlStr = r.lifePlainShell !== null ? r.lifePlainShell.toFixed(1) + " yr" : "" + tr("No measurable loss", "لا يوجد فقد قابل للقياس") + "";
+      lifeBody = '<div><b>' + nozStr + '</b> <span class="fine">(' + tr("illustration using the same loss rate for shell and nozzle, at design pressure", "مثال بمعدل فقد واحد للغلاف والفوهة عند ضغط التصميم") + ')</span></div>';
+      trapBody = '<div><b>' + shlStr + '</b> <span class="fine">' + tr("from plain-shell", "بمعادلة الغلاف") + ' (t - t<sub>r</sub>) / CR vs. ' + nozStr + ' ' + tr("from opening MAWP", "بطريقة ضغط التشغيل الأقصى للفتحة") + '</span></div>';
+    }
+
+    out.innerHTML =
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mNow + '</span>' + nowBadge + '</div>' +
+        '<div><b>Opening MAWP = ' + (r.mawpCurrent === null ? t.notEst : fmtPres(r.mawpCurrent)) + '</b> <span class="fine">(' + tr("plain shell MAWP", "ضغط التشغيل الأقصى للغلاف فقط") + ' = ' + fmtPres(r.mawpPlainShell) + ')</span></div>' +
+        '<table class="mini">' +
+          '<tr><th>' + tr("Available vs. Required Area", "المساحة المتاحة مقابل المطلوبة") + '</th><td>' + fmtArea(r.Aavail) + ' vs. ' + fmtArea(r.Areq) + '</td></tr>' +
+          '<tr><th>' + tr("Plain-Shell t", "سماكة الغلاف المطلوبة t") + '<sub>r</sub> ' + tr("and opening limit", "وحد الفتحة") + '</th><td>' + fmtLen(r.trShell, 2) + ' | d ≤ ' + fmtLen(r.maxOpening, 1) + '</td></tr>' +
+        '</table>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mRate + '</span>' + rateBadge + '</div>' +
+        '<div class="fine">' + (r.rateEstablished ? ('' + tr("Measured two-date junction rate: ", "المعدل المقاس عند الوصلة بين تاريخين: ") + fmtRate(r.corrosionRate)) : t.notEstMsg) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mLife + '</span>' + lifeBadge + '</div>' +
+        lifeBody +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mTrap + '</span><span class="pill warn">' + tr("INFO", "معلومة") + '</span></div>' +
+        trapBody +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mLoads + '</span>' + loadBadge + '</div>' +
+        '<div class="fine">' + (r.dischargeChecked ? t.dischargeOk : t.dischargeWarn) + '<br>' + (r.cornerMarked ? t.cornerOk : t.cornerWarn) + '</div>' +
+      '</div>';
+  }
+
+  function applyLang() {
+    var t = i18n[state.lang];
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    ["title", "subtitle", "hInputs", "sDesign", "sRate", "cPrior", "sRelief", "cDischarge", "cCorner", "go", "fine", "hOut", "notesTitle", "footLeft", "footRight", "langBtn"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    render();
+  }
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+    this.textContent = next === "SI" ? "SI (mm, MPa)" : "USC (in., psi)";
+    document.querySelectorAll(".uLen").forEach(function (el) { el.textContent = next === "SI" ? "mm" : "in."; });
+    document.querySelectorAll(".uStr").forEach(function (el) { el.textContent = next === "SI" ? "MPa" : "psi"; });
+    render();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input, select").forEach(function (el) { el.addEventListener("change", render); });
+  applyLang();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASME VIII-1 Forming Strain and Insert Plate Heat Treatment Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.28rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.15rem; color: var(--navy); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  table.mini { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+  table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  html[dir="rtl"] .mini :is(th, td) { text-align: start; }
+  input[type="number"] { direction: ltr; text-align: start; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">ASME VIII-1 Forming Strain and Insert Plate Heat Treatment Calculator</h1>
+      <p id="subtitle">ASME VIII-1 (2025) Table UG-79-1, Para. UCS-79(d), Para. UCS-79(f), Table UCS-56-1, and ASME PCC-2 (2022) Para. 201-3.4.</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (mm, °C)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Plate Geometry and Forming Conditions</h3>
+    <div class="subhead" id="sGeom">Drum and Plate Geometry (P-No. 1 Group 1 and 2)</div>
+    <div class="grid2">
+      <div><label id="lFormType">Curvature type (Table UG-79-1)</label>
+        <select id="formType">
+          <option value="cylinder" id="optCyl">Single curvature (cylinder) (Factor 50)</option>
+          <option value="double" id="optDbl">Double curvature (head) (Factor 75)</option>
+        </select>
+      </div>
+      <div><label id="lOrigType">Starting plate state</label>
+        <select id="origType">
+          <option value="flat" id="optFlat">Flat plate (R_o = infinity)</option>
+          <option value="curved" id="optCurved">Pre-curved plate (specify R_o)</option>
+        </select>
+      </div>
+      <div><label id="lID">Inside diameter ID (<span class="uLen">mm</span>)</label><input id="ID" type="number" step="any" value="500"></div>
+      <div><label id="lT">Plate thickness before forming t (<span class="uLen">mm</span>)</label><input id="tPlate" type="number" step="any" value="32"></div>
+      <div><label id="lTalt">Comparison plate thickness (<span class="uLen">mm</span>)</label><input id="tAlt" type="number" step="any" value="25"></div>
+      <div><label for="finalRadius" id="lRadius"></label><input id="finalRadius" type="number" step="any"></div>
+          <div><label for="finalRadiusAlt" id="lRadiusAlt"></label><input id="finalRadiusAlt" type="number" step="any"></div>
+          <div><label for="weldThickness" id="lWeld"></label><input id="weldThickness" type="number" step="any"></div>
+          <div><label id="lRo">Original centreline radius R<sub>o</sub> (<span class="uLen">mm</span>, if curved)</label><input id="Ro" type="number" step="any" value="1000" disabled></div>
+    </div>
+
+    <div class="subhead" id="sTriggers">UCS-79(d) Trigger Checks Above 5% Strain</div>
+    <div class="grid2">
+      <div><label id="lLethal">Lethal service?</label>
+        <select id="lethal">
+          <option value="no" id="optLethalNo">No</option>
+          <option value="yes" id="optLethalYes">Yes</option>
+        </select>
+      </div>
+      <div><label id="lImpact">Impact test required or not exempt?</label>
+        <select id="impactReq">
+          <option value="no" id="optImpactNo">No (Exempt)</option>
+          <option value="yes" id="optImpactYes">Yes (Required)</option>
+        </select>
+      </div>
+      <div><label id="lThin">Forming thickness reduction (%)</label><input id="thinningPct" type="number" step="any" min="0" max="99.999" value="0"></div>
+      <div><label id="lTemp">Forming temperature (<span class="uTemp">°C</span>)</label><input id="formingTemp" type="number" step="any" value="25"></div>
+    </div>
+
+    <button class="go" id="go" type="button">Calculate Forming Strain and PWHT Verdict</button>
+    <p class="fine" id="fine" style="margin-top:10px;">Defaults match the condensate drum insert plate case: 500 mm ID drum, 32 mm substitute plate (6.0% strain, triggers UCS-79(d) heat treatment while a 32 mm weld may qualify for exemption) compared against 25 mm plate (4.8% strain).</p>
+  </section>
+
+  <section>
+    <h3 id="hOut">Forming Strain and Heat Treatment Results</h3>
+    <div id="out" class="fine">Calculating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Pre-Rolling and Fit-Up Hold Points</strong>
+      <ul id="notesList">
+        <li><b>Separate the two heat treatments:</b> Weld PWHT (Table UCS-56-1, for P-No. 1) does not waive forming heat treatment (Para. UCS-79(d)).</li>
+        <li><b>Subcontracted forming certificate (Para. UCS-79(f)):</b> Hold fit-up until the forming shop certificate states whether UCS-79 heat treatment was performed.</li>
+        <li><b>Warm forming trap:</b> Heating plate to 120 to 480 °C (250 to 900 °F) to ease rolling triggers mandatory heat treatment above 5% strain.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Screening aid only. Verify all requirements against ASME VIII-1 (2025) and ASME PCC-2 (2022).</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.FormingStrainCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  function readNumber(value) {
+    return typeof value === "number" || (typeof value === "string" && value.trim() !== "") ? Number(value) : NaN;
+  }
+
+  function calcStrainPct(ID, t, isDouble, isFlat, Ro, finalRadius) {
+    var Rf = finalRadius ?? (ID / 2 + t / 2);
+    var factor = isDouble ? 75 : 50;
+    var bracket = isFlat ? 1.0 : (1.0 - Rf / Ro);
+    return { Rf: Rf, strainPct: (factor * t / Rf) * Math.abs(bracket) };
+  }
+
+  function evaluateFormingStrain(inp) {
+    if (!inp || typeof inp !== "object") {
+      return { ok: false, error: "Input values are required." };
+    }
+    var ID = readNumber(inp.ID);
+    var t = readNumber(inp.t);
+    var tAlt = inp.tAlt !== undefined && inp.tAlt !== null && inp.tAlt !== "" ? readNumber(inp.tAlt) : null;
+    var isDouble = inp.formType === "double";
+    var isFlat = inp.origType !== "curved";
+    var finalRadius = inp.finalRadius == null || inp.finalRadius === "" ? null : readNumber(inp.finalRadius);
+    var finalRadiusAlt = inp.finalRadiusAlt == null || inp.finalRadiusAlt === "" ? null : readNumber(inp.finalRadiusAlt);
+    var Ro = isFlat ? Infinity : readNumber(inp.Ro);
+    var lethal = Boolean(inp.lethal);
+    var impactReq = Boolean(inp.impactReq);
+    var thinningPct = readNumber(inp.thinningPct ?? 0);
+    var weldThickness = readNumber(inp.weldThickness ?? t);
+    var formingTempC = readNumber(inp.formingTempC !== undefined ? inp.formingTempC : 25);
+
+    if (![ID, t, thinningPct, formingTempC].every(Number.isFinite)) {
+      return { ok: false, error: "Enter finite numeric values in the required fields." };
+    }
+    if (!(ID > 0 && t > 0)) {
+      return { ok: false, error: "Inside diameter ID and plate thickness t must be positive numbers." };
+    }
+    if (!isFlat && !(Number.isFinite(Ro) && Ro > 0)) {
+      return { ok: false, error: "Original centreline radius R_o must be positive for pre-curved plate." };
+    }
+    if (tAlt !== null && !(Number.isFinite(tAlt) && tAlt > 0)) {
+      return { ok: false, error: "Comparison plate thickness must be positive." };
+    }
+    if (!(Number.isFinite(weldThickness) && weldThickness > 0)) {
+      return { ok: false, error: "Nominal weld thickness must be positive." };
+    }
+    if (thinningPct < 0 || thinningPct >= 100) {
+      return { ok: false, error: "Forming thinning percentage must be between 0 and 100." };
+    }
+
+    if ((finalRadius !== null || isDouble) && !(Number.isFinite(finalRadius) && finalRadius > 0)) {
+      return { ok: false, error: "Enter the actual final mean radius for double curvature or a valid optional radius for a cylinder." };
+    }
+    if (tAlt !== null && (finalRadiusAlt !== null || isDouble) &&
+        !(Number.isFinite(finalRadiusAlt) && finalRadiusAlt > 0)) {
+      return { ok: false, error: "Enter a valid final mean radius for the comparison plate." };
+    }
+    var primary = calcStrainPct(ID, t, isDouble, isFlat, Ro, finalRadius);
+    var strainPct = primary.strainPct;
+    var Rf = primary.Rf;
+
+    var altResult = null;
+    if (tAlt !== null && tAlt > 0) {
+      var altCalc = calcStrainPct(ID, tAlt, isDouble, isFlat, Ro, finalRadiusAlt);
+      altResult = { t: tAlt, Rf: altCalc.Rf, strainPct: altCalc.strainPct };
+    }
+
+    var exceeds40 = strainPct > 40.0;
+    var exceeds5 = strainPct > 5.0;
+
+    // Five UCS-79(d) triggers for P-No. 1 Group 1 and 2 when strain > 5%
+    var thickOver16 = t > 16.0;
+    var thinningOver10 = thinningPct > 10.0;
+    var warmForming = formingTempC >= 120.0 && formingTempC <= 480.0;
+    var anyTrigger = thickOver16 || lethal || impactReq || thinningOver10 || warmForming;
+
+    var formingPwhtRequired = exceeds40 || (exceeds5 && anyTrigger);
+
+    // Weld PWHT threshold per Table UCS-56-1 for P-No. 1
+    var weldPwhtThresholdMm = 38.0;
+    var weldPwhtRequired = weldThickness > weldPwhtThresholdMm;
+    var weldPreheatCheck = weldThickness > 32 && !weldPwhtRequired;
+
+    // Heat treatment hold (Table UCS-56-1 / UCS-79)
+    var holdTempC = 595.0;
+    var holdTempF = 1100.0;
+    var holdTimeHr = t <= 50 ? Math.max(0.25, t / 25) : 2 + 0.25 * (t - 50) / 25;
+
+    // ASME PCC-2 (2022) Para. 201-3.4 corner radius
+    var pcc2CornerRadiusMm = t > 25 ? 150 : (t >= 13 ? 75 : null);
+
+    return {
+      ok: true,
+      ID: ID,
+      t: t,
+      Rf: Rf,
+      factor: isDouble ? 75 : 50,
+      strainPct: strainPct,
+      altResult: altResult,
+      exceeds40: exceeds40,
+      exceeds5: exceeds5,
+      triggers: {
+        thickOver16: thickOver16,
+        lethal: lethal,
+        impactReq: impactReq,
+        thinningOver10: thinningOver10,
+        warmForming: warmForming
+      },
+      anyTrigger: anyTrigger,
+      formingPwhtRequired: formingPwhtRequired,
+      weldPwhtThresholdMm: weldPwhtThresholdMm,
+      weldPwhtRequired: weldPwhtRequired,
+      weldPreheatCheck: weldPreheatCheck,
+      holdTempC: holdTempC,
+      holdTempF: holdTempF,
+      holdTimeHr: holdTimeHr,
+      pcc2CornerRadiusMm: pcc2CornerRadiusMm
+    };
+  }
+
+  return { evaluateFormingStrain: evaluateFormingStrain, calcStrainPct: calcStrainPct };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+  var MM_PER_IN = 25.4;
+  var convertedInputs = new Map();
+
+  function inputNumber(id) {
+    var value = document.getElementById(id).value;
+    return value.trim() === "" ? NaN : Number(value);
+  }
+
+  function readMetric(id, toMetric) {
+    var value = document.getElementById(id).value;
+    var entry = convertedInputs.get(id);
+    return entry && entry.displayed === value ? entry.metric : toMetric(inputNumber(id));
+  }
+
+  function readLength(id) {
+    return readMetric(id, function (value) {
+      return state.unit === "SI" ? value : value * MM_PER_IN;
+    });
+  }
+
+  function convertInput(id, toUnit, toMetric, fromMetric) {
+    var el = document.getElementById(id);
+    if (el.value === "") {
+      convertedInputs.delete(id);
+      return;
+    }
+    var metric = readMetric(id, toMetric);
+    var display = toUnit === "SI" ? metric : fromMetric(metric);
+    if (!Number.isFinite(display)) return;
+    el.value = String(Number(display.toPrecision(15)));
+    convertedInputs.set(id, { displayed: el.value, metric: metric });
+  }
+
+  var i18n = {
+    en: {
+      radiusAltInput: "Comparison final mean radius (required for double curvature)",
+      radiusInput: "Final mean radius (required for double curvature)",
+      errorLabel: "ERROR",
+      noForm: "The strain and entered conditions do not trigger UCS-79(d).",
+      factorLabel: "Factor",
+      cornerNote: "PCC-2 recommends at least 75 mm for 13 to 25 mm plate and 150 mm above 25 mm. Thinner inserts may have smaller rounded corners.",
+      thinCorner: "CHECK DETAIL",
+      preheatNote: "Over 32 through 38 mm: verify 95 °C minimum welding preheat or the Table UCS-56-1 SA-841 exception. Check service requirements separately.",
+      conditional: "SERVICE CHECK",
+      preheat: "VERIFY PREHEAT",
+      weldInput: "Nominal weld thickness (blank assumes plate thickness)",
+      title: "ASME VIII-1 Forming Strain and Insert Plate Heat Treatment Calculator",
+      subtitle: "ASME VIII-1 (2025) Table UG-79-1, Para. UCS-79(d), Para. UCS-79(f), Table UCS-56-1, and ASME PCC-2 (2022) Para. 201-3.4.",
+      hInputs: "Plate Geometry and Forming Conditions",
+      sGeom: "Drum and Plate Geometry (P-No. 1 Group 1 and 2)",
+      sTriggers: "UCS-79(d) Trigger Checks Above 5% Strain",
+      lFormType: "Curvature type (Table UG-79-1)",
+      optCyl: "Single curvature (cylinder) (Factor 50)",
+      optDbl: "Double curvature (head) (Factor 75)",
+      lOrigType: "Starting plate state",
+      optFlat: "Flat plate (R_o = infinity)",
+      optCurved: "Pre-curved plate (specify R_o)",
+      lLethal: "Lethal service?",
+      optLethalNo: "No", optLethalYes: "Yes",
+      lImpact: "Impact test required or not exempt?",
+      optImpactNo: "No (Exempt)", optImpactYes: "Yes (Required)",
+      lThin: "Forming thickness reduction (%)",
+      go: "Calculate Forming Strain and PWHT Verdict",
+      fine: "Defaults match the condensate drum insert plate case: 500 mm ID drum, 32 mm substitute plate (6.0% strain, triggers UCS-79(d) heat treatment while a 32 mm weld may qualify for exemption) compared against 25 mm plate (4.8% strain).",
+      hOut: "Forming Strain and Heat Treatment Results",
+      notesTitle: "Pre-Rolling and Fit-Up Hold Points",
+      notes: [
+        "<b>Separate the two heat treatments:</b> Weld PWHT (Table UCS-56-1, for P-No. 1) does not waive forming heat treatment (Para. UCS-79(d)).",
+        "<b>Subcontracted forming certificate (Para. UCS-79(f)):</b> Hold fit-up until the forming shop certificate states whether UCS-79 heat treatment was performed.",
+        "<b>Warm forming trap:</b> Heating plate to 120 to 480 °C (250 to 900 °F) to ease rolling triggers mandatory heat treatment above 5% strain."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Screening aid only. Verify all requirements against ASME VIII-1 (2025) and ASME PCC-2 (2022).",
+      langBtn: "العربية",
+      req: "REQUIRED", exempt: "EXEMPT", notReq: "NOT REQUIRED", warn: "TRAP ALERT",
+      mStrain: "Table UG-79-1 Calculated Forming Strain",
+      mFormHt: "Para. UCS-79(d) Forming Heat Treatment",
+      mWeldHt: "Table UCS-56-1 Weld PWHT (P-No. 1)",
+      mPcc2: "ASME PCC-2 (2022) Para. 201-3.4 Corner Radius",
+      mComp: "Comparison Plate Check",
+      tLabels: {
+        thickOver16: "Plate t > 16 mm (5/8 in.)",
+        lethal: "Lethal service",
+        impactReq: "Impact test required",
+        thinningOver10: "Thinning > 10%",
+        warmForming: "Formed at 120 to 480 °C (250 to 900 °F)"
+      },
+      yes: "ACTIVE", no: "Clear",
+      holdDesc: "Minimum soak at",
+      weldExemptNote: "Through 32 mm (1 1/4 in.), check applicable service and joint requirements before claiming an exemption.",
+      weldReqNote: "Nominal thickness &gt; 38 mm (1 1/2 in.): weld PWHT required unless a post-construction code accepts an alternative.",
+      trapMsg: "The rolled plate requires UCS-79 heat treatment even if the weld qualifies for exemption."
+    },
+    ar: {
+      radiusAltInput: "نصف القطر المتوسط النهائي للوح المقارن (مطلوب للتقوس المزدوج)",
+      radiusInput: "نصف القطر المتوسط النهائي (مطلوب للتقوس المزدوج)",
+      errorLabel: "خطأ",
+      noForm: "الانفعال وظروف التشكيل المدخلة لا تستوجب المعالجة وفق UCS-79(d).",
+      factorLabel: "المعامل",
+      cornerNote: "يوصي PCC-2 بنصف قطر 75 مم على الأقل لسماكة 13 إلى 25 مم و150 مم فوق 25 مم. يمكن استخدام نصف قطر أصغر للألواح الأرق.",
+      thinCorner: "تحقق من التفصيلة",
+      preheatNote: "فوق 32 ووفق شروط الجدول: تحقق من التسخين المسبق عند 95 °م على الأقل أو استثناء SA-841 في الجدول UCS-56-1. تحقق من متطلبات الخدمة أيضاً.",
+      conditional: "تحقق من شروط الخدمة",
+      preheat: "تحقق من التسخين المسبق",
+      weldInput: "سماكة اللحام الاسمية (إذا تركت فارغة تستخدم سماكة اللوح)",
+      title: "حاسبة انفعال التشكيل والمعالجة الحرارية للوح الإحلال (ASME VIII-1)",
+      subtitle: "ASME VIII-1 (2025) الجدول UG-79-1، البند UCS-79(d)، البند UCS-79(f)، الجدول UCS-56-1، و ASME PCC-2 (2022) البند 201-3.4.",
+      hInputs: "أبعاد اللوح وظروف التشكيل والدرفلة",
+      sGeom: "أبعاد الوعاء واللوح (فولاذ P-No. 1 المجموعة 1 و 2)",
+      sTriggers: "فحص شروط الإلزام الخمسة فوق انفعال 5% (UCS-79(d))",
+      lFormType: "نوع التقوس (الجدول UG-79-1)",
+      optCyl: "تقوس أحادي لأسطوانة (معامل 50)",
+      optDbl: "تقوس مزدوج لرأس وعاء (معامل 75)",
+      lOrigType: "حالة اللوح قبل التشكيل",
+      optFlat: "لوح مسطح (R_o = ما لا نهاية)",
+      optCurved: "لوح مقوس مسبقا (حدد R_o)",
+      lLethal: "هل الخدمة سامة (Lethal Service)؟",
+      optLethalNo: "لا", optLethalYes: "نعم",
+      lImpact: "هل اختبار الصدم مطلوب أو غير معفى؟",
+      optImpactNo: "لا (معفى)", optImpactYes: "نعم (مطلوب)",
+      lThin: "نسبة الترقق أثناء التشكيل (%)",
+      go: "حساب انفعال التشكيل وقرار المعالجة الحرارية",
+      fine: "القيم الافتراضية تطابق حالة لوح الإحلال: وعاء بقطر داخلي 500 مم ولوح بديل بسماكة 32 مم (انفعال 6.0% يوجب معالجة التشكيل مع احتمال إعفاء اللحام) مقارنة بلوح 25 مم (4.8%).",
+      hOut: "نتائج انفعال التشكيل والمعالجة الحرارية",
+      notesTitle: "نقاط التوقف قبل الدرفلة والتجميع",
+      notes: [
+        "<b>افصل بين المعالجتين الحراريتين:</b> إعفاء اللحام من PWHT (الجدول UCS-56-1 وفق شروط الجدول) لا يعفي اللوح المدرفل من معالجة التشكيل (UCS-79(d)).",
+        "<b>شهادة ورشة التشكيل (UCS-79(f)):</b> أوقف التجميع حتى تتحقق من سطر المعالجة الحرارية على شهادة الورشة.",
+        "<b>فخ التسخين لتسهيل الدرفلة:</b> تشكيل اللوح بين 120 و 480 °C يوجب المعالجة الحرارية فورا إذا تجاوز الانفعال 5%."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة فحص مبدئي فقط. راجع جميع المتطلبات مقابل ASME VIII-1 (2025) و ASME PCC-2 (2022).",
+      langBtn: "English",
+      req: "مطلوبة", exempt: "معفى", notReq: "غير مطلوبة", warn: "تنبيه فخ ميداني",
+      mStrain: "نسبة انفعال التشكيل المحسوبة (UG-79-1)",
+      mFormHt: "المعالجة الحرارية للتشكيل (UCS-79(d))",
+      mWeldHt: "المعالجة الحرارية للحام (Table UCS-56-1)",
+      mPcc2: "نصف قطر أركان لوح الإحلال (PCC-2 Para. 201-3.4)",
+      mComp: "مقارنة مع اللوح البديل الآخر",
+      tLabels: {
+        thickOver16: "سماكة اللوح > 16 مم (5/8 بوصة)",
+        lethal: "خدمة سامة (Lethal)",
+        impactReq: "اختبار الصدم مطلوب",
+        thinningOver10: "ترقق التشكيل > 10%",
+        warmForming: "التشكيل بين 120 و 480 °C"
+      },
+      yes: "مفعل", no: "غير مفعل",
+      holdDesc: "الحد الأدنى للتثبيت عند",
+      weldExemptNote: "حتى 32 مم، تحقق من متطلبات الخدمة والوصلة قبل اعتماد الإعفاء.",
+      weldReqNote: "السماكة الاسمية > 38 مم (1.5 بوصة): معالجة اللحام مطلوبة ما لم يقبل كود ما بعد الإنشاء بديلا.",
+      trapMsg: "اللوح المدرفل يتطلب المعالجة وفق UCS-79 حتى لو انطبق الإعفاء على اللحام."
+    }
+  };
+
+  function getSiInputs() {
+    var tempC = readMetric("formingTemp", function (value) {
+      return state.unit === "SI" ? value : (value - 32) * 5 / 9;
+    });
+    return {
+      ID: readLength("ID"),
+      t: readLength("tPlate"),
+      tAlt: document.getElementById("tAlt").value !== "" ? readLength("tAlt") : null,
+      finalRadius: document.getElementById("finalRadius").value === "" ? undefined : readLength("finalRadius"),
+      finalRadiusAlt: document.getElementById("finalRadiusAlt").value === "" ? undefined : readLength("finalRadiusAlt"),
+      formType: document.getElementById("formType").value,
+      origType: document.getElementById("origType").value,
+      Ro: readLength("Ro"),
+      lethal: document.getElementById("lethal").value === "yes",
+      impactReq: document.getElementById("impactReq").value === "yes",
+      thinningPct: inputNumber("thinningPct"),
+      weldThickness: document.getElementById("weldThickness").value === "" ? undefined : readLength("weldThickness"),
+      formingTempC: tempC
+    };
+  }
+
+  function convertInputs(toUnit) {
+    ["ID", "tPlate", "tAlt", "Ro", "weldThickness", "finalRadius", "finalRadiusAlt"].forEach(function (id) {
+      convertInput(id, toUnit,
+        function (value) { return state.unit === "SI" ? value : value * MM_PER_IN; },
+        function (value) { return value / MM_PER_IN; });
+    });
+    convertInput("formingTemp", toUnit,
+      function (value) { return state.unit === "SI" ? value : (value - 32) * 5 / 9; },
+      function (value) { return value * 9 / 5 + 32; });
+  }
+
+  function fmtLen(mm, dec) {
+    if (state.unit === "SI") return mm.toFixed(dec) + " mm";
+    return (mm / MM_PER_IN).toFixed(dec + 1) + " in.";
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    var r = window.FormingStrainCalc.evaluateFormingStrain(getSiInputs());
+    var out = document.getElementById("out");
+    if (!r.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + t.errorLabel + '</span> ' + (state.lang === "ar" ? 'راجع القيم المدخلة وتأكد من اكتمال الحقول المطلوبة وصحة الأبعاد والحدود.' : r.error) + '</div>';
+      return;
+    }
+
+    var formBadge = r.formingPwhtRequired ? '<span class="pill bad">' + t.req + '</span>' : '<span class="pill ok">' + t.notReq + '</span>';
+    var weldBadge = r.weldPwhtRequired ? '<span class="pill bad">' + t.req + '</span>' : '<span class="pill warn">' + (r.weldPreheatCheck ? t.preheat : t.conditional) + '</span>';
+    var strainBadge = r.exceeds40 ? '<span class="pill bad">&gt; 40%</span>' : (r.exceeds5 ? '<span class="pill warn">&gt; 5%</span>' : '<span class="pill ok">≤ 5%</span>');
+
+    var trigRows = Object.keys(r.triggers).map(function (k) {
+      var active = r.triggers[k];
+      return '<tr><th>' + t.tLabels[k] + '</th><td><span class="pill ' + (active ? 'bad' : 'ok') + '">' + (active ? t.yes : t.no) + '</span></td></tr>';
+    }).join("");
+
+    var trapHtml = (r.formingPwhtRequired && !r.weldPwhtRequired && !r.weldPreheatCheck)
+      ? '<div class="metric" style="background:#fef2f2;border-color:#fca5a5;"><div class="metric-top"><b style="color:#991b1b;font-size:0.95rem;">' + t.trapMsg + '</b><span class="pill bad">' + t.warn + '</span></div></div>'
+      : '';
+
+    var compHtml = '';
+    if (r.altResult) {
+      var altExceeds5 = r.altResult.strainPct > 5.0;
+      compHtml =
+        '<div class="metric">' +
+          '<div class="metric-top"><span>' + t.mComp + ' (' + fmtLen(r.altResult.t, 1) + ')</span><span class="pill ' + (altExceeds5 ? 'warn' : 'ok') + '">' + r.altResult.strainPct.toFixed(2) + '%</span></div>' +
+          '<div class="fine">R<sub>f</sub> = ' + fmtLen(r.altResult.Rf, 1) + ' | ' + (altExceeds5 ? '&gt; 5% threshold' : '≤ 5%') + '</div>' +
+        '</div>';
+    }
+
+    out.innerHTML =
+      trapHtml +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mStrain + '</span>' + strainBadge + '</div>' +
+        '<div><b>' + r.strainPct.toFixed(2) + '%</b> <span class="fine">(R<sub>f</sub> = ' + fmtLen(r.Rf, 1) + ', ' + t.factorLabel + ' = ' + r.factor + ')</span></div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mFormHt + '</span>' + formBadge + '</div>' +
+        (r.formingPwhtRequired
+          ? '<div class="fine" style="margin-top:4px;color:#991b1b;font-weight:600;">' + t.holdDesc + ' ' + (state.unit === "SI" ? r.holdTempC + ' °C' : r.holdTempF + ' °F') + ' (' + r.holdTimeHr.toFixed(2) + ' hr for ' + fmtLen(r.t, 1) + ')</div>'
+          : '<div class="fine" style="margin-top:4px;">' + t.noForm + '</div>') +
+        '<table class="mini">' + trigRows + '</table>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mWeldHt + '</span>' + weldBadge + '</div>' +
+        '<div class="fine">' + (r.weldPwhtRequired ? t.weldReqNote : (r.weldPreheatCheck ? t.preheatNote : t.weldExemptNote)) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mPcc2 + '</span><span class="pill ok">' + (r.pcc2CornerRadiusMm === null ? t.thinCorner : "R ≥ " + fmtLen(r.pcc2CornerRadiusMm, 0)) + '</span></div>' +
+        '<div class="fine">' + t.cornerNote + '</div>' +
+      '</div>' +
+      compHtml;
+  }
+
+  function applyLang() {
+    var t = i18n[state.lang];
+    document.documentElement.lang = state.lang;
+    var radiusUnit = state.unit === "SI" ? "mm" : "in.";
+    document.getElementById("lRadius").textContent = t.radiusInput + " (" + radiusUnit + ")";
+    document.getElementById("lRadiusAlt").textContent = t.radiusAltInput + " (" + radiusUnit + ")";
+    document.getElementById("lWeld").textContent = t.weldInput + " (" + (state.unit === "SI" ? "mm" : "in.") + ")";
+    document.title = t.title;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    [
+      "title", "subtitle", "hInputs", "sGeom", "sTriggers",
+      "lFormType", "optCyl", "optDbl", "lOrigType", "optFlat", "optCurved",
+      "lLethal", "optLethalNo", "optLethalYes", "lImpact", "optImpactNo", "optImpactYes",
+      "lThin", "go", "fine", "hOut", "notesTitle", "footLeft", "footRight", "langBtn"
+    ].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    var uL = state.unit === "SI" ? "mm" : "in.";
+    var uT = state.unit === "SI" ? "°C" : "°F";
+    if (state.lang === "ar") {
+      document.getElementById("lID").innerHTML = 'القطر الداخلي ID (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lT").innerHTML = 'سماكة اللوح قبل التشكيل t (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lTalt").innerHTML = 'سماكة لوح المقارنة (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lRo").innerHTML = 'نصف القطر الأصلي R<sub>o</sub> (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lTemp").innerHTML = 'درجة حرارة التشكيل (<span class="uTemp">' + uT + '</span>)';
+    } else {
+      document.getElementById("lID").innerHTML = 'Inside diameter ID (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lT").innerHTML = 'Plate thickness before forming t (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lTalt").innerHTML = 'Comparison plate thickness (<span class="uLen">' + uL + '</span>)';
+      document.getElementById("lRo").innerHTML = 'Original centreline radius R<sub>o</sub> (<span class="uLen">' + uL + '</span>, if curved)';
+      document.getElementById("lTemp").innerHTML = 'Forming temperature (<span class="uTemp">' + uT + '</span>)';
+    }
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    render();
+  }
+
+  document.getElementById("origType").addEventListener("change", function () {
+    document.getElementById("Ro").disabled = this.value !== "curved";
+    render();
+  });
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+    this.textContent = next === "SI" ? "SI (mm, °C)" : "USC (in., °F)";
+    applyLang();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input, select").forEach(function (el) { el.addEventListener("change", render); });
+  applyLang();
+}
+</script>
+</body>
+</html>

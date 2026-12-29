@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API 579-1 Part 5 Groove Flaw Screening Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.28rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.78rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.12rem; color: var(--navy); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  table.mini { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+  table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  html[dir="rtl"] .mini :is(th, td) { text-align: start; }
+  input[type="number"] { direction: ltr; text-align: start; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">API 579-1 Part 5 Groove Flaw Screening Calculator</h1>
+      <p id="subtitle">API 579-1/ASME FFS-1 (2021) Para. 5.3.4.3, Figure 4.11 Interaction Box, Para. 5.4.2.2 Level 1 Limits, and Directional Check.</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (mm)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Drum Shell, Groove Geometry, and Interaction Inputs</h3>
+
+    <div class="subhead" id="sShell">Vessel Shell and Wall Inputs</div>
+    <div class="grid2">
+      <div><label id="lD">Corrected inside diameter D (<span class="uLen">mm</span>)</label><input id="D" type="number" step="any" value="1500"></div>
+      <div><label id="lTc">Future corroded wall t<sub>c</sub> (<span class="uLen">mm</span>)</label><input id="tc" type="number" step="any" value="40.0"></div>
+      <div><label id="lTmm">Lowest wall at groove t<sub>mm</sub> (<span class="uLen">mm</span>)</label><input id="tmm" type="number" step="any" value="35.0"></div>
+      <div><label id="lFCA">Future corrosion at groove FCA<sub>l</sub> (<span class="uLen">mm</span>)</label><input id="fca" type="number" step="any" value="1.0"></div>
+      <div><label id="lRadius">Measured root radius r (<span class="uLen">mm</span>)</label><input id="radius" type="number" step="any" value="4.0"></div>
+      <div><label id="lLmsd">Distance to discontinuity L<sub>msd</sub> (<span class="uLen">mm</span>)</label><input id="Lmsd" type="number" step="any" value="520"></div>
+    </div>
+
+    <div class="subhead" id="sInteract">Figure 4.11 Interaction Box (Groove 1 and Groove 2)</div>
+    <div class="grid2">
+      <div><label id="lS1">Groove 1 axial length s<sub>1</sub> (<span class="uLen">mm</span>)</label><input id="s1" type="number" step="any" value="30"></div>
+      <div><label id="lC1">Groove 1 circ. length c<sub>1</sub> (<span class="uLen">mm</span>)</label><input id="c1" type="number" step="any" value="50"></div>
+      <div><label id="lS2">Groove 2 axial length s<sub>2</sub> (<span class="uLen">mm</span>)</label><input id="s2" type="number" step="any" value="25"></div>
+      <div><label id="lC2">Groove 2 circ. length c<sub>2</sub> (<span class="uLen">mm</span>)</label><input id="c2" type="number" step="any" value="45"></div>
+      <div><label id="lGapS">Axial gap (negative for overlap) (<span class="uLen">mm</span>)</label><input id="gapS" type="number" step="any" value="-25"></div>
+      <div><label id="lGapC">Circumferential gap (negative for overlap) (<span class="uLen">mm</span>)</label><input id="gapC" type="number" step="any" value="18"></div>
+    </div>
+
+    <div class="subhead" id="sWeld">Weld Efficiencies and Para. 5.3.4.3 NDE Triggers</div>
+    <div class="grid2">
+      <div><label id="lEc">Circ. weld joint efficiency E<sub>c</sub></label><input id="Ec" type="number" step="0.05" min="0.45" max="1.0" value="1.0"></div>
+      <div><label id="lEL">Long. weld joint efficiency E<sub>L</sub></label><input id="EL" type="number" step="0.05" min="0.45" max="1.0" value="1.0"></div>
+      <div><label id="lBrittle">Brittle fracture concern?</label>
+        <select id="brittle">
+          <option value="no">No (NDE recommended)</option>
+          <option value="yes">Yes (NDE required)</option>
+        </select>
+      </div>
+      <div><label id="lThinWeld">Weld inside 2s by 2c box below t<sub>min</sub>?</label>
+        <select id="thinWeld">
+          <option value="no">No (MT, PT or UT surface)</option>
+          <option value="yes">Yes (Add volumetric RT or UT)</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="go" id="go" type="button">Run Part 5 Groove Screening</button>
+    <p class="fine" id="fine" style="margin-top:10px;">Defaults model the worked steam drum case (D = 1,500 mm, t<sub>c</sub> = 40 mm, t<sub>mm</sub> = 35 mm, FCA = 1 mm, r = 4 mm). Groove 2 sits 18 mm from Groove 1, inside Groove 1's 25 mm half-box margin, triggering combination to 30 by 113 mm.</p>
+  </section>
+
+  <section>
+    <h3 id="hOut">Screening Results</h3>
+    <div id="out" class="fine">Calculating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Key Part 5 Field Rules (API 579-1, 2021)</strong>
+      <ul id="notesList">
+        <li><b>No single spacing distance:</b> The 2s by 2c interaction box scales with flaw size. Put every box on one dimensioned sketch and repeat after combining.</li>
+        <li><b>Sharp groove fallback:</b> Missing only the root radius limit (r &lt; 0.5 × depth) does not force repair. Level 2 assesses it as an equivalent crack-like flaw under Part 9.</li>
+        <li><b>Both directions:</b> Assess isolated and combined flaws axially first, then circumferentially unless c ≤ 2s(E<sub>c</sub> / E<sub>L</sub>).</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Screening aid only. Verify all calculations against API 579-1/ASME FFS-1 (2021) Part 5.</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.GrooveScreeningCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  function readNumber(value) {
+    return typeof value === "number" || (typeof value === "string" && value.trim() !== "") ? Number(value) : NaN;
+  }
+
+  function evaluateGrooveScreening(inp) {
+    if (!inp || typeof inp !== "object") {
+      return { ok: false, error: "Input values are required." };
+    }
+    var D = readNumber(inp.D);
+    var tc = readNumber(inp.tc);
+    var tmm = readNumber(inp.tmm);
+    var fca = readNumber(inp.fca);
+    var radius = readNumber(inp.radius);
+    var Lmsd = readNumber(inp.Lmsd);
+    var s1 = readNumber(inp.s1);
+    var c1 = readNumber(inp.c1);
+    var s2 = readNumber(inp.s2);
+    var c2 = readNumber(inp.c2);
+    var gapS = readNumber(inp.gapS);
+    var gapC = readNumber(inp.gapC);
+    var Ec = readNumber(inp.Ec);
+    var EL = readNumber(inp.EL);
+    var brittle = inp.brittle === "yes" || inp.brittle === true;
+    var thinWeld = inp.thinWeld === "yes" || inp.thinWeld === true;
+
+    if (![D, tc, tmm, fca, radius, Lmsd, s1, c1, s2, c2, gapS, gapC, Ec, EL].every(Number.isFinite)) {
+      return { ok: false, error: "Enter finite numeric values in the required fields." };
+    }
+    if (!(D > 0 && tc > 0 && tmm > 0 && fca >= 0 && radius >= 0 && Lmsd >= 0 && s1 > 0 && c1 > 0 && s2 > 0 && c2 > 0 && gapS >= -Math.min(s1, s2) && gapC >= -Math.min(c1, c2) && Ec > 0 && Ec <= 1 && EL > 0 && EL <= 1)) {
+      return { ok: false, error: "Use positive dimensions and efficiencies no greater than one. Use nonnegative FCA, radius and distance. Negative gaps represent overlap no greater than the smaller extent." };
+    }
+
+    var tNet = tmm - fca;
+    if (tNet <= 0) {
+      return { ok: false, error: "Net thickness at groove (t_mm - FCA) is zero or negative." };
+    }
+    if (tNet > tc) {
+      return { ok: false, error: "Net thickness at groove (t_mm - FCA) cannot exceed future corroded wall t_c." };
+    }
+
+    // Figure 4.11 2s by 2c interaction check:
+    // A 2s by 2c box centered on a flaw extends 0.5*s axially and 0.5*c circumferentially beyond each edge.
+    var reachS = Math.max(0.5 * s1, 0.5 * s2);
+    var reachC = Math.max(0.5 * c1, 0.5 * c2);
+    var interact = (gapS <= 0.5 * s1 && gapC <= 0.5 * c1) ||
+      (gapS <= 0.5 * s2 && gapC <= 0.5 * c2);
+
+    var sEff = interact ? (s1 + gapS + s2) : Math.max(s1, s2);
+    var cEff = interact ? (c1 + gapC + c2) : Math.max(c1, c2);
+
+
+    // Para. 5.4.2.2 Level 1 limits (vessels)
+    var Rt = tNet / tc;
+    var depth = tc - tNet;
+    var minRadius = 0.5 * depth;
+    var minWallLimit = 2.5; // mm (0.10 in.) for vessels
+    var minLmsd = 1.8 * Math.sqrt(D * tc);
+
+    var rtPass = Rt >= 0.20;
+    var wallPass = tNet >= minWallLimit;
+    var lmsdPass = Lmsd >= minLmsd;
+    var radiusPass = radius >= minRadius;
+
+    var level1AllPass = rtPass && wallPass && lmsdPass && radiusPass;
+    var onlyRadiusFailed = rtPass && wallPass && lmsdPass && !radiusPass;
+
+    // Circumferential shortcut check: c <= 2*s*(Ec/EL)
+    var circShortcutLimit = 2.0 * sEff * (Ec / EL);
+    var individualChecks = [
+      { s: s1, c: c1, limit: 2 * s1 * (Ec / EL) },
+      { s: s2, c: c2, limit: 2 * s2 * (Ec / EL) }
+    ];
+    var circClosesDirectly = interact ? cEff <= circShortcutLimit :
+      individualChecks.every(function (check) { return check.c <= check.limit; });
+
+    // Para. 5.3.4.3 NDE status
+    var ndeStatus = brittle ? "REQUIRED" : "RECOMMENDED";
+    var volumetricRequired = thinWeld && brittle;
+
+    return {
+      ok: true,
+      tNet: tNet,
+      Rt: Rt,
+      depth: depth,
+      minRadius: minRadius,
+      minWallLimit: minWallLimit,
+      minLmsd: minLmsd,
+      rtPass: rtPass,
+      wallPass: wallPass,
+      lmsdPass: lmsdPass,
+      radiusPass: radiusPass,
+      level1AllPass: level1AllPass,
+      onlyRadiusFailed: onlyRadiusFailed,
+      reachS: reachS,
+      reachC: reachC,
+      interact: interact,
+      sEff: sEff,
+      cEff: cEff,
+      circShortcutLimit: interact ? circShortcutLimit : null,
+      individualChecks: individualChecks,
+      circClosesDirectly: circClosesDirectly,
+      ndeStatus: ndeStatus,
+      volumetricRecommended: thinWeld,
+      volumetricRequired: volumetricRequired
+    };
+  }
+  return { evaluateGrooveScreening: evaluateGrooveScreening };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+  var MM_PER_IN = 25.4;
+  var convertedInputs = new Map();
+
+  function inputNumber(id) {
+    var value = document.getElementById(id).value;
+    return value.trim() === "" ? NaN : Number(value);
+  }
+
+  function readMetric(id, toMetric) {
+    var value = document.getElementById(id).value;
+    var entry = convertedInputs.get(id);
+    return entry && entry.displayed === value ? entry.metric : toMetric(inputNumber(id));
+  }
+
+  function readLength(id) {
+    return readMetric(id, function (value) {
+      return state.unit === "SI" ? value : value * MM_PER_IN;
+    });
+  }
+
+  function convertInput(id, toUnit, toMetric, fromMetric) {
+    var el = document.getElementById(id);
+    if (el.value === "") {
+      convertedInputs.delete(id);
+      return;
+    }
+    var metric = readMetric(id, toMetric);
+    var display = toUnit === "SI" ? metric : fromMetric(metric);
+    if (!Number.isFinite(display)) return;
+    el.value = String(Number(display.toPrecision(15)));
+    convertedInputs.set(id, { displayed: el.value, metric: metric });
+  }
+
+  var i18n = {
+    en: {
+      ndeScope: "Volumetric examination of thin weld portions is recommended, and is required when brittle fracture susceptibility applies. Repair unacceptable crack-like flaws or porosity, or assess under Part 9.",
+      gapNote: "Enter future-projected extents. Use a negative gap equal to the common projected length on an overlapping axis. Apply the worksheet again to each merged box and adjacent flaw.",
+      part9Badge: "PART 9 AT LEVEL 2",
+      grooveLabel: "Groove",
+      title: "API 579-1 Part 5 Groove Flaw Screening Calculator",
+      subtitle: "API 579-1/ASME FFS-1 (2021) Para. 5.3.4.3, Figure 4.11 Interaction Box, Para. 5.4.2.2 Level 1 Limits, and Directional Check.",
+      hInputs: "Drum Shell, Groove Geometry, and Interaction Inputs",
+      sShell: "Vessel Shell and Wall Inputs",
+      sInteract: "Figure 4.11 Interaction Box (Groove 1 and Groove 2)",
+      sWeld: "Weld Efficiencies and Para. 5.3.4.3 NDE Triggers",
+      lD: "Corrected inside diameter D",
+      lTc: "Future corroded wall t<sub>c</sub>",
+      lTmm: "Lowest wall at groove t<sub>mm</sub>",
+      lFCA: "Future corrosion at groove FCA<sub>l</sub>",
+      lRadius: "Measured root radius r",
+      lLmsd: "Distance to discontinuity L<sub>msd</sub>",
+      lS1: "Groove 1 axial length s<sub>1</sub>",
+      lC1: "Groove 1 circ. length c<sub>1</sub>",
+      lS2: "Groove 2 axial length s<sub>2</sub>",
+      lC2: "Groove 2 circ. length c<sub>2</sub>",
+      lGapS: "Axial gap (negative for overlap)",
+      lGapC: "Circumferential gap (negative for overlap)",
+      lEc: "Circ. weld joint efficiency E<sub>c</sub>",
+      lEL: "Long. weld joint efficiency E<sub>L</sub>",
+      lBrittle: "Brittle fracture concern?",
+      lThinWeld: "Weld inside 2s by 2c box below t<sub>min</sub>?",
+      brittleOpts: ["No (NDE recommended)", "Yes (NDE required)"],
+      thinOpts: ["No (MT, PT or UT surface)", "Yes (Add volumetric RT or UT)"],
+      go: "Run Part 5 Groove Screening",
+      fine: "Defaults model the worked steam drum case (D = 1,500 mm, t<sub>c</sub> = 40 mm, t<sub>mm</sub> = 35 mm, FCA = 1 mm, r = 4 mm). Groove 2 sits 18 mm from Groove 1, inside Groove 1's 25 mm half-box margin, triggering combination to 30 by 113 mm.",
+      hOut: "Screening Results",
+      notesTitle: "Key Part 5 Field Rules (API 579-1, 2021)",
+      notes: [
+        "<b>No single spacing distance:</b> The 2s by 2c interaction box scales with flaw size. Put every box on one dimensioned sketch and repeat after combining.",
+        "<b>Sharp groove fallback:</b> Missing only the root radius limit (r &lt; 0.5 × depth) does not force repair. Level 2 assesses it as an equivalent crack-like flaw under Part 9.",
+        "<b>Both directions:</b> Assess isolated and combined flaws axially first, then circumferentially unless c ≤ 2s(E<sub>c</sub> / E<sub>L</sub>)."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Screening aid only. Verify all calculations against API 579-1/ASME FFS-1 (2021) Part 5.",
+      langBtn: "العربية",
+      pass: "PASS", fail: "FAIL", warn: "ACTION",
+      mNde: "1. Para. 5.3.4.3 Groove and Weld NDE",
+      mBox: "2. Figure 4.11 2s by 2c Interaction Check",
+      mL1: "3. Para. 5.4.2.2 Level 1 Limits (Vessel)",
+      mDir: "4. Axial and Circumferential Direction Check",
+      ndeReq: "REQUIRED (Brittle Fracture)",
+      ndeRec: "RECOMMENDED",
+      ndeTextBase: "Examine entire groove surface and any weld inside the 2s by 2c box by MT, PT, or UT.",
+      ndeVolYes: " Volumetric RT or UT is also needed because a weld in the box is below required thickness.",
+      ndeVolNo: " No volumetric RT or UT trigger from weld thinning inside the box.",
+      boxCombine: "COMBINE GROOVES",
+      boxIso: "ISOLATED GROOVES",
+      boxCombineTxt: "Groove falls inside the 2s by 2c box. Enlarge s and c to combine, then check for additional nearby grooves.",
+      boxIsoTxt: "Grooves sit outside each other's 2s by 2c box. Assess each groove individually.",
+      l1PassTxt: "These four preliminary limits are satisfied. Complete the applicable profile, strength and pressure checks.",
+      l1Part9Txt: "Only root radius failed: route to Level 2 as an equivalent crack-like flaw using Part 9 (not automatic repair).",
+      l1FailTxt: "One or more wall, R_t, or discontinuity spacing limits failed Level 1.",
+      dirClose: "CLOSES DIRECTLY",
+      dirBoth: "CHECK BOTH AXES",
+      dirCloseTxt: "Circumferential check closes directly because c ≤ 2s(E_c / E_L).",
+      dirBothTxt: "Exceeds 2s(E_c / E_L): evaluate both axial and circumferential directions; governing result decides.",
+      thCheck: "Check", thActual: "Actual", thLimit: "Limit", thStatus: "Status",
+      rRt: "Remaining ratio R_t", rWall: "Net wall (t_mm - FCA)", rRad: "Root radius r", rLsd: "Discontinuity L_msd"
+    },
+    ar: {
+      ndeScope: "يوصى بالفحص الحجمي للأجزاء الرقيقة من اللحام ويلزم عند قابلية الكسر الهش. أصلح العيوب الشبيهة بالشروخ أو المسامية غير المقبولة، أو قيّمها وفق الباب التاسع.",
+      gapNote: "أدخل الأبعاد المتوقعة بعد التآكل. عند تداخل الإسقاطين أدخل طول الجزء المشترك بقيمة سالبة. كرر الحساب لكل صندوق مدمج وعيب مجاور.",
+      part9Badge: "الباب التاسع عند المستوى الثاني",
+      grooveLabel: "الأخدود",
+      title: "حاسبة فحص الأخاديد والتآكل الموضعي (API 579-1 الباب الخامس)",
+      subtitle: "API 579-1/ASME FFS-1 (2021) البند 5.3.4.3، صندوق التداخل الشكل 4.11، حدود المستوى الأول البند 5.4.2.2، وفحص الاتجاهين.",
+      hInputs: "مدخلات البدن والأخاديد والتداخل الهندسي",
+      sShell: "معاملات البدن والسماكات",
+      sInteract: "صندوق التداخل الشكل 4.11 (الأخدود 1 والأخدود 2)",
+      sWeld: "كفاءة اللحام ومتطلبات الفحص غير الإتلافي البند 5.3.4.3",
+      lD: "القطر الداخلي المصحح D",
+      lTc: "السماكة المستقبلية بعد التآكل t<sub>c</sub>",
+      lTmm: "أقل سماكة مقاسة بالأخدود t<sub>mm</sub>",
+      lFCA: "سماحية التآكل المستقبلية بالأخدود FCA<sub>l</sub>",
+      lRadius: "نصف قطر قاع الأخدود المقاس r",
+      lLmsd: "المسافة لأقرب عدم استمرارية إنشائية L<sub>msd</sub>",
+      lS1: "الطول المحوري للأخدود 1 (s<sub>1</sub>)",
+      lC1: "الطول المحيطي للأخدود 1 (c<sub>1</sub>)",
+      lS2: "الطول المحوري للأخدود 2 (s<sub>2</sub>)",
+      lC2: "الطول المحيطي للأخدود 2 (c<sub>2</sub>)",
+      lGapS: "الفجوة المحورية (سالبة عند التداخل)",
+      lGapC: "الفجوة المحيطية (سالبة عند التداخل)",
+      lEc: "كفاءة اللحام المحيطي E<sub>c</sub>",
+      lEL: "كفاءة اللحام الطولي E<sub>L</sub>",
+      lBrittle: "هل يوجد خطر كسر هش؟",
+      lThinWeld: "هل يوجد لحام داخل صندوق 2s × 2c أقل من t<sub>min</sub>؟",
+      brittleOpts: ["لا (الفحص موصى به)", "نعم (الفحص إلزامي)"],
+      thinOpts: ["لا (فحص سطحي MT, PT or UT)", "نعم (إضافة فحص حجمي RT or UT)"],
+      go: "تشغيل فحص الباب الخامس للأخاديد",
+      fine: "القيم الافتراضية تمثل حالة أسطوانة البخار المدروسة (D = 1,500 مم، t<sub>c</sub> = 40 مم، t<sub>mm</sub> = 35 مم، FCA = 1 مم، r = 4 مم). الأخدود 2 يقع على مسافة 18 مم داخل هامش 25 مم للصندوق مما يوجب دمجهما.",
+      hOut: "نتائج الفحص الهندسي",
+      notesTitle: "القواعد الميدانية الأساسية في الباب الخامس (API 579-1، 2021)",
+      notes: [
+        "<b>لا توجد مسافة فصل ثابتة:</b> صندوق التداخل 2s × 2c يتناسب مع أبعاد العيب. ارسم جميع الصناديق على مخطط واحد بأبعاد واضحة وكرر الدمج عند التداخل.",
+        "<b>الأخدود الحاد لا يعني الإصلاح تلقائياً:</b> إذا فشل شرط نصف قطر القاع فقط (r أقل من 0.5 × العمق)، ينتقل التقييم للمستوى الثاني كعيب شبيه بالشرخ وفق الباب التاسع.",
+        "<b>فحص الاتجاهين:</b> قيم العيوب المنفردة والمدمجة محورياً ثم محيطياً، ويغلق الفحص المحيطي مباشرة فقط عندما تكون c ≤ 2s(E<sub>c</sub> / E<sub>L</sub>)."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة فحص مبدئي فقط. راجع جميع الحسابات مقابل API 579-1/ASME FFS-1 (2021) الباب الخامس.",
+      langBtn: "English",
+      pass: "ناجح", fail: "راسب", warn: "إجراء",
+      mNde: "1. فحص الأخدود واللحام (البند 5.3.4.3)",
+      mBox: "2. فحص صندوق التداخل 2s × 2c (الشكل 4.11)",
+      mL1: "3. حدود المستوى الأول للأوعية (البند 5.4.2.2)",
+      mDir: "4. فحص الاتجاه المحوري والمحيطي",
+      ndeReq: "إلزامي (كسر هش)",
+      ndeRec: "موصى به",
+      ndeTextBase: "افحص كامل سطح الأخدود وأي لحام داخل صندوق 2s × 2c بطريقة MT أو PT أو UT.",
+      ndeVolYes: " يلزم أيضاً فحص حجمي RT أو UT لأن اللحام داخل الصندوق أقل من السماكة المطلوبة.",
+      ndeVolNo: " لا يوجد شرط فحص حجمي إضافي بسبب نقص سماكة اللحام داخل الصندوق.",
+      boxCombine: "يجب دمج الأخدودين",
+      boxIso: "أخاديد منفصلة",
+      boxCombineTxt: "يقع الأخدود داخل صندوق 2s × 2c. وسع s و c لدمجهما ثم أعد الفحص للعيوب المجاورة.",
+      boxIsoTxt: "الأخدودان خارج صندوق التداخل لكل منهما. قيم كل أخدود بشكل مستقل.",
+      l1PassTxt: "الحدود الأربعة الأولية محققة. استكمل تقييم قطاع السماكة والمقاومة والضغط المطبق.",
+      l1Part9Txt: "فشل شرط نصف قطر القاع فقط: انتقل للمستوى الثاني كعيب شبيه بالشرخ وفق الباب التاسع (ليس إصلاحاً تلقائياً).",
+      l1FailTxt: "فشل واحد أو أكثر من حدود السماكة أو R_t أو المسافة لعدم الاستمرارية.",
+      dirClose: "يغلق مباشرة",
+      dirBoth: "افحص الاتجاهين",
+      dirCloseTxt: "يغلق الفحص المحيطي مباشرة لأن c ≤ 2s(E_c / E_L).",
+      dirBothTxt: "يتجاوز الحد 2s(E_c / E_L): يجب تقييم الاتجاهين المحوري والمحيطي والنتيجة الأشد تحكم.",
+      thCheck: "الفحص", thActual: "الفعلي", thLimit: "الحد", thStatus: "الحالة",
+      rRt: "نسبة السماكة المتبقية R_t", rWall: "السماكة الصافية (t_mm - FCA)", rRad: "نصف قطر القاع r", rLsd: "المسافة L_msd"
+    }
+  };
+
+  function getSiInputs() {
+    return {
+      D: readLength("D"),
+      tc: readLength("tc"),
+      tmm: readLength("tmm"),
+      fca: readLength("fca"),
+      radius: readLength("radius"),
+      Lmsd: readLength("Lmsd"),
+      s1: readLength("s1"),
+      c1: readLength("c1"),
+      s2: readLength("s2"),
+      c2: readLength("c2"),
+      gapS: readLength("gapS"),
+      gapC: readLength("gapC"),
+      Ec: inputNumber("Ec"),
+      EL: inputNumber("EL"),
+      brittle: document.getElementById("brittle").value,
+      thinWeld: document.getElementById("thinWeld").value
+    };
+  }
+
+  function convertInputs(toUnit) {
+    ["D", "tc", "tmm", "fca", "radius", "Lmsd", "s1", "c1", "s2", "c2", "gapS", "gapC"].forEach(function (id) {
+      convertInput(id, toUnit,
+        function (value) { return state.unit === "SI" ? value : value * MM_PER_IN; },
+        function (value) { return value / MM_PER_IN; });
+    });
+  }
+
+  function fmtLen(mm, dec) {
+    if (state.unit === "SI") return mm.toFixed(dec) + " mm";
+    return (mm / MM_PER_IN).toFixed(dec + 1) + " in.";
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    var r = window.GrooveScreeningCalc.evaluateGrooveScreening(getSiInputs());
+    var out = document.getElementById("out");
+    if (!r.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + t.fail + '</span> ' + (state.lang === "ar" ? 'راجع القيم المدخلة وتأكد من اكتمال الحقول المطلوبة وصحة الأبعاد والحدود.' : r.error) + '</div>';
+      return;
+    }
+
+    var ndeBadge = r.ndeStatus === "REQUIRED" ? '<span class="pill bad">' + t.ndeReq + '</span>' : '<span class="pill warn">' + t.ndeRec + '</span>';
+    var boxBadge = r.interact ? '<span class="pill warn">' + t.boxCombine + '</span>' : '<span class="pill ok">' + t.boxIso + '</span>';
+    var l1Badge = r.level1AllPass ? '<span class="pill ok">' + t.pass + '</span>' : (r.onlyRadiusFailed ? '<span class="pill warn">' + t.part9Badge + '</span>' : '<span class="pill bad">' + t.fail + '</span>');
+    var dirBadge = r.circClosesDirectly ? '<span class="pill ok">' + t.dirClose + '</span>' : '<span class="pill warn">' + t.dirBoth + '</span>';
+
+    function pill(ok) {
+      return ok ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    }
+
+    out.innerHTML =
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mNde + '</span>' + ndeBadge + '</div>' +
+        '<div class="fine" style="margin-top:6px;">' + t.ndeTextBase + ' ' + t.ndeScope + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mBox + '</span>' + boxBadge + '</div>' +
+        (r.interact ? '<div><b>s = ' + fmtLen(r.sEff, 1) + ' | c = ' + fmtLen(r.cEff, 1) + '</b></div>' : '') +
+        '<div class="fine">' + (r.interact ? t.boxCombineTxt : t.boxIsoTxt) + ' ' + t.gapNote + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mL1 + '</span>' + l1Badge + '</div>' +
+        '<table class="mini">' +
+          '<tr><th>' + t.thCheck + '</th><th>' + t.thActual + '</th><th>' + t.thLimit + '</th><th>' + t.thStatus + '</th></tr>' +
+          '<tr><td>' + t.rRt + '</td><td>' + r.Rt.toFixed(3) + '</td><td>≥ 0.200</td><td>' + pill(r.rtPass) + '</td></tr>' +
+          '<tr><td>' + t.rWall + '</td><td>' + fmtLen(r.tNet, 2) + '</td><td>≥ ' + fmtLen(r.minWallLimit, 1) + '</td><td>' + pill(r.wallPass) + '</td></tr>' +
+          '<tr><td>' + t.rRad + '</td><td>' + fmtLen(Number(getSiInputs().radius), 2) + '</td><td>≥ ' + fmtLen(r.minRadius, 2) + '</td><td>' + pill(r.radiusPass) + '</td></tr>' +
+          '<tr><td>' + t.rLsd + '</td><td>' + fmtLen(Number(getSiInputs().Lmsd), 1) + '</td><td>≥ ' + fmtLen(r.minLmsd, 1) + '</td><td>' + pill(r.lmsdPass) + '</td></tr>' +
+        '</table>' +
+        '<div class="fine" style="margin-top:6px;">' + (r.level1AllPass ? t.l1PassTxt : (r.onlyRadiusFailed ? t.l1Part9Txt : t.l1FailTxt)) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mDir + '</span>' + dirBadge + '</div>' +
+        (r.interact ? '<div><b>c = ' + fmtLen(r.cEff, 1) + '</b> | 2s(E<sub>c</sub> / E<sub>L</sub>) = ' + fmtLen(r.circShortcutLimit, 1) + '</div>' :
+          r.individualChecks.map(function (check, index) {
+            return '<div>' + t.grooveLabel + ' ' + (index + 1) + ': c = ' + fmtLen(check.c, 1) +
+              ' | 2s(E<sub>c</sub> / E<sub>L</sub>) = ' + fmtLen(check.limit, 1) + ' ' + pill(check.c <= check.limit) + '</div>';
+          }).join("")) +
+        '<div class="fine">' + (r.circClosesDirectly ? t.dirCloseTxt : t.dirBothTxt) + '</div>' +
+      '</div>';
+  }
+
+  function applyLang() {
+    var t = i18n[state.lang];
+    var uStr = state.unit === "SI" ? "mm" : "in.";
+    document.documentElement.lang = state.lang;
+    document.title = t.title;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    ["title", "subtitle", "hInputs", "sShell", "sInteract", "sWeld", "go", "hOut", "notesTitle", "footLeft", "footRight", "langBtn"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    ["lD", "lTc", "lTmm", "lFCA", "lRadius", "lLmsd", "lS1", "lC1", "lS2", "lC2", "lGapS", "lGapC"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.innerHTML = t[id] + ' (<span class="uLen">' + uStr + '</span>)';
+    });
+    ["lEc", "lEL", "lBrittle", "lThinWeld", "fine"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.innerHTML = t[id];
+    });
+    var bSel = document.getElementById("brittle");
+    bSel.options[0].text = t.brittleOpts[0];
+    bSel.options[1].text = t.brittleOpts[1];
+    var wSel = document.getElementById("thinWeld");
+    wSel.options[0].text = t.thinOpts[0];
+    wSel.options[1].text = t.thinOpts[1];
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    render();
+  }
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+    this.textContent = next === "SI" ? "SI (mm)" : "USC (in.)";
+    document.querySelectorAll(".uLen").forEach(function (el) { el.textContent = next === "SI" ? "mm" : "in."; });
+    render();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input, select").forEach(function (el) { el.addEventListener("change", render); });
+  applyLang();
+}
+</script>
+</body>
+</html>

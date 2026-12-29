@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API 653 Tank Bottom Pinhole Hot Work and Patch Screening Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.28rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.1rem; color: var(--navy); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  table.mini { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+  table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  input[type="number"], .uLen, .uLong, .uStr, .uTemp { direction: ltr; unicode-bidi: isolate; }
+  [dir="rtl"] .mini th, [dir="rtl"] .mini td { text-align: start; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">API 653 Tank Bottom Pinhole Hot Work and Patch Calculator</h1>
+      <p id="subtitle">API 653 Sections 1.4, 4.4.2, 9.11.1, and 12.1.7 (Sub-Plate Gas Safety and Patch Eligibility Screening).</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (mm)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Atmosphere, Floor Evaluation, and Patch Geometry Inputs</h3>
+    <div class="subhead" id="sGas">Sub-Plate Atmosphere and Permit Controls</div>
+    <div class="grid2">
+      <div><label id="lAboveLel">Above-plate gas reading (% LEL)</label><input id="aboveLel" type="number" step="0.5" min="0" max="100" value="0"></div>
+      <div><label id="lSubLel">Sub-plate gas reading through pinhole (% LEL)</label><input id="subLel" type="number" step="0.5" min="0" max="100" value="8"></div>
+      <div><label id="lPermitLim">Hot-work permit gas limit (% LEL)</label><input id="permitLimit" type="number" step="0.5" min="0" max="20" value="0"></div>
+      <div><label id="lSubTested">Sub-plate gas tested through pinhole?</label>
+        <select id="subPlateTested">
+          <option value="yes" selected>Yes (sampled below plate)</option>
+          <option value="no">No (breathing height only)</option>
+        </select>
+      </div>
+      <div><label id="lSubControl">Underside gas-freeing or inerting in permit?</label>
+        <select id="subControl">
+          <option value="none" selected>Not specified in permit</option>
+          <option value="vented">Special gas-freeing procedure in effect</option>
+          <option value="inerted">Specialist inerting written in permit</option>
+        </select>
+      </div>
+      <div><label id="lContMon">Continuous monitoring during welding?</label>
+        <select id="contMonitoring">
+          <option value="yes" selected>Yes (re-test after breaks and new holes)</option>
+          <option value="no">No (single pre-work reading only)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="subhead" id="sPatch">Floor Settlement, Critical Zone, and Patch Geometry</div>
+    <div class="grid2">
+      <div><label id="lShellDist">Distance from shell inside edge to nearest patch edge (<span class="uLen">mm</span>)</label><input id="shellDist" type="number" step="any" value="200"></div>
+      <div><label id="lPatchDim">Smallest patch dimension (<span class="uLen">mm</span>)</label><input id="patchMinDim" type="number" step="any" value="250"></div>
+      <div><label id="lSettlement">Measured edge settlement (<span class="uLen">mm</span>)</label><input id="settlement" type="number" step="any" value="45"></div>
+      <div><label id="lAnnexB">Annex B allowable settlement limit (<span class="uLen">mm</span>)</label><input id="annexBLimit" type="number" step="any" value="30"></div>
+      <div><label id="lSeam">Does patch overlap a bottom seam or an existing patch?</label>
+        <select id="overlapsSeam">
+          <option value="yes" selected>Yes (overlaps a seam or patch)</option>
+          <option value="no">No (clear of seams and patches)</option>
+        </select>
+      </div>
+      <div><label id="lUnscanned">Unscanned plates in floor evaluation</label><input id="unscannedPlates" type="number" step="1" min="0" value="2"></div>
+    </div>
+
+    <label for="codeUnit" id="codeUnitLabel">Code limit basis</label>
+    <select id="codeUnit" aria-labelledby="codeUnitLabel">
+      <option value="SI">SI code values</option>
+      <option value="USC">USC code values</option>
+    </select>
+    <button class="go" id="go" type="button">Screen permit inputs and patch geometry</button>
+    <p class="fine" id="fine" style="margin-top:10px;">Defaults reflect the lean amine tank annular-plate case: clean air above the floor (0% LEL) while sub-plate vapor reads 8% LEL, 200 mm from the shell (outside the 75 mm critical zone), with 45 mm settlement exceeding a 30 mm Annex B limit and 2 unscanned plates.</p>
+  </section>
+
+  <section>
+    <h3 id="hOut">Screening Results</h3>
+    <div id="out" class="fine">Evaluating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Key API 653 Boundaries and Permit Rules</strong>
+      <ul id="notesList">
+        <li><b>Two-room trap:</b> A gas-free certificate covers only the sampled space above the floor. Always sample below a perforated floor before hot work.</li>
+        <li><b>Inerting caution (API 653, 1.4):</b> If inerting is used under the floor, specialists must execute it because inert gas is an asphyxiation hazard.</li>
+        <li><b>Settlement and critical zone (API 653, 9.11.1 and 12.1.7):</b> Patches cannot bridge rejected Annex B settlement. A patch overlapping a bottom seam or existing patch requires ≥ 300 mm (12 in.). A smaller patch must meet Para. 9.11.1.1(c). In the 75 mm (3 in.) critical zone (Sec. 3.11), root and final passes require VT plus full-length MT or PT, and every patch weld requires a leak test.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Screening aid only. Verify all repairs against API 653 and site hot-work permit rules.</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.TankBottomPinholeCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  function numeric(value) {
+    return typeof value === "number" || (typeof value === "string" && value.trim() !== "")
+      ? Number(value)
+      : NaN;
+  }
+
+  function enabled(value) {
+    return value === true || value === "yes";
+  }
+
+  function evaluateTankBottomPinhole(inp) {
+    if (!inp || typeof inp !== "object") {
+      return { ok: false, error: "Supply an input object." };
+    }
+    var usc = inp.codeUnit === "USC";
+    var aboveLel = numeric(inp.aboveLel);
+    var subLel = numeric(inp.subLel);
+    var permitLimit = numeric(inp.permitLimit);
+    var subPlateTested = enabled(inp.subPlateTested);
+    var subControl = String(inp.subControl || "none");
+    var contMonitoring = enabled(inp.contMonitoring);
+    var shellDist = numeric(inp.shellDist);
+    var patchMinDim = numeric(inp.patchMinDim);
+    var settlement = numeric(inp.settlement);
+    var annexBLimit = numeric(inp.annexBLimit);
+    var overlapsSeam = enabled(inp.overlapsSeam);
+    var unscannedPlates = numeric(inp.unscannedPlates);
+
+    if (![aboveLel, permitLimit, shellDist, patchMinDim, settlement, annexBLimit, unscannedPlates].every(Number.isFinite) || !(aboveLel >= 0 && (!subPlateTested || subLel >= 0) && permitLimit >= 0 && shellDist >= 0 && patchMinDim > 0 && settlement >= 0 && annexBLimit > 0 && Number.isSafeInteger(unscannedPlates) && unscannedPlates >= 0 && aboveLel <= 100 && (!subPlateTested || subLel <= 100) && permitLimit <= 20)) {
+      return { ok: false, error: "Check numeric inputs: gas readings, distances, settlement, and unscanned count must be non-negative; patch dimension and Annex B limit must be positive." };
+    }
+
+    function belowPermitLimit(reading) {
+      return permitLimit === 0 ? reading === 0 : reading < permitLimit;
+    }
+    var abovePass = belowPermitLimit(aboveLel);
+    var subGasPass = subPlateTested && belowPermitLimit(subLel);
+    var controlDocumented = subControl === "vented" || subControl === "inerted";
+    var subPlateTrap = abovePass && !subGasPass;
+    // A low reading in an inert atmosphere alone cannot validate the gas test.
+    var hotWorkReady = abovePass && subGasPass && subControl === "vented" && contMonitoring;
+
+    var floorScanComplete = unscannedPlates === 0;
+    var settlementPass = settlement <= annexBLimit;
+    var criticalZoneMm = usc ? 3 * 25.4 : 75;
+    var seamPatchMinMm = usc ? 12 * 25.4 : 300;
+    var patchMinimumMm = overlapsSeam ? seamPatchMinMm : (usc ? 6 * 25.4 : 150);
+    var inCriticalZone = shellDist <= criticalZoneMm;
+    var seamDimPass = patchMinDim >= patchMinimumMm;
+
+    var patchScreenPass = settlementPass && seamDimPass && floorScanComplete;
+    var patchEligible = patchScreenPass && inp.patchDetailsVerified === true;
+    var requiresReplacePlate = !settlementPass;
+    var requiresCriticalNde = inCriticalZone;
+    var requiresLeakTest = true;
+
+    var disposition = "VERIFY_PATCH_DETAILS";
+    if (!hotWorkReady) {
+      disposition = "HOLD_HOT_WORK";
+    } else if (requiresReplacePlate) {
+      disposition = "REPLACE_PLATE";
+    } else if (!seamDimPass) {
+      disposition = overlapsSeam ? "RESIZE_PATCH_MIN_300MM" : "RESIZE_PATCH_MIN_150MM";
+    } else if (!floorScanComplete) {
+      disposition = "COMPLETE_FLOOR_EVALUATION";
+    } else if (patchEligible && inCriticalZone) {
+      disposition = "PATCH_CRITICAL_ZONE";
+    } else if (patchEligible) {
+      disposition = "PATCH_STANDARD";
+    }
+
+    return {
+      ok: true,
+      criticalZoneMm: criticalZoneMm,
+      seamPatchMinMm: seamPatchMinMm,
+      patchMinimumMm: patchMinimumMm,
+      abovePass: abovePass,
+      subGasPass: subGasPass,
+      controlDocumented: controlDocumented,
+      contMonitoring: contMonitoring,
+      subPlateTrap: subPlateTrap,
+      hotWorkReady: hotWorkReady,
+      floorScanComplete: floorScanComplete,
+      unscannedPlates: unscannedPlates,
+      settlement: settlement,
+      annexBLimit: annexBLimit,
+      settlementPass: settlementPass,
+      shellDist: shellDist,
+      inCriticalZone: inCriticalZone,
+      patchMinDim: patchMinDim,
+      overlapsSeam: overlapsSeam,
+      seamDimPass: seamDimPass,
+      patchEligible: patchEligible,
+      patchScreenPass: patchScreenPass,
+      inertingSelected: subControl === "inerted",
+      requiresReplacePlate: requiresReplacePlate,
+      requiresCriticalNde: requiresCriticalNde,
+      requiresLeakTest: requiresLeakTest,
+      disposition: disposition
+    };
+  }
+
+  return { evaluateTankBottomPinhole: evaluateTankBottomPinhole };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+  var MM_PER_IN = 25.4;
+
+  var i18n = {
+    en: {
+      title: "API 653 Tank Bottom Pinhole Hot Work and Patch Calculator",
+      subtitle: "API 653 Sections 1.4, 4.4.2, 9.11.1, and 12.1.7 (Sub-Plate Gas Safety and Patch Eligibility Screening).",
+      hInputs: "Atmosphere, Floor Evaluation, and Patch Geometry Inputs",
+      sGas: "Sub-Plate Atmosphere and Permit Controls",
+      sPatch: "Floor Settlement, Critical Zone, and Patch Geometry",
+      lAboveLel: "Above-plate gas reading (% LEL)",
+      lSubLel: "Sub-plate gas reading through pinhole (% LEL)",
+      lPermitLim: "Hot-work permit gas limit (% LEL)",
+      lSubTested: "Sub-plate gas tested through pinhole?",
+      lSubControl: "Underside gas-freeing or inerting in permit?",
+      lContMon: "Continuous monitoring during welding?",
+      lShellDist: "Distance from shell inside edge to nearest patch edge",
+      lPatchDim: "Smallest patch dimension",
+      lSettlement: "Measured edge settlement",
+      lAnnexB: "Annex B allowable settlement limit",
+      lSeam: "Does patch overlap a bottom seam or an existing patch?",
+      lUnscanned: "Unscanned plates in floor evaluation",
+      go: "Screen permit inputs and patch geometry",
+      fine: "Defaults reflect the lean amine tank annular-plate case: clean air above the floor (0% LEL) while sub-plate vapor reads 8% LEL, 200 mm from the shell (outside the 75 mm critical zone), with 45 mm settlement exceeding a 30 mm Annex B limit and 2 unscanned plates.",
+      hOut: "Screening Results",
+      notesTitle: "Key API 653 Boundaries and Permit Rules",
+      notes: [
+        "<b>Two-room trap:</b> A gas-free certificate covers only the sampled space above the floor. Always sample below a perforated floor before hot work.",
+        "<b>Inerting caution (API 653, 1.4):</b> If inerting is used under the floor, specialists must execute it because inert gas is an asphyxiation hazard.",
+        "<b>Settlement and critical zone (API 653, 9.11.1 and 12.1.7):</b> Patches cannot bridge rejected Annex B settlement. A patch overlapping a bottom seam or existing patch requires ≥ 300 mm (12 in.). A smaller patch must meet Para. 9.11.1.1(c). In the 75 mm (3 in.) critical zone (Sec. 3.11), root and final passes require VT plus full-length MT or PT, and every patch weld requires a leak test."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Screening aid only. Verify all repairs against API 653 and site hot-work permit rules.",
+      langBtn: "العربية",
+      pass: "PASS", fail: "HOLD", warn: "CAUTION",
+      mHotWork: "Sub-Plate Atmosphere and Hot-Work Gate (API 653, 1.4)",
+      mFloor: "Floor Evaluation Completeness (API 653, 4.4.2)",
+      mSettle: "Annex B Settlement Gate (API 653, 9.11.1)",
+      mPatch: "Critical Zone and Seam-Overlap Patch Check (API 653, 9.11.1)",
+      mNde: "Mandatory Weld Examination and Leak Test (API 653, 12.1.7)",
+      trapMsg: "TWO-ROOM TRAP DETECTED: Air above the floor is clean, but sub-plate gas is unverified or above the permit limit.",
+      hwOk: "Above-plate and sub-plate gas within permit limit, control method documented, and continuous monitoring active.",
+      hwFail: "Hold until gas readings satisfy the permit, the control is in effect and continuous monitoring is active.",
+      scanOk: "All floor plates in the repair area are scanned and accounted for.",
+      scanWarn: "unscanned plate(s) logged. An unscanned plate is not a sound plate; inspect or map before finalizing scope.",
+      settleOk: "Settlement is within the Annex B limit.",
+      settleFail: "Settlement exceeds Annex B limit: patch is prohibited. Replace plate unless an experienced tank engineer approves another repair.",
+      ndeCrit: "CRITICAL ZONE: Root and final passes require VT plus full-length MT or PT. Every patch weld requires a leak test.",
+      ndeStd: "STANDARD ZONE: Every patch weld requires a leak test and visual examination per API 653 Section 12.1.7."
+    },
+    ar: {
+      title: "حاسبة أمان الأعمال الساخنة ورقعة قاع الخزان المثقوب (API 653)",
+      subtitle: "API 653 البنود 1.4 و 4.4.2 و 9.11.1 و 12.1.7 (فحص الغاز أسفل الصفيحة وأهلية الرقعة).",
+      hInputs: "مدخلات الغازات وتقييم القاع وهندسة الرقعة",
+      sGas: "جو أسفل الصفيحة وضوابط تصريح العمل الساخن",
+      sPatch: "هبوط القاع والمنطقة الحرجة وأبعاد الرقعة",
+      lAboveLel: "قراءة الغاز أعلى القاع (% LEL)",
+      lSubLel: "قراءة الغاز أسفل الصفيحة عبر الثقب (% LEL)",
+      lPermitLim: "حد الغاز المسموح في التصريح (% LEL)",
+      lSubTested: "هل تم فحص الغاز أسفل الصفيحة عبر الثقب؟",
+      lSubControl: "هل طريقة تفريغ الغاز أو التخميد مكتوبة بالتصريح؟",
+      lContMon: "هل توجد مراقبة مستمرة للغاز أثناء اللحام؟",
+      lShellDist: "المسافة من الجدار الداخلي للخزان",
+      lPatchDim: "أصغر بُعد للرقعة المقترحة",
+      lSettlement: "الهبوط المقاس عند الحافة",
+      lAnnexB: "حد الهبوط المسموح حسب الملحق B",
+      lSeam: "هل تتداخل الرقعة مع خط لحام بالقاع؟",
+      lUnscanned: "عدد الصفائح غير الممسوحة في تقييم القاع",
+      go: "تقييم أمان العمل الساخن وأهلية الرقعة",
+      fine: "القيم الافتراضية تمثل حالة خزان الأمين: هواء نظيف أعلى القاع (0% LEL) بينما الغاز أسفل الصفيحة 8% LEL، على بُعد 200 مم من الجدار (خارج المنطقة الحرجة التي تمتد 75 مم)، مع هبوط 45 مم يتجاوز حد 30 مم وصفحتين غير ممسوحتين.",
+      hOut: "نتائج الفحص الهندسي",
+      notesTitle: "حدود API 653 وضوابط التصريح الأساسية",
+      notes: [
+        "<b>فخ الغرفتين:</b> شهادة خلو الغاز تغطي الفراغ المقاس أعلى القاع فقط. يجب الفحص أسفل القاع المثقوب قبل أي عمل ساخن.",
+        "<b>تنبيه التخميد (API 653، البند 1.4):</b> إذا اختير التخميد بغاز خامل أسفل القاع، يجب أن ينفذه مختصون لخطر الاختناق.",
+        "<b>الهبوط والمنطقة الحرجة (API 653، البندان 9.11.1 و 12.1.7):</b> تمنع الرقعة فوق هبوط يتجاوز الملحق B، وأصغر بُعد لرقعة تتداخل مع لحام هو 300 مم (12 بوصة)، وتفحص تمريرات الجذر والوجه بالمنطقة الحرجة بصرياً وباختبار MT أو PT مع اختبار تسرب لكل رقعة."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة فحص مبدئي فقط. راجع جميع الإصلاحات مقابل API 653 وقواعد تصريح العمل بالموقع.",
+      langBtn: "English",
+      pass: "ناجح", fail: "إيقاف", warn: "تنبيه",
+      mHotWork: "بوابة الغاز أسفل الصفيحة والعمل الساخن (API 653، 1.4)",
+      mFloor: "اكتمال تقييم صفائح القاع (API 653، 4.4.2)",
+      mSettle: "بوابة هبوط القاع حسب الملحق B (API 653، 9.11.1)",
+      mPatch: "فحص المنطقة الحرجة وتداخل اللحام (API 653، 9.11.1)",
+      mNde: "الفحوصات غير الإتلافية واختبار التسرب (API 653، 12.1.7)",
+      trapMsg: "تم رصد فخ الغرفتين: الهواء أعلى القاع نظيف لكن الغاز أسفل الصفيحة غير مفحوص أو يتجاوز حد التصريح.",
+      hwOk: "قراءات الغاز أعلى وأسفل الصفيحة ضمن الحد، وطريقة التحكم موثقة بالتصريح، والمراقبة المستمرة فعالة.",
+      hwFail: "أوقف العمل حتى تتوافق قراءات الغاز مع التصريح ويُنفذ التحكم وتبدأ المراقبة المستمرة.",
+      scanOk: "جميع صفائح القاع في نطاق الإصلاح ممسوحة وموثقة.",
+      scanWarn: "صفيحة غير ممسوحة. الصفيحة غير الممسوحة ليست صفيحة سليمة؛ افحصها قبل اعتماد نطاق العمل.",
+      settleOk: "الهبوط ضمن الحد المسموح في الملحق B.",
+      settleFail: "الهبوط يتجاوز حد الملحق B: تمنع الرقعة ويجب استبدال الصفيحة ما لم يعتمد مهندس خزانات مختص حلاً بديلاً.",
+      ndeCrit: "المنطقة الحرجة: يجب فحص تمريرة الجذر والوجه بصرياً مع MT أو PT بكامل الطول، واختبار تسرب لكل رقعة.",
+      ndeStd: "منطقة قياسية: يجب إجراء اختبار تسرب وفحص بصري لكل لحام رقعة حسب API 653 البند 12.1.7."
+    }
+  };
+
+  function tr(en, ar) {
+    return state.lang === "ar" ? ar : en;
+  }
+
+  function fieldNumber(value) {
+    return value === "" ? NaN : Number(value);
+  }
+
+  function siInput(id, convert) {
+    var el = document.getElementById(id);
+    var previous = el.unitConversion;
+    if (state.unit === "USC" && previous && previous.to === el.value) {
+      return fieldNumber(previous.from);
+    }
+    return convert(fieldNumber(el.value));
+  }
+
+  function convertField(el, convert) {
+    if (el.value === "") return;
+    var previous = el.unitConversion;
+    var source = el.value;
+    el.value = previous && previous.to === source
+      ? previous.from
+      : String(Number(convert(Number(source)).toPrecision(15)));
+    el.unitConversion = { from: source, to: el.value };
+  }
+
+  function getSiInputs() {
+    var lf = state.unit === "SI" ? 1 : MM_PER_IN;
+    function v(id) { return fieldNumber(document.getElementById(id).value); }
+    return {
+      codeUnit: document.getElementById("codeUnit").value,
+      aboveLel: v("aboveLel"),
+      subLel: v("subLel"),
+      permitLimit: v("permitLimit"),
+      subPlateTested: document.getElementById("subPlateTested").value === "yes",
+      subControl: document.getElementById("subControl").value,
+      contMonitoring: document.getElementById("contMonitoring").value === "yes",
+      shellDist: siInput("shellDist", function (value) { return value * lf; }),
+      patchMinDim: siInput("patchMinDim", function (value) { return value * lf; }),
+      settlement: siInput("settlement", function (value) { return value * lf; }),
+      annexBLimit: siInput("annexBLimit", function (value) { return value * lf; }),
+      overlapsSeam: document.getElementById("overlapsSeam").value === "yes",
+      unscannedPlates: v("unscannedPlates")
+    };
+  }
+
+  function convertInputs(toUnit) {
+    var lf = toUnit === "USC" ? (1 / MM_PER_IN) : MM_PER_IN;
+    ["shellDist", "patchMinDim", "settlement", "annexBLimit"].forEach(function (id) {
+      var el = document.getElementById(id);
+      convertField(el, function (value) { return value * lf; });
+    });
+  }
+
+  function fmtLen(mm, dec) {
+    if (state.unit === "SI") return mm.toFixed(dec) + " mm";
+    return (mm / MM_PER_IN).toFixed(dec + 1) + " in.";
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    var r = window.TankBottomPinholeCalc.evaluateTankBottomPinhole(getSiInputs());
+    var out = document.getElementById("out");
+    if (!r.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + t.fail + '</span> ' + tr(r.error, 'تحقق من القيم المدخلة والحدود المسموح بها.') + '</div>';
+      return;
+    }
+
+    var hwBadge = r.hotWorkReady ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var scanBadge = r.floorScanComplete ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill warn">' + t.warn + '</span>';
+    var settleBadge = r.settlementPass ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var patchBadge = r.patchScreenPass ? '<span class="pill warn">' + tr("CHECK PATCH DETAILS", "تحقق من تفاصيل الرقعة") + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+
+    out.innerHTML =
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mHotWork + '</span>' + hwBadge + '</div>' +
+        '<div><b>' + tr(r.disposition.replace(/_/g, " "), {"HOLD_HOT_WORK": "أوقف العمل الساخن", "REPLACE_PLATE": "استبدل الصفيحة", "RESIZE_PATCH_MIN_300MM": "زِد أبعاد الرقعة للحد المطلوب عند التداخل", "RESIZE_PATCH_MIN_150MM": "زِد أبعاد الرقعة للحد المطلوب", "VERIFY_PATCH_DETAILS": "تحقق من باقي شروط الرقعة", "COMPLETE_FLOOR_EVALUATION": "أكمل تقييم القاع", "PATCH_CRITICAL_ZONE": "رقعة في المنطقة الحرجة", "PATCH_STANDARD": "رقعة خارج المنطقة الحرجة"}[r.disposition]) + '</b></div>' +
+        (r.subPlateTrap ? '<div class="fine" style="color:#991b1b;font-weight:700;margin-top:4px;">' + t.trapMsg + '</div>' : '') +
+        '<div class="fine" style="margin-top:4px;">' + (r.hotWorkReady ? tr("Entered gas and monitoring checks meet this screen. The site permit governs hot work.", "تجتاز مدخلات الغاز والمراقبة هذا الفحص. تصريح الموقع هو المرجع للأعمال الساخنة.") : (r.inertingSelected ? tr("Hold for specialist review and gas measurements validated for the inert atmosphere.", "أوقف العمل لحين مراجعة المختص والتحقق من صلاحية قياسات الغاز في الجو الخامل.") : t.hwFail)) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mFloor + '</span>' + scanBadge + '</div>' +
+        '<div><b>' + r.unscannedPlates + '</b> <span class="fine">' + (r.floorScanComplete ? t.scanOk : t.scanWarn) + '</span></div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mSettle + '</span>' + settleBadge + '</div>' +
+        '<div><b>' + fmtLen(r.settlement, 1) + '</b> <span class="fine">' + tr("vs. Annex B limit ", "مقابل حد الملحق B ") + fmtLen(r.annexBLimit, 1) + '</span></div>' +
+        '<div class="fine">' + (r.settlementPass ? t.settleOk : t.settleFail) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mPatch + '</span>' + patchBadge + '</div>' +
+        '<table class="mini">' +
+          '<tr><th>' + tr("Distance from Shell", "المسافة من جدار الخزان") + '</th><td>' + fmtLen(r.shellDist, 1) + ' (' + tr("critical zone ≤ ", "المنطقة الحرجة ≤ ") + fmtLen(r.criticalZoneMm, 0) + ')</td></tr>' +
+          '<tr><th>' + tr("Smallest Patch Dimension", "أصغر بعد للرقعة") + '</th><td>' + fmtLen(r.patchMinDim, 1) + (r.overlapsSeam ? ' (' + tr("seam min ≥ ", "حد التداخل ≥ ") + fmtLen(r.seamPatchMinMm, 0) + ')' : (' (' + tr("minimum ≥ ", "الحد الأدنى ≥ ") + fmtLen(r.patchMinimumMm, 2) + ')')) + '</td></tr>' +
+        '</table>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mNde + '</span><span class="pill ok">' + tr("LEAK TEST REQUIRED IF PATCHED", "اختبار التسرب إلزامي عند تركيب الرقعة") + '</span></div>' +
+        '<div class="fine" style="margin-top:4px;">' + (r.requiresCriticalNde ? t.ndeCrit : t.ndeStd) + '</div>' +
+      '</div>';
+  }
+
+  var arabicOptions = {
+  "subPlateTested": [
+    "نعم، تم القياس أسفل الصفيحة",
+    "لا، عند مستوى التنفس فقط"
+  ],
+  "subControl": [
+    "لم تُحدد في التصريح",
+    "إجراء خاص لإزالة الغاز مطبق",
+    "خطة تخميل متخصصة موثقة"
+  ],
+  "contMonitoring": [
+    "نعم، وإعادة القياس بعد كل توقف وعند أي فتحة جديدة",
+    "لا، قياس واحد قبل العمل"
+  ],
+  "overlapsSeam": [
+    "نعم، تتداخل مع لحام أو رقعة",
+    "لا، بعيدة عن اللحامات والرقع"
+  ]
+};
+  var englishOptions = {};
+  Object.keys(arabicOptions).forEach(function (id) {
+    englishOptions[id] = Array.from(document.getElementById(id).options, function (option) { return option.textContent; });
+  });
+
+  function applyLang() {
+    var options = state.lang === "ar" ? arabicOptions : englishOptions;
+    Object.keys(options).forEach(function (id) {
+      Array.from(document.getElementById(id).options).forEach(function (option, index) {
+        option.textContent = options[id][index];
+      });
+    });
+    var t = i18n[state.lang];
+    document.getElementById("codeUnitLabel").textContent = tr("Code limit basis", "نظام وحدات حدود المعيار");
+    document.getElementById("codeUnit").options[0].textContent = tr("SI code values", "قيم المعيار بالنظام الدولي");
+    document.getElementById("codeUnit").options[1].textContent = tr("USC code values", "قيم المعيار بالوحدات الأمريكية");
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    ["title", "subtitle", "hInputs", "sGas", "sPatch", "lAboveLel", "lSubLel", "lPermitLim", "lSubTested", "lSubControl", "lContMon", "lSeam", "lUnscanned", "go", "fine", "hOut", "notesTitle", "footLeft", "footRight", "langBtn"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    var u = state.unit === "SI" ? "mm" : "in.";
+    document.getElementById("lShellDist").innerHTML = t.lShellDist + ' (<span class="uLen">' + u + '</span>)';
+    document.getElementById("lPatchDim").innerHTML = t.lPatchDim + ' (<span class="uLen">' + u + '</span>)';
+    document.getElementById("lSettlement").innerHTML = t.lSettlement + ' (<span class="uLen">' + u + '</span>)';
+    document.getElementById("lAnnexB").innerHTML = t.lAnnexB + ' (<span class="uLen">' + u + '</span>)';
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    render();
+  }
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+    this.textContent = next === "SI" ? "SI (mm)" : "USC (in.)";
+    document.querySelectorAll(".uLen").forEach(function (el) { el.textContent = next === "SI" ? "mm" : "in."; });
+    render();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input, select").forEach(function (el) { el.addEventListener("change", render); });
+  applyLang();
+}
+</script>
+</body>
+</html>

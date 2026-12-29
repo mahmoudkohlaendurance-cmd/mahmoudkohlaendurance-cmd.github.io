@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API RP 571 Refractory-Lined Shell Temperature Window Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.28rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.15rem; color: var(--navy); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  table.mini { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+  table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  input[type="number"] { direction: ltr; text-align: start; }
+  .mini td { unicode-bidi: isolate; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">Refractory-Lined Shell Temperature Window Calculator</h1>
+      <p id="subtitle">API RP 571 (2020) Para. 3.29.3, 3.29.6, 3.61.3, 3.53.1 and API 579-1 (2021) Para. 4.3.3.2.</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (°C, mm)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Shell Temperature, Service, and UT Inputs</h3>
+    <div class="subhead" id="sThermal">Thermal Window Parameters</div>
+    <div class="grid2">
+      <div><label id="lTshell" for="tShell">Measured shell metal temp T<sub>shell</sub> (<span class="uTemp">°C</span>)</label><input id="tShell" type="number" step="any" value="132"></div>
+      <div><label id="lTdew" for="tDew">Calculated acid dew point T<sub>dew</sub> (<span class="uTemp">°C</span>)</label><input id="tDew" type="number" step="any" value="140"></div>
+      <div><label id="lMargin" for="dewMargin">Required margin above dew point (<span class="uTemp">°C</span>)</label><input id="dewMargin" type="number" step="any" value="6"></div>
+      <div><label id="lH2" for="hasH2">Hydrogen present in gas?</label>
+        <select id="hasH2">
+          <option value="no">No</option>
+          <option value="yes">Yes</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="subhead" id="sClues">Exterior Paint and Inspection Coverage</div>
+    <div class="grid2">
+      <div><label id="lPaint" for="paintSound">Exterior shell paint condition</label>
+        <select id="paintSound">
+          <option value="yes">Sound and intact exterior paint</option>
+          <option value="no">Discolored, blistered, or burnt paint</option>
+        </select>
+      </div>
+      <div><label id="lUninsp" for="uninspectedZones">Unmeasured zones beside nozzles?</label>
+        <select id="uninspectedZones">
+          <option value="no">No (Full shell coverage achieved)</option>
+          <option value="yes" selected>Yes (Nozzle zones not measurable inside)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="subhead" id="sUt">API 579-1 Para. 4.3.3.2 Point-Reading (PTR) Screen</div>
+    <div class="grid2">
+      <div><label id="lTavg" for="tAvg">Average UT thickness t<sub>am</sub> (<span class="uLen">mm</span>)</label><input id="tAvg" type="number" step="any" value="16.0"></div>
+      <div><label id="lTmin" for="tMin">Lowest UT reading t<sub>mm</sub> (<span class="uLen">mm</span>)</label><input id="tMin" type="number" step="any" value="13.8"></div>
+      <div><label id="lUniformLoss" for="uniformLossConfirmed">Uniform loss confirmed with no localized indications?</label><select id="uniformLossConfirmed"><option value="no">No</option><option value="yes">Yes</option></select></div>
+      <div><label id="lNdeGeneral" for="ndeConfirmsGeneral">Does NDE coverage justify fewer than 15 points?</label><select id="ndeConfirmsGeneral"><option value="no">No</option><option value="yes">Yes</option></select></div>
+      <div><label id="lNpts" for="nPts">Number of UT point readings</label><input id="nPts" type="number" step="1" min="1" value="15"></div>
+    </div>
+
+    <button class="go" id="go" type="button">Evaluate Shell Window and UT Screen</button>
+    <p class="fine" id="fine" style="margin-top:10px;">Defaults illustrate a wind and rain-side cold spot (132 °C vs. 140 °C sulfuric acid dew point with 6 °C margin) and non-uniform pitting (13.8 mm min vs. 16.0 mm avg) requiring thickness profiles.</p>
+  </section>
+
+  <section>
+    <h3 id="hOut">Diagnostic Screening Results</h3>
+    <div id="out" class="fine">Calculating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Key Field Reminders (API RP 571 and API 579-1)</strong>
+      <ul id="notesList">
+        <li><b>Cold side vs. hot side:</b> Sound exterior paint is a clue. Compare it with thermography, scale and refractory findings.</li>
+        <li><b>Scale evidence:</b> Collect an uncontaminated scale sample before blasting to distinguish iron sulfide scale from sulfate acid deposits.</li>
+        <li><b>Dew point calculation:</b> 140 °C (280 °F) is a typical flue-gas sulfuric acid benchmark; always compute the real dew point for actual gas composition and pressure.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Screening aid only. Verify against API RP 571 (2020) and API 579-1 (2021).</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.RefractoryWindowCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  function inputNumber(value) {
+    return typeof value === "number" || (typeof value === "string" && value.trim() !== "") ? Number(value) : NaN;
+  }
+
+  function evaluateRefractoryWindow(inp) {
+    inp = inp || {};
+    var tShell = inputNumber(inp.tShell);
+    var tDew = inputNumber(inp.tDew);
+    var dewMargin = inputNumber(inp.dewMargin);
+    var hasH2 = inp.hasH2 === true || inp.hasH2 === "yes";
+    var paintSound = inp.paintSound === true || inp.paintSound === "yes";
+    var uninspectedZones = inp.uninspectedZones === true || inp.uninspectedZones === "yes";
+    var tAvg = inputNumber(inp.tAvg);
+    var tMin = inputNumber(inp.tMin);
+    var nPts = inputNumber(inp.nPts);
+
+    if (!isFinite(tShell) || !isFinite(tDew) || !isFinite(dewMargin) || dewMargin < 0 || tShell < -273.15 || tDew < -273.15 || !Number.isFinite(tDew + dewMargin)) {
+      return { ok: false, error: "Enter valid finite temperatures and a non-negative dew-point margin." };
+    }
+    if (!(Number.isFinite(tAvg) && Number.isFinite(tMin) && tAvg > 0 && tMin > 0 && Number.isSafeInteger(nPts) && nPts >= 1)) {
+      return { ok: false, error: "UT thicknesses must be positive and reading count must be at least 1." };
+    }
+    if (tMin > tAvg) {
+      return { ok: false, error: "Lowest UT reading t_mm cannot exceed average thickness t_am." };
+    }
+
+    var tMinSafe = tDew + dewMargin;
+    var tSulfOnset = 230.0;
+    var tSulfConcern = 260.0;
+    var windowWidth = hasH2 ? null : Math.max(0, tSulfOnset - tMinSafe);
+
+    var marginAboveDew = tShell - tDew;
+    var marginAboveMinSafe = tShell - tMinSafe;
+    var marginBelowOnset = hasH2 ? null : tSulfOnset - tShell;
+
+    var regime = "SAFE_WINDOW";
+    if (tShell < tDew) {
+      regime = "BELOW_DEW_POINT";
+    } else if (tShell < tMinSafe) {
+      regime = "IN_DEW_MARGIN";
+    } else if (hasH2) {
+      regime = "H2_SERVICE_REVIEW";
+    } else if (tShell > tSulfConcern) {
+      regime = "SULFIDATION_CONCERN";
+    } else if (tShell > tSulfOnset) {
+      regime = "SULFIDATION_ONSET";
+    }
+
+    var ptrRatio = tMin / tAvg;
+    var ptrCountPass = nPts >= 15 || inp.ndeConfirmsGeneral === true;
+    var ptrUniformPass = ptrRatio + Number.EPSILON >= 0.90;
+    var ptrAllowed = inp.uniformLossConfirmed === true && ptrCountPass && ptrUniformPass;
+    var shellConfirmed = inp.uninspectedZones === false || inp.uninspectedZones === "no";
+
+    return {
+      ok: true,
+      regime: regime,
+      tShell: tShell,
+      tDew: tDew,
+      dewMargin: dewMargin,
+      tMinSafe: tMinSafe,
+      tSulfOnset: tSulfOnset,
+      tSulfConcern: tSulfConcern,
+      windowWidth: windowWidth,
+      marginAboveDew: marginAboveDew,
+      marginAboveMinSafe: marginAboveMinSafe,
+      marginBelowOnset: marginBelowOnset,
+      hasH2: hasH2,
+      paintSound: paintSound,
+      ptrRatio: ptrRatio,
+      ptrCountPass: ptrCountPass,
+      ptrUniformPass: ptrUniformPass,
+      ptrAllowed: ptrAllowed,
+      shellConfirmed: shellConfirmed
+    };
+  }
+
+  return { evaluateRefractoryWindow: evaluateRefractoryWindow };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+  var unitValues = Object.create(null);
+  function readQuantity(id, toSi) {
+    var value = document.getElementById(id).value;
+    if (value === "") return NaN;
+    var cached = unitValues[id];
+    if (cached && cached.unit === state.unit && cached.display === value) return cached.si;
+    return state.unit === "SI" ? Number(value) : toSi(Number(value));
+  }
+  function toggleQuantity(id, toUnit, toSi, fromSi) {
+    var el = document.getElementById(id);
+    if (el.value === "") {
+      delete unitValues[id];
+      return;
+    }
+    var si = readQuantity(id, toSi);
+    var display = toUnit === "SI" ? si : fromSi(si);
+    el.value = String(Number(display.toPrecision(12)));
+    unitValues[id] = { unit: toUnit, display: el.value, si: si };
+  }
+  function tr(en, ar) { return state.lang === "ar" ? ar : en; }
+  var errorsAr = {
+    "Enter valid finite temperatures and a non-negative dew-point margin.": "أدخل درجات حرارة ضمن النطاق الفيزيائي وهامشاً غير سالب فوق نقطة الندى.",
+    "UT thicknesses must be positive and reading count must be at least 1.": "أدخل سماكات موجبة وعدداً صحيحاً موجباً من القراءات.",
+    "Lowest UT reading t_mm cannot exceed average thickness t_am.": "يجب ألا تتجاوز أقل سماكة مقاسة متوسط السماكة."
+  };
+
+  var MM_PER_IN = 25.4;
+
+  var i18n = {
+    en: {
+      title: "Refractory-Lined Shell Temperature Window Calculator",
+      subtitle: "API RP 571 (2020) Para. 3.29.3, 3.29.6, 3.61.3, 3.53.1 and API 579-1 (2021) Para. 4.3.3.2.",
+      hInputs: "Shell Temperature, Service, and UT Inputs",
+      sThermal: "Thermal Window Parameters",
+      sClues: "Exterior Paint and Inspection Coverage",
+      sUt: "API 579-1 Para. 4.3.3.2 Point-Reading (PTR) Screen",
+      lTshell: "Measured shell metal temp T<sub>shell</sub>",
+      lTdew: "Calculated acid dew point T<sub>dew</sub>",
+      lMargin: "Required margin above dew point",
+      lH2: "Hydrogen present in gas?",
+      lPaint: "Exterior shell paint condition",
+      lUninsp: "Unmeasured zones beside nozzles?",
+      lTavg: "Average UT thickness t<sub>am</sub>",
+      lTmin: "Lowest UT reading t<sub>mm</sub>",
+      lNpts: "Number of UT point readings",
+      h2No: "No",
+      h2Yes: "Yes",
+      paintYes: "Sound and intact exterior paint",
+      paintNo: "Discolored, blistered, or burnt paint",
+      uninspNo: "No (Full shell coverage achieved)",
+      uninspYes: "Yes (Nozzle zones not measurable inside)",
+      go: "Evaluate Shell Window and UT Screen",
+      fine: "Defaults illustrate a wind and rain-side cold spot (132 °C vs. 140 °C sulfuric acid dew point with 6 °C margin) and non-uniform pitting (13.8 mm min vs. 16.0 mm avg) requiring thickness profiles.",
+      hOut: "Diagnostic Screening Results",
+      notesTitle: "Key Field Reminders (API RP 571 and API 579-1)",
+      notes: [
+        "<b>Cold side vs. hot side:</b> Sound exterior paint is a clue. Compare it with thermography, scale and refractory findings.",
+        "<b>Scale evidence:</b> Collect an uncontaminated scale sample before blasting to distinguish iron sulfide scale from sulfate acid deposits.",
+        "<b>Dew point calculation:</b> 140 °C (280 °F) is a typical flue-gas sulfuric acid benchmark; always compute the real dew point for actual gas composition and pressure."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Screening aid only. Verify against API RP 571 (2020) and API 579-1 (2021).",
+      langBtn: "العربية",
+      mRegime: "Thermal Window Diagnosis (API RP 571)",
+      mBounds: "Window Thresholds and Margins",
+      mPaint: "Paint and Refractory Clue (Para. 3.53.1)",
+      mPtr: "UT Data-Type Screen (API 579-1 Para. 4.3.3.2)",
+      mCov: "Shell Inspection Confirmation",
+      regimes: {
+        BELOW_DEW_POINT: { badge: "COLD-SIDE RISK", cls: "bad", desc: "Shell is below the acid dew point. Check for condensation damage and gas access to the steel." },
+        IN_DEW_MARGIN: { badge: "MARGIN LOW", cls: "warn", desc: "Shell is above dew point but below the entered margin. Wind or low load can trigger condensation." },
+        SAFE_WINDOW: { badge: "WITHIN EXAMPLE WINDOW", cls: "ok", desc: "Shell stays above the dew-point margin and stays at or below the approximate onset benchmark for iron-based alloys in reactive sulfur service without hydrogen." },
+        H2_SERVICE_REVIEW: { badge: "HYDROGEN SERVICE REVIEW", cls: "warn", desc: "Shell clears the dew-point margin, but H₂ is present. Evaluate upper temperature against API RP 571 Para. 3.35 for high-temperature H₂S corrosion in hydrogen service." },
+        SULFIDATION_ONSET: { badge: "SULFIDATION ONSET", cls: "warn", desc: "Shell exceeds the approximate onset benchmark without hydrogen. Check refractory for cracks, spalling, or lifted lining." },
+        SULFIDATION_CONCERN: { badge: "HOT-SIDE RISK", cls: "bad", desc: "Shell exceeds the practical sulfidation concern benchmark for iron-based alloys in reactive sulfur service without hydrogen. Expect broad, even thinning under iron sulfide scale." }
+      },
+      paintCold: "Sound paint is consistent with a cold-side mechanism. Confirm it with other evidence.",
+      paintHot: "Heat-damaged paint warrants a check of the refractory and shell temperature.",
+      ptrOkBadge: "PTR ALLOWED",
+      ptrNoBadge: "CTP REQUIRED",
+      ptrOkDesc: "Uniformity screen satisfied (≥ 15 readings and t_mm ≥ 0.90 × t_am).",
+      ptrNoDesc: "Uniformity screen not met: build Critical Thickness Profiles (CTP) across the thinned area.",
+      covOkBadge: "COVERAGE REPORTED",
+      covNoBadge: "UNCONFIRMED",
+      covOkDesc: "No unmeasured nozzle zones reported.",
+      covNoDesc: "Unmeasured areas beside nozzles leave the shell as a whole unconfirmed; plan external NDE or access."
+    },
+    ar: {
+      title: "حاسبة النافذة الحرارية لأبدان الأوعية المبطنة بالحراريات",
+      subtitle: "API RP 571 (2020) البنود 3.29.3 و3.29.6 و3.61.3 و3.53.1 وAPI 579-1 (2021) البند 4.3.3.2.",
+      hInputs: "مدخلات حرارة البدن والخدمة وقياسات السماكة",
+      sThermal: "معاملات النافذة الحرارية",
+      sClues: "حالة الطلاء الخارجي وتغطية الفحص",
+      sUt: "فحص قراءات السماكة النقطية (API 579-1 البند 4.3.3.2)",
+      lTshell: "درجة حرارة معدن البدن المقاسة T<sub>shell</sub>",
+      lTdew: "نقطة ندى الحمض المحسوبة T<sub>dew</sub>",
+      lMargin: "الهامش المطلوب فوق نقطة الندى",
+      lH2: "هل يوجد هيدروجين في الغاز؟",
+      lPaint: "حالة الطلاء الخارجي للبدن",
+      lUninsp: "هل توجد مناطق غير مقاسة بجانب الفتحات؟",
+      lTavg: "متوسط السماكة المقاسة t<sub>am</sub>",
+      lTmin: "أقل قراءة سماكة t<sub>mm</sub>",
+      lNpts: "عدد قراءات السماكة النقطية",
+      h2No: "لا",
+      h2Yes: "نعم",
+      paintYes: "طلاء خارجي سليم وغير متأثر بالحرارة",
+      paintNo: "طلاء متغير اللون أو متقشر أو محترق",
+      uninspNo: "لا (تم تغطية كامل البدن بالفحص)",
+      uninspYes: "نعم (مناطق بجانب الفتحات تعذر قياسها داخلياً)",
+      go: "تقييم النافذة الحرارية وفحص السماكات",
+      fine: "القيم الافتراضية تمثل بقعة باردة جهة الرياح والمطر (132 °C مقابل نقطة ندى 140 °C بهامش 6 °C) وتآكلاً غير منتظم (13.8 mm مقابل متوسط 16.0 mm) يتطلب ملفات سماكة.",
+      hOut: "نتائج الفحص التشخيصي",
+      notesTitle: "تذكيرات ميدانية أساسية (API RP 571 وAPI 579-1)",
+      notes: [
+        "<b>الجانب البارد مقابل الساخن:</b> سلامة الطلاء الخارجي ترجح تكثف الحمض خلف بطانة سليمة وليس بقعة ساخنة.",
+        "<b>عينة القشور:</b> احتفظ بعينة قشور قبل الترميل للتمييز بين قشور كبريتيد الحديد ورواسب الحمض.",
+        "<b>حساب نقطة الندى:</b> درجة 140 °C (280 °F) قيمة مرجعية شائعة لغاز المداخن؛ احسب نقطة الندى الفعلية حسب تركيب الغاز والضغط."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة فحص مبدئي فقط. راجع جميع القيم مقابل API RP 571 (2020) وAPI 579-1 (2021).",
+      langBtn: "English",
+      mRegime: "تشخيص النافذة الحرارية (API RP 571)",
+      mBounds: "حدود الفحص الحراري والهوامش",
+      mPaint: "دلالة الطلاء والبطانة الحرارية (البند 3.53.1)",
+      mPtr: "فحص نوع بيانات السماكة (API 579-1 البند 4.3.3.2)",
+      mCov: "تأكيد تغطية فحص البدن",
+      regimes: {
+        BELOW_DEW_POINT: { badge: "خطر الجانب البارد", cls: "bad", desc: "حرارة البدن أقل من نقطة ندى الحمض. يتوقع نقر عريض ضحل بسبب تكثف الحمض خلف بطانة سليمة." },
+        IN_DEW_MARGIN: { badge: "هامش منخفض", cls: "warn", desc: "الحرارة أعلى من نقطة الندى لكنها أقل من هامش الأمان 6 °C (10 °F). الرياح أو الحمل المنخفض قد يسببان التكثف." },
+        SAFE_WINDOW: { badge: "داخل النافذة الآمنة", cls: "ok", desc: "حرارة البدن فوق هامش نقطة الندى وأقل من بداية الكبرتة الخالية من الهيدروجين (230 °C (450 °F))." },
+        H2_SERVICE_REVIEW: { badge: "يلزم منحنى H2", cls: "warn", desc: "البدن أعلى من هامش الندى ولكن يوجد هيدروجين. قيم الحد الأعلى باستخدام بيانات الكبرتة لخدمة الهيدروجين." },
+        SULFIDATION_ONSET: { badge: "بداية الكبرتة", cls: "warn", desc: "البدن يتجاوز 230 °C (450 °F). افحص البطانة الحرارية بحثاً عن شقوق أو تقشر أو انفصال." },
+        SULFIDATION_CONCERN: { badge: "خطر الجانب الساخن", cls: "bad", desc: "البدن يتجاوز 260 °C (500 °F) حد القلق العملي للكبرتة. يتوقع تآكل واسع منتظم تحت قشرة كبريتيد الحديد." }
+      },
+      paintCold: "الطلاء الخارجي السليم يدعم فرضية تكثف الحمض على الجانب البارد خلف بطانة سليمة.",
+      paintHot: "تلف الطلاء الخارجي بالحرارة يدعم انهيار البطانة الحرارية (شقوق أو تقشر أو انفصال).",
+      ptrOkBadge: "القراءات النقطية مسموحة",
+      ptrNoBadge: "يلزم ملفات سماكة CTP",
+      ptrOkDesc: "تحقق شرط التجانس (≥ 15 قراءة وأقل قراءة ≥ 0.90 × المتوسط).",
+      ptrNoDesc: "لم يتحقق شرط التجانس: يلزم بناء ملفات سماكة حرجة (CTP) عبر المنطقة المتآكلة.",
+      covOkBadge: "التغطية مسجلة",
+      covNoBadge: "غير مؤكد",
+      covOkDesc: "لا توجد مناطق غير مقاسة بجانب الفتحات.",
+      covNoDesc: "وجود مناطق غير مقاسة بجانب الفتحات يترك سلامة كامل البدن غير مؤكدة؛ يلزم فحص خارجي أو إتاحة وصول."
+    }
+  };
+
+  function cToF(c) { return c * 9 / 5 + 32; }
+  function fToC(f) { return (f - 32) * 5 / 9; }
+  function dCToF(dc) { return dc * 9 / 5; }
+  function dFToC(df) { return df * 5 / 9; }
+
+  function getSiInputs() {
+    function v(id) { var value = document.getElementById(id).value; return value === "" ? NaN : Number(value); }
+    return {
+      tShell: readQuantity("tShell", fToC),
+      tDew: readQuantity("tDew", fToC),
+      dewMargin: readQuantity("dewMargin", dFToC),
+      hasH2: document.getElementById("hasH2").value === "yes",
+      paintSound: document.getElementById("paintSound").value === "yes",
+      uninspectedZones: document.getElementById("uninspectedZones").value === "yes",
+      tAvg: readQuantity("tAvg", function (v) { return v * MM_PER_IN; }),
+      tMin: readQuantity("tMin", function (v) { return v * MM_PER_IN; }),
+      nPts: v("nPts"),
+      uniformLossConfirmed: document.getElementById("uniformLossConfirmed").value === "yes",
+      ndeConfirmsGeneral: document.getElementById("ndeConfirmsGeneral").value === "yes"
+    };
+  }
+
+  function convertInputs(toUnit) {
+    ["tShell", "tDew"].forEach(function (id) { toggleQuantity(id, toUnit, fToC, cToF); });
+    toggleQuantity("dewMargin", toUnit, dFToC, dCToF);
+    ["tAvg", "tMin"].forEach(function (id) {
+      toggleQuantity(id, toUnit, function (v) { return v * MM_PER_IN; }, function (v) { return v / MM_PER_IN; });
+    });
+  }
+
+  function fmtTemp(c) {
+    if (state.unit === "SI") return c.toFixed(1) + " °C";
+    return cToF(c).toFixed(1) + " °F";
+  }
+  function fmtDelta(dc) {
+    var sign = dc >= 0 ? "+" : "";
+    if (state.unit === "SI") return sign + dc.toFixed(1) + " °C";
+    return sign + dCToF(dc).toFixed(1) + " °F";
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    var r = window.RefractoryWindowCalc.evaluateRefractoryWindow(getSiInputs());
+    var out = document.getElementById("out");
+    if (!r.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + tr("ERROR", "خطأ") + '</span> ' + tr(r.error, errorsAr[r.error]) + '</div>';
+      return;
+    }
+
+    var reg = t.regimes[r.regime];
+    var descriptions = {
+      BELOW_DEW_POINT: "حرارة الجدار دون نقطة الندى الحمضية. افحص احتمال التكاثف والحفر السطحية.",
+      IN_DEW_MARGIN: "حرارة الجدار لا تحقق الهامش المدخل فوق نقطة الندى.",
+      SAFE_WINDOW: "تحقق هامش نقطة الندى ولم تُتجاوز درجة بداية التآكل التقريبية في غياب الهيدروجين.",
+      H2_SERVICE_REVIEW: "تحقق هامش نقطة الندى. راجع بيانات التآكل بالكبريت الخاصة بالخدمة المحتوية على الهيدروجين.",
+      SULFIDATION_ONSET: "تجاوزت حرارة الجدار درجة البداية التقريبية في غياب الهيدروجين. افحص البطانة.",
+      SULFIDATION_CONCERN: "تجاوزت حرارة الجدار درجة الأهمية العملية للتآكل بالكبريت في الخدمة المعنية."
+    };
+    var ptrBadge = r.ptrAllowed ? '<span class="pill ok">' + t.ptrOkBadge + '</span>' : '<span class="pill warn">' + t.ptrNoBadge + '</span>';
+    var covBadge = r.shellConfirmed ? '<span class="pill ok">' + t.covOkBadge + '</span>' : '<span class="pill bad">' + t.covNoBadge + '</span>';
+
+    out.innerHTML =
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mRegime + '</span><span class="pill ' + reg.cls + '">' + reg.badge + '</span></div>' +
+        '<div><b>' + fmtTemp(r.tShell) + '</b></div>' +
+        '<div class="fine">' + tr(reg.desc, descriptions[r.regime]) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mBounds + '</span><span class="pill ok">' + (r.hasH2 ? tr("HYDROGEN SERVICE", "خدمة تحتوي على الهيدروجين") : tr("WITHOUT HYDROGEN", "بدون هيدروجين")) + '</span></div>' +
+        '<table class="mini">' +
+          '<tr><th>' + tr('Min Target (T<sub>dew</sub> + Margin)', 'الهدف الأدنى (نقطة الندى + الهامش)') + '</th><td><b>' + fmtTemp(r.tMinSafe) + '</b> (' + fmtDelta(r.marginAboveMinSafe) + ')</td></tr>' +
+          '<tr><th>' + tr('Margin vs. Dew Point', 'الفرق عن نقطة الندى') + '</th><td>' + fmtDelta(r.marginAboveDew) + '</td></tr>' +
+          '<tr><th>' + tr('Sulfidation Onset and Practical Concern', 'مؤشرا بداية التآكل بالكبريت والأهمية العملية') + '</th><td>' + (r.hasH2 ? tr("Service-specific review", "مراجعة خاصة بالخدمة") : fmtTemp(r.tSulfOnset) + tr(" and ", " و") + fmtTemp(r.tSulfConcern)) + '</td></tr>' +
+        '</table>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mPaint + '</span></div>' +
+        '<div class="fine" style="margin-top:4px;">' + (r.paintSound ? t.paintCold : t.paintHot) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mPtr + '</span>' + ptrBadge + '</div>' +
+        '<div><b>' + (r.ptrRatio * 100).toFixed(1) + '%</b> <span class="fine">(t<sub>mm</sub>/t<sub>am</sub> ≥ 90.0%)</span></div>' +
+        '<div class="fine">' + (r.ptrAllowed ? tr("Point-reading data screen satisfied for the examined area.", "تحققت شروط بيانات القراءات النقطية للمنطقة المفحوصة.") : tr("Confirm uniform loss and the adequacy of NDE coverage. Use thickness profiles if the point-reading requirements are not met.", "أكد انتظام فقد السماكة وكفاية التغطية بالفحص. استخدم مقاطع السماكة إذا لم تتحقق شروط القراءات النقطية.")) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mCov + '</span>' + covBadge + '</div>' +
+        '<div class="fine" style="margin-top:4px;">' + (r.shellConfirmed ? tr("No inaccessible zones were reported. Assess the measured wall separately.", "لم تُبلّغ مناطق متعذرة الوصول. قيّم السماكة المقاسة بصورة مستقلة.") : t.covNoDesc) + '</div>' +
+      '</div>';
+  }
+
+  function applyLang() {
+    var t = i18n[state.lang];
+    var uT = state.unit === "SI" ? "°C" : "°F";
+    var uL = state.unit === "SI" ? "mm" : "in.";
+    document.getElementById("unitBtn").textContent = state.unit === "SI" ? "SI (°C, mm)" : "USC (°F, in.)";
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    ["title", "subtitle", "hInputs", "sThermal", "sClues", "sUt", "go", "fine", "hOut", "notesTitle", "footLeft", "footRight", "langBtn"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    document.getElementById("fine").textContent = tr("The cold-spot example requires thickness profiles. The 6 °C default is the rounded API RP 571 back-end flue-gas recommendation. Enter the margin applicable to your service.", "يتطلب مثال البقعة الباردة مقاطع السماكة. القيمة الافتراضية هي التوصية المقربة للجزء الخلفي من منظومة غاز المداخن. أدخل الهامش المناسب للخدمة.");
+    document.getElementById("lTshell").innerHTML = t.lTshell + ' (<span class="uTemp">' + uT + '</span>)';
+    document.getElementById("lTdew").innerHTML = t.lTdew + ' (<span class="uTemp">' + uT + '</span>)';
+    document.getElementById("lMargin").innerHTML = t.lMargin + ' (<span class="uTemp">' + uT + '</span>)';
+    document.getElementById("lH2").textContent = t.lH2;
+    document.getElementById("lPaint").textContent = t.lPaint;
+    document.getElementById("lUninsp").textContent = t.lUninsp;
+    document.getElementById("lTavg").innerHTML = t.lTavg + ' (<span class="uLen">' + uL + '</span>)';
+    document.getElementById("lTmin").innerHTML = t.lTmin + ' (<span class="uLen">' + uL + '</span>)';
+    document.getElementById("lNpts").textContent = t.lNpts;
+
+    document.getElementById("hasH2").options[0].text = t.h2No;
+    document.getElementById("hasH2").options[1].text = t.h2Yes;
+    document.getElementById("paintSound").options[0].text = t.paintYes;
+    document.getElementById("paintSound").options[1].text = t.paintNo;
+    document.getElementById("uninspectedZones").options[0].text = t.uninspNo;
+    document.getElementById("uninspectedZones").options[1].text = t.uninspYes;
+
+    document.getElementById("lUniformLoss").textContent = tr('Uniform loss confirmed with no localized indications?', 'هل تأكد انتظام الفقد دون مؤشرات لفقد موضعي؟');
+    document.getElementById("uniformLossConfirmed").options[0].text = tr("No", "لا");
+    document.getElementById("uniformLossConfirmed").options[1].text = tr("Yes", "نعم");
+    document.getElementById("lNdeGeneral").textContent = tr('Does NDE coverage justify fewer than 15 points?', 'هل تبرر تغطية الفحص استخدام أقل من 15 نقطة؟');
+    document.getElementById("ndeConfirmsGeneral").options[0].text = tr("No", "لا");
+    document.getElementById("ndeConfirmsGeneral").options[1].text = tr("Yes", "نعم");
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    render();
+  }
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+    document.querySelectorAll(".uTemp").forEach(function (el) { el.textContent = next === "SI" ? "°C" : "°F"; });
+    document.querySelectorAll(".uLen").forEach(function (el) { el.textContent = next === "SI" ? "mm" : "in."; });
+    applyLang();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input, select").forEach(function (el) { el.addEventListener("change", render); });
+  document.querySelectorAll('input[type="number"]').forEach(function (el) {
+    el.addEventListener("input", function () { delete unitValues[el.id]; });
+  });
+  applyLang();
+}
+</script>
+</body>
+</html>

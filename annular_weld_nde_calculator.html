@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API 653 and API RP 945 Rejected Annular Weld NDE Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.28rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.12rem; color: var(--navy); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  table.mini { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+  table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  input[type="number"], .uLen, .uLong, .uStr, .uTemp { direction: ltr; unicode-bidi: isolate; }
+  [dir="rtl"] .mini th, [dir="rtl"] .mini td { text-align: start; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">API 653 and API RP 945 Annular Ring Weld NDE Calculator</h1>
+      <p id="subtitle">API 653 Para. 9.11.2.3, Para. 9.11.2.4, and API RP 945 Para. 4.3.2, Para. 6.3.1 (Pre-Cut WFMT, Cut Line, and 5t Clearance).</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (mm)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Shell Course, Cut Line, and NDE Parameters</h3>
+    <div class="subhead" id="sShell">Bottom Shell Course and Weld Clearance</div>
+    <div class="grid2">
+      <div><label id="lT">Bottom shell course thickness t (<span class="uLen">mm</span>)</label><input id="shellT" type="number" step="any" value="22"></div>
+      <div><label id="lOffset">New weld offset from vertical shell weld (<span class="uLen">mm</span>)</label><input id="weldOffset" type="number" step="any" value="115"></div>
+      <div><label id="lTough">Shell material toughness status</label>
+        <select id="toughnessKnown">
+          <option value="unknown" id="optUnknown">Unknown Toughness (API 653 9.11.2.4 applies)</option>
+          <option value="known" id="optKnown">Verified Toughness</option>
+        </select>
+      </div>
+      <div><label id="lWfmt">Prepared WFMT blast band each side (<span class="uLen">mm</span>)</label><input id="wfmtBand" type="number" step="any" value="125"></div>
+    </div>
+
+    <div class="subhead" id="sCut">Removal Method and Crack Climb</div>
+    <div class="grid2">
+      <div><label id="lMethod">Shell-to-bottom removal method</label>
+        <select id="method">
+          <option value="cut_parallel" id="optCut">Parallel shell cut above weld (see code basis)</option>
+          <option value="gouge_full" id="optGouge">Remove full weld, penetration and HAZ by gouging or grinding</option>
+        </select>
+      </div>
+      <label class="checkrow"><input id="arcGouged" type="checkbox" checked><span id="lArcGouged">Full removal uses arc gouging</span></label>
+    <div><label id="lCutH">Planned parallel cut height above weld (<span class="uLen">mm</span>)</label><input id="cutHeight" type="number" step="any" value="20"></div>
+      <div><label id="lCrack">Observed shell-side crack climb above weld (<span class="uLen">mm</span>)</label><input id="crackClimb" type="number" step="any" value="0"></div>
+    </div>
+
+    <label for="codeUnit" id="codeUnitLabel">Code limit basis</label>
+    <select id="codeUnit" aria-labelledby="codeUnitLabel">
+      <option value="SI">SI code values</option>
+      <option value="USC">USC code values</option>
+    </select>
+    <button class="go" id="go" type="button">Evaluate NDE Band, Cut Line, and Clearance</button>
+    <p class="fine" id="fine" style="margin-top:10px;">Defaults reflect a 22 mm (0.866 in.) bottom shell course in lean amine service with unknown toughness. Try entering a crack climb of 20 mm to see the cut-line escalation check.</p>
+  </section>
+
+  <section>
+    <h3 id="hOut">Verification Results</h3>
+    <div id="out" class="fine">Calculating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Key Code Controls</strong>
+      <ul id="notesList">
+        <li><b>API RP 945, Para. 4.3.2:</b> Amine cracking of carbon steel is driven by residual stress near welds; a soft weld is not proof against cracking.</li>
+        <li><b>API RP 945, Para. 6.3.1:</b> Pre-cut WFMT requires a near-white blast over a band normally 100 mm to 150 mm (4 in. to 6 in.) on each side of the weld.</li>
+        <li><b>API 653, Para. 9.11.2.3:</b> Cut shell see code basis above weld or remove full weld plus HAZ. Arc-gouged areas require MT, with repair and re-examination of defective areas.</li>
+        <li><b>API 653, Para. 9.11.2.4:</b> Unknown shell toughness requires new bottom or annular welds ≥ max(75 mm [3 in.], 5t) from bottom-course vertical welds.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Screening aid only. Verify all repair details against API 653 and API RP 945.</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.AnnularWeldNDECalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  function numeric(value) {
+    return typeof value === "number" || (typeof value === "string" && value.trim() !== "")
+      ? Number(value)
+      : NaN;
+  }
+
+  function evaluateAnnularWeldNDE(inp) {
+    if (!inp || typeof inp !== "object") {
+      return { ok: false, error: "Supply an input object." };
+    }
+    var usc = inp.codeUnit === "USC";
+    var shellT = numeric(inp.shellT);
+    var weldOffset = numeric(inp.weldOffset);
+    var wfmtBand = numeric(inp.wfmtBand);
+    var cutHeight = inp.method === "gouge_full" ? 0 : numeric(inp.cutHeight);
+    var crackClimb = numeric(inp.crackClimb);
+    var method = inp.method === "gouge_full" ? "gouge_full" : "cut_parallel";
+    var toughnessKnown = inp.toughnessKnown === true || inp.toughnessKnown === "known";
+
+    if (![shellT, weldOffset, wfmtBand, cutHeight, crackClimb].every(Number.isFinite) || !(shellT > 0 && weldOffset >= 0 && wfmtBand >= 0 && (method === "gouge_full" || cutHeight >= 0) && crackClimb >= 0)) {
+      return { ok: false, error: "Check inputs: shell thickness must be positive and dimensions must be zero or positive." };
+    }
+
+    var wfmtMin = usc ? 4 * 25.4 : 100;
+    var wfmtMax = usc ? 6 * 25.4 : 150;
+    var wfmtPass = wfmtBand >= wfmtMin;
+    var wfmtTypical = wfmtPass && wfmtBand <= wfmtMax;
+
+    var minCodeCut = usc ? 0.5 * 25.4 : 13;
+    var cutCodePass = method === "gouge_full" ? true : (cutHeight >= minCodeCut);
+    var crackCleared = true;
+    var recommendedCutHeight = minCodeCut;
+
+    if (method === "cut_parallel") {
+      if (crackClimb > 0) {
+        crackCleared = cutHeight > crackClimb;
+        recommendedCutHeight = Math.max(minCodeCut, crackClimb + 10.0);
+      }
+    } else {
+      if (crackClimb > 0) {
+        crackCleared = false;
+        recommendedCutHeight = Math.max(minCodeCut, crackClimb + 10.0);
+      }
+    }
+
+    // The full-removal route may use grinding alone. No arc gouging is assumed for a parallel cut.
+    var postGougeMtRequired = method === "gouge_full" && inp.arcGouged !== false;
+
+    var fiveT = 5.0 * shellT;
+    var fixedClearance = usc ? 3 * 25.4 : 75;
+    var minWeldClearance = Math.max(fixedClearance, fiveT);
+    var governingRule = fiveT >= fixedClearance ? "5t" : "75mm";
+    var clearancePass = toughnessKnown ? true : (weldOffset >= minWeldClearance);
+
+    if (!Number.isFinite(fiveT) || !Number.isFinite(recommendedCutHeight)) {
+      return { ok: false, error: "Dimensions are outside the calculable range." };
+    }
+    var overallPass = wfmtPass && cutCodePass && crackCleared && clearancePass;
+
+    return {
+      ok: true,
+      shellT: shellT,
+      method: method,
+      toughnessKnown: toughnessKnown,
+      wfmtBand: wfmtBand,
+      wfmtMin: wfmtMin,
+      wfmtMax: wfmtMax,
+      wfmtPass: wfmtPass,
+      wfmtTypical: wfmtTypical,
+      minCodeCut: minCodeCut,
+      cutHeight: cutHeight,
+      cutCodePass: cutCodePass,
+      crackClimb: crackClimb,
+      crackCleared: crackCleared,
+      recommendedCutHeight: recommendedCutHeight,
+      postGougeMtRequired: postGougeMtRequired,
+      fiveT: fiveT,
+      minWeldClearance: minWeldClearance,
+      governingRule: governingRule,
+      weldOffset: weldOffset,
+      clearancePass: clearancePass,
+      overallPass: overallPass
+    };
+  }
+  return { evaluateAnnularWeldNDE: evaluateAnnularWeldNDE };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+  var MM_PER_IN = 25.4;
+
+  var i18n = {
+    en: {
+      title: "API 653 and API RP 945 Annular Ring Weld NDE Calculator",
+      subtitle: "API 653 Para. 9.11.2.3, Para. 9.11.2.4, and API RP 945 Para. 4.3.2, Para. 6.3.1 (Pre-Cut WFMT, Cut Line, and 5t Clearance).",
+      hInputs: "Shell Course, Cut Line, and NDE Parameters",
+      sShell: "Bottom Shell Course and Weld Clearance",
+      sCut: "Removal Method and Crack Climb",
+      lT: "Bottom shell course thickness t",
+      lOffset: "New weld offset from vertical shell weld",
+      lTough: "Shell material toughness status",
+      lWfmt: "Prepared WFMT blast band each side",
+      lMethod: "Shell-to-bottom removal method",
+      lCutH: "Planned parallel cut height above weld",
+      lCrack: "Observed shell-side crack climb above weld",
+      optUnknown: "Unknown Toughness (API 653 9.11.2.4 applies)",
+      optKnown: "Verified Toughness",
+      optCut: "Parallel shell cut above weld (see code basis)",
+      optGouge: "Remove full weld, penetration and HAZ by gouging or grinding",
+      go: "Evaluate NDE Band, Cut Line, and Clearance",
+      fine: "Defaults reflect a 22 mm (0.866 in.) bottom shell course in lean amine service with unknown toughness. Try entering a crack climb of 20 mm to see the cut-line escalation check.",
+      hOut: "Verification Results",
+      notesTitle: "Key Code Controls",
+      notes: [
+        "<b>API RP 945, Para. 4.3.2:</b> Amine cracking of carbon steel is driven by residual stress near welds; a soft weld is not proof against cracking.",
+        "<b>API RP 945, Para. 6.3.1:</b> Pre-cut WFMT requires a near-white blast over a band normally 100 mm to 150 mm (4 in. to 6 in.) on each side of the weld.",
+        "<b>API 653, Para. 9.11.2.3:</b> Cut shell see code basis above weld or remove full weld plus HAZ. Arc-gouged areas require MT, with repair and re-examination of defective areas.",
+        "<b>API 653, Para. 9.11.2.4:</b> Unknown shell toughness requires new bottom or annular welds ≥ max(75 mm [3 in.], 5t) from bottom-course vertical welds."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Screening aid only. Verify all repair details against API 653 and API RP 945.",
+      langBtn: "العربية",
+      pass: "PASS", fail: "ACTION REQUIRED", warn: "REQUIRED",
+      mWfmt: "API RP 945 Para. 6.3.1 Pre-Cut WFMT Band",
+      mCut: "API 653 Para. 9.11.2.3 Cut Line and Crack Clearance",
+      mMt: "API 653 Para. 9.11.2.3 Post-Gouge MT Hold Point",
+      mClr: "API 653 Para. 9.11.2.4 Vertical Weld Clearance",
+      wfmtOk: "Meets normal 100 to 150 mm (4 to 6 in.) near-white blast band on each side of the weld.",
+      wfmtLow: "Below normal 100 mm (4 in.) minimum band. Expand near-white blast before WFMT.",
+      cutOk: "Satisfies minimum 13 mm (1/2 in.) parallel cut above weld and clears mapped crack height.",
+      cutGougeOk: "Full weld and HAZ removal selected; no shell crack climb reported above weld.",
+      cutFailCode: "Planned parallel cut is below the 13 mm (1/2 in.) code minimum.",
+      cutFailCrack: "Crack reaches or exceeds the planned cut or gouge zone. Move cut above crack tip (suggest ≥ ",
+      cutFailCrackEnd: ") and re-test the cut edge.",
+      mtDesc: "Arc-gouged areas of the shell-to-bottom weld shall be examined by MT, repaired where defective, and re-tested before fit-up.",
+      clrOk: "New annular weld offset clears the required max(75 mm, 5t) exclusion zone.",
+      clrKnown: "Toughness verified; Para. 9.11.2.4 unknown-toughness rule not triggered, but verify API 653 and API 650 weld spacing.",
+      clrFail: "Insufficient offset from bottom-course vertical weld. Relocate radial weld outside exclusion zone."
+    },
+    ar: {
+      title: "حاسبة فحوصات لحام الحلقة الحلقية المرفوضة (API 653 و API RP 945)",
+      subtitle: "API 653 البند 9.11.2.3 والبند 9.11.2.4، و API RP 945 البند 4.3.2 والبند 6.3.1 (نطاق WFMT، خط القطع، وخلوص 5t).",
+      hInputs: "مدخلات البدن السفلي وخط القطع والفحص غير الإتلافي",
+      sShell: "البدن السفلي وخلوص اللحامات الجديدة",
+      sCut: "طريقة الإزالة وامتداد الشرخ",
+      lT: "سماكة الحلقة السفلية للبدن t",
+      lOffset: "مسافة اللحام الجديد عن اللحام الرأسي للبدن",
+      lTough: "حالة متانة معدن البدن (Toughness)",
+      lWfmt: "عرض نطاق السفع لفحص WFMT على كل جانب",
+      lMethod: "طريقة فصل لحام البدن بالقاع",
+      lCutH: "ارتفاع القطع الموازي المخطط فوق اللحام",
+      lCrack: "امتداد الشرخ المرصود في البدن فوق اللحام",
+      optUnknown: "متانة غير معروفة (ينطبق API 653 البند 9.11.2.4)",
+      optKnown: "متانة معروفة وموثقة",
+      optCut: "قطع موازٍ للبدن فوق اللحام (راجع نظام المعيار)",
+      optGouge: "إزالة كامل لحام التثبيت ومنطقة HAZ بالتجويف أو الجلخ",
+      go: "تقييم نطاق الفحص وخط القطع والخلوص",
+      fine: "القيم الافتراضية تمثل بدناً سفلياً بسماكة 22 مم في خدمة الأمين بمتانة غير معروفة. جرب إدخال امتداد شرخ 20 مم لملاحظة رفع خط القطع.",
+      hOut: "نتائج التحقق الهندسي",
+      notesTitle: "الضوابط الكودية الأساسية",
+      notes: [
+        "<b>API RP 945 البند 4.3.2:</b> تشقق الأمين في الصلب الكربوني يحركه الإجهاد المتبقي قرب اللحامات؛ واللحام الطري لا يمنع التشقق.",
+        "<b>API RP 945 البند 6.3.1:</b> فحص WFMT قبل القطع يتطلب سفعاً شبه أبيض بعرض طبيعي من 100 إلى 150 مم (4 إلى 6 بوصات) على كل جانب.",
+        "<b>API 653 البند 9.11.2.3:</b> قطع البدن راجع نظام المعيار فوق اللحام أو إزالة كامل اللحام و HAZ. تفحص مناطق التجويف بـ MT وتصلح ويعاد فحصها.",
+        "<b>API 653 البند 9.11.2.4:</b> عند عدم معرفة متانة البدن يجب إبعاد اللحامات الجديدة بمسافة ≥ max(75 مم، 5t) عن اللحامات الرأسية."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة فحص مبدئي فقط. راجع جميع تفاصيل الإصلاح مقابل API 653 و API RP 945.",
+      langBtn: "English",
+      pass: "ناجح", fail: "يلزم إجراء", warn: "إلزامي",
+      mWfmt: "نطاق فحص WFMT قبل القطع (API RP 945 البند 6.3.1)",
+      mCut: "خط القطع وتجاوز الشرخ (API 653 البند 9.11.2.3)",
+      mMt: "نقطة توقف فحص MT بعد التجويف (API 653 البند 9.11.2.3)",
+      mClr: "خلوص اللحام الرأسي للبدن (API 653 البند 9.11.2.4)",
+      wfmtOk: "يستوفي النطاق الطبيعي من 100 إلى 150 مم (4 إلى 6 بوصات) على كل جانب من اللحام.",
+      wfmtLow: "أقل من الحد الأدنى الطبيعي 100 مم (4 بوصات). وسع نطاق السفع شبه الأبيض قبل الفحص.",
+      cutOk: "يستوفي الحد الأدنى 13 مم (1/2 بوصة) فوق اللحام ويتجاوز امتداد الشرخ المرصود.",
+      cutGougeOk: "تم اختيار إزالة كامل اللحام و HAZ دون رصد امتداد شرخ في البدن.",
+      cutFailCode: "ارتفاع القطع الموازي أقل من الحد الأدنى الكودي 13 مم (1/2 بوصة).",
+      cutFailCrack: "الشرخ يصل إلى خط القطع أو منطقة التجويف. ارفع خط القطع فوق طرف الشرخ (مقترح ≥ ",
+      cutFailCrackEnd: ") وأعد فحص حافة القطع.",
+      mtDesc: "يجب فحص مناطق التجويف القوسي في لحام البدن بالقاع بـ MT وإصلاح أي مؤشر وإعادة الفحص قبل تركيب الحلقة الجديدة.",
+      clrOk: "مسافة اللحام الجديد تستوفي منطقة الخلوص المطلوبة max(75 مم، 5t).",
+      clrKnown: "المتانة موثقة؛ شرط المتانة غير المعروفة غير مفعل، مع الالتزام بمسافات API 653 و API 650.",
+      clrFail: "المسافة عن اللحام الرأسي غير كافية. انقل اللحام القطري خارج منطقة الخلوص."
+    }
+  };
+
+  function tr(en, ar) {
+    return state.lang === "ar" ? ar : en;
+  }
+
+  function fieldNumber(value) {
+    return value === "" ? NaN : Number(value);
+  }
+
+  function siInput(id, convert) {
+    var el = document.getElementById(id);
+    var previous = el.unitConversion;
+    if (state.unit === "USC" && previous && previous.to === el.value) {
+      return fieldNumber(previous.from);
+    }
+    return convert(fieldNumber(el.value));
+  }
+
+  function convertField(el, convert) {
+    if (el.value === "") return;
+    var previous = el.unitConversion;
+    var source = el.value;
+    el.value = previous && previous.to === source
+      ? previous.from
+      : String(Number(convert(Number(source)).toPrecision(15)));
+    el.unitConversion = { from: source, to: el.value };
+  }
+
+  function getSiInputs() {
+    var lf = state.unit === "SI" ? 1 : MM_PER_IN;
+    return {
+      codeUnit: document.getElementById("codeUnit").value,
+      arcGouged: document.getElementById("arcGouged").checked,
+      shellT: siInput("shellT", function (value) { return value * lf; }),
+      weldOffset: siInput("weldOffset", function (value) { return value * lf; }),
+      wfmtBand: siInput("wfmtBand", function (value) { return value * lf; }),
+      cutHeight: siInput("cutHeight", function (value) { return value * lf; }),
+      crackClimb: siInput("crackClimb", function (value) { return value * lf; }),
+      method: document.getElementById("method").value,
+      toughnessKnown: document.getElementById("toughnessKnown").value
+    };
+  }
+
+  function convertInputs(toUnit) {
+    var lf = toUnit === "USC" ? (1 / MM_PER_IN) : MM_PER_IN;
+    ["shellT", "weldOffset", "wfmtBand", "cutHeight", "crackClimb"].forEach(function (id) {
+      var el = document.getElementById(id);
+      convertField(el, function (value) { return value * lf; });
+    });
+  }
+
+  function fmtLen(mm, dec) {
+    if (state.unit === "SI") return mm.toFixed(dec) + " mm";
+    return (mm / MM_PER_IN).toFixed(dec + 1) + " in.";
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    var r = window.AnnularWeldNDECalc.evaluateAnnularWeldNDE(getSiInputs());
+    var out = document.getElementById("out");
+    if (!r.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + t.fail + '</span> ' + tr(r.error, 'تحقق من القيم المدخلة والحدود المسموح بها.') + '</div>';
+      return;
+    }
+
+    var wfmtBadge = r.wfmtPass && !r.wfmtTypical ? '<span class="pill warn">' + tr('REVIEW', 'راجع') + '</span>' : r.wfmtPass ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    document.getElementById("arcGouged").disabled = r.method !== "gouge_full";
+    document.getElementById("cutHeight").disabled = r.method === "gouge_full";
+    var cutPassAll = r.cutCodePass && r.crackCleared;
+    var cutBadge = cutPassAll ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var clrBadge = r.clearancePass ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+
+    var cutMsg = "";
+    if (!r.cutCodePass) {
+      cutMsg = t.cutFailCode;
+    } else if (!r.crackCleared) {
+      cutMsg = t.cutFailCrack + fmtLen(r.recommendedCutHeight, 2) + t.cutFailCrackEnd;
+    } else {
+      cutMsg = r.method === "gouge_full" ? t.cutGougeOk : t.cutOk;
+    }
+
+    var clrMsg = r.toughnessKnown ? t.clrKnown : (r.clearancePass ? t.clrOk : t.clrFail);
+    var govText = r.governingRule === "5t" ? "5t (" + fmtLen(r.fiveT, 1) + ")" : fmtLen(r.minWeldClearance, 2);
+
+    out.innerHTML =
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mWfmt + '</span>' + wfmtBadge + '</div>' +
+        '<div><b>' + fmtLen(r.wfmtBand, 1) + '</b> <span class="fine">(' + tr("normal range: ", "النطاق المعتاد: ") + fmtLen(r.wfmtMin, 0) + tr(" to ", " إلى ") + fmtLen(r.wfmtMax, 0) + ')</span></div>' +
+        '<div class="fine">' + (r.wfmtTypical ? t.wfmtOk : (r.wfmtPass ? tr("Band exceeds the usual range. Verify inspected coverage.", "يتجاوز النطاق المعتاد. تحقق من تغطية الفحص.") : t.wfmtLow)) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mCut + '</span>' + cutBadge + '</div>' +
+        '<div><b>' + (r.method === "gouge_full" ? "" + tr("Full weld, penetration and HAZ", "كامل اللحام والمنطقة المتأثرة بالحرارة") + "" : fmtLen(r.cutHeight, 1)) + '</b> <span class="fine">(' + tr("code min: ", "حد المعيار: ") + fmtLen(r.minCodeCut, 1) + ', ' + tr("crack climb: ", "امتداد الشرخ: ") + fmtLen(r.crackClimb, 1) + ')</span></div>' +
+        '<div class="fine">' + cutMsg + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mMt + '</span><span class="pill warn">' + (r.postGougeMtRequired ? t.warn : tr('NOT TRIGGERED', 'لا ينطبق')) + '</span></div>' +
+        '<div class="fine">' + (r.postGougeMtRequired ? t.mtDesc : tr('API 653 requires MT wherever the weld is arc-gouged.', 'يتطلب API 653 فحصاً مغناطيسياً لأي منطقة من اللحام أزيلت بالقشط بالقوس.')) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mClr + '</span>' + clrBadge + '</div>' +
+        '<div><b>' + fmtLen(r.weldOffset, 1) + '</b> <span class="fine">' + tr("vs. min ", "مقابل الحد الأدنى ") + fmtLen(r.minWeldClearance, 1) + '</span></div>' +
+        '<table class="mini">' +
+          '<tr><th>5 × t</th><td>' + fmtLen(r.fiveT, 1) + '</td></tr>' +
+          '<tr><th>' + tr("Governing Limit", "الحد الحاكم") + '</th><td>' + govText + '</td></tr>' +
+        '</table>' +
+        '<div class="fine" style="margin-top:6px;">' + clrMsg + '</div>' +
+      '</div>';
+  }
+
+  function applyLang() {
+    var t = i18n[state.lang];
+    document.getElementById("codeUnitLabel").textContent = tr("Code limit basis", "نظام وحدات حدود المعيار");
+    document.getElementById("codeUnit").options[0].textContent = tr("SI code values", "قيم المعيار بالنظام الدولي");
+    document.getElementById("codeUnit").options[1].textContent = tr("USC code values", "قيم المعيار بالوحدات الأمريكية");
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    document.getElementById("lArcGouged").textContent = tr("Full removal uses arc gouging", "الإزالة الكاملة تشمل القشط بالقوس");
+    var unitTxt = state.unit === "SI" ? "mm" : "in.";
+    ["title", "subtitle", "hInputs", "sShell", "sCut", "lTough", "lMethod", "optUnknown", "optKnown", "optCut", "optGouge", "go", "fine", "hOut", "notesTitle", "footLeft", "footRight", "langBtn"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    document.getElementById("lT").innerHTML = t.lT + ' (<span class="uLen">' + unitTxt + '</span>)';
+    document.getElementById("lOffset").innerHTML = t.lOffset + ' (<span class="uLen">' + unitTxt + '</span>)';
+    document.getElementById("lWfmt").innerHTML = t.lWfmt + ' (<span class="uLen">' + unitTxt + '</span>)';
+    document.getElementById("lCutH").innerHTML = t.lCutH + ' (<span class="uLen">' + unitTxt + '</span>)';
+    document.getElementById("lCrack").innerHTML = t.lCrack + ' (<span class="uLen">' + unitTxt + '</span>)';
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    render();
+  }
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+    this.textContent = next === "SI" ? "SI (mm)" : "USC (in.)";
+    document.querySelectorAll(".uLen").forEach(function (el) { el.textContent = next === "SI" ? "mm" : "in."; });
+    render();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input, select").forEach(function (el) { el.addEventListener("change", render); });
+  applyLang();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API 579-1 Sharp Marks, Gouge, and Dent Screening Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.28rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.78rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.12rem; color: var(--navy); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  table.mini { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+  table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  html[dir="rtl"] .mini :is(th, td) { text-align: start; }
+  input[type="number"] { direction: ltr; text-align: start; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">API 579-1 Sharp Marks, Gouge, and Dent Screening Calculator</h1>
+      <p id="subtitle">API 510 (2022) Para. 5.5.2.3 and API 579-1 (2021) Para. 5.4.2.2, Para. 12.3.4.5, Toughness, and Scope Gates.</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (mm, J)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Mark Classification, NDE, Toughness, and Part 5 Inputs</h3>
+
+    <div class="subhead" id="sGates">Classification, Component Zone, and Scope Gates</div>
+    <div class="grid2">
+      <div><label id="lType">Mark type</label>
+        <select id="markType">
+          <option value="gouge">Gouge (metal removed or displaced)</option>
+          <option value="dent">Dent (inward shell deflection)</option>
+          <option value="dent_gouge">Gouge inside a Dent (combined)</option>
+        </select>
+      </div>
+      <div><label id="lLoc">Component zone</label>
+        <select id="location">
+          <option value="cylinder">Cylindrical Shell</option>
+          <option value="head">Formed Head</option>
+          <option value="cone">Conical Section</option>
+        </select>
+      </div>
+      <div><label id="lCreep">Operating temperature regime</label>
+        <select id="creep">
+          <option value="no">Below Creep Range</option>
+          <option value="yes">In Creep Range</option>
+        </select>
+      </div>
+      <div><label id="lNde">Full-surface MT or PT result</label>
+        <select id="ndeResult">
+          <option value="clean">No Crack-Like Indication</option>
+          <option value="crack">Crack-Like Indication Found</option>
+        <option value="pending">NDE pending</option>
+          </select>
+      </div>
+    </div>
+
+    <div class="subhead" id="sTough">Toughness and Work-Hardened Layer Gate</div>
+    <div class="grid2">
+      <div><label id="lCvn">Full-size Charpy at MOT (<span class="uEnergy">J</span>)</label><input id="cvn" type="number" step="any" value="34"></div>
+      <div><label id="lDress">Gouge dressed smooth after recording?</label>
+        <select id="dressed">
+          <option value="no">No (as-found sharp mark)</option>
+          <option value="yes">Yes (work-hardened layer removed)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="subhead" id="sGeom">Part 5 Gouge Screening Geometry (Para. 5.4.2.2)</div>
+    <div class="grid2">
+      <div><label id="lD">Corrected ID D at gouge (<span class="uLen">mm</span>)</label><input id="D" type="number" step="any" value="2400"></div>
+      <div><label id="lTc">Future corroded wall t<sub>c</sub> (<span class="uLen">mm</span>)</label><input id="tc" type="number" step="any" value="28.0"></div>
+      <div><label id="lTmm">Lowest wall at gouge t<sub>mm</sub> (<span class="uLen">mm</span>)</label><input id="tmm" type="number" step="any" value="24.5"></div>
+      <div><label id="lFCA">Future corrosion at gouge FCA<sub>l</sub> (<span class="uLen">mm</span>)</label><input id="fca" type="number" step="any" value="1.5"></div>
+      <div><label id="lRadius">Measured root radius r (<span class="uLen">mm</span>)</label><input id="radius" type="number" step="any" value="1.5"></div>
+      <div><label id="lLmsd">Distance to discontinuity L<sub>msd</sub> (<span class="uLen">mm</span>)</label><input id="Lmsd" type="number" step="any" value="600"></div>
+    </div>
+
+    <button class="go" id="go" type="button">Run Sharp Mark Screening</button>
+    <p class="fine" id="fine" style="margin-top:10px;">Defaults model a sharp shell gouge (D = 2,400 mm, t<sub>c</sub> = 28 mm, t<sub>mm</sub> = 24.5 mm, FCA = 1.5 mm, r = 1.5 mm, CVN = 34 J). The net wall passes. Establish toughness or remove the hardened layer, and remeasure and reassess the failed radius criterion. Level 3 is an alternative.</p>
+  </section>
+
+  <section>
+    <h3 id="hOut">Screening Results</h3>
+    <div id="out" class="fine">Calculating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Pre-Acceptance Reminders (API 510 and API 579-1)</strong>
+      <ul id="notesList">
+        <li><b>Clean and photograph first (API 510 Para. 5.5.2.3):</b> Photograph as found, during cleaning, and when clean at the same locations with a scale.</li>
+        <li><b>Record before dressing:</b> Always document dimensions and root radius before grinding smooth to remove a work-hardened layer.</li>
+        <li><b>Do not use dent % OD on gouges:</b> Passing Para. 5.4.2.2 limits does not complete the assessment. Head or cone dents and crack-like indications go to Level 3.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Screening aid only. Verify all calculations against API 510 (2022) and API 579-1 (2021) Parts 5 and 12.</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.SharpMarksCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  function readNumber(value) {
+    return typeof value === "number" || (typeof value === "string" && value.trim() !== "") ? Number(value) : NaN;
+  }
+
+  function evaluateSharpMark(inp) {
+    if (!inp || typeof inp !== "object") {
+      return { ok: false, error: "Input values are required." };
+    }
+    var markType = inp.markType || "gouge";
+    var location = inp.location || "cylinder";
+    var inCreep = inp.creep === "yes" || inp.creep === true;
+    var crackFound = inp.ndeResult === "crack" || inp.crackFound === true;
+    var cvnJ = inp.cvn === "" || inp.cvn == null ? NaN : readNumber(inp.cvn);
+    var dressed = inp.dressed === "yes" || inp.dressed === true;
+    var D = readNumber(inp.D);
+    var tc = readNumber(inp.tc);
+    var tmm = readNumber(inp.tmm);
+    var fca = readNumber(inp.fca);
+    var radius = readNumber(inp.radius);
+    var Lmsd = readNumber(inp.Lmsd);
+
+    if (!["gouge", "dent", "dent_gouge"].includes(markType) ||
+        !["cylinder", "head", "cone"].includes(location) ||
+        (inp.ndeResult && !["clean", "clear", "none", "no_crack", "pending", "crack"].includes(inp.ndeResult))) {
+      return { ok: false, error: "Select a valid mark type, zone and NDE result." };
+    }
+
+    // These routes do not use the isolated-gouge geometry or toughness calculation.
+    var preliminaryRoute = inCreep ? "CREEP_EXCLUDED" :
+      crackFound ? "LEVEL3_CRACK" :
+      inp.ndeResult === "pending" ? "NDE_PENDING" :
+      markType !== "gouge" && location !== "cylinder" ? "LEVEL3_HEAD_CONE_DENT" :
+      markType === "dent_gouge" ? "PART12_DENT_GOUGE" :
+      markType === "dent" ? "PART12_CYLINDER_DENT" : null;
+    if (preliminaryRoute) {
+      return { ok: true, markType: markType, location: location, inCreep: inCreep,
+        crackFound: crackFound, routeCode: preliminaryRoute, level1Eligible: false, gougeChecks: false };
+    }
+
+    if (![D, tc, tmm, fca, radius, Lmsd].every(Number.isFinite) || (inp.cvn != null && inp.cvn !== "" && !Number.isFinite(cvnJ))) {
+      return { ok: false, error: "Enter finite numeric values in the required fields." };
+    }
+    if (!(D > 0 && tc > 0 && tmm > 0 && fca >= 0 && radius >= 0 && Lmsd >= 0 && (Number.isNaN(cvnJ) || (Number.isFinite(cvnJ) && cvnJ >= 0)))) {
+      return { ok: false, error: "Check positive dimensions (D, t_c, t_mm) and non-negative FCA, radius, L_msd, and Charpy energy." };
+    }
+
+    var tNet = tmm - fca;
+    if (tNet <= 0) {
+      return { ok: false, error: "Net wall at gouge (t_mm - FCA) is zero or negative." };
+    }
+    if (tNet > tc) {
+      return { ok: false, error: "Net wall at gouge (t_mm - FCA) cannot exceed future corroded wall t_c." };
+    }
+
+    // Para. 5.4.2.2 Part 5 limits
+    var Rt = tNet / tc;
+    var minWallLimit = 2.5; // mm (0.10 in.)
+    var minLmsd = 1.8 * Math.sqrt(D * tc);
+    var minRadius = 0.5 * (tc - tNet);
+
+    var rtPass = Rt >= 0.20;
+    var wallPass = tNet >= minWallLimit;
+    var lmsdPass = Lmsd >= minLmsd;
+    var radiusPass = radius >= minRadius;
+    var part5LimitsPass = rtPass && wallPass && lmsdPass && radiusPass;
+
+    // Toughness gate: CVN > 40 J (30 ft-lb) or dressed smooth
+    var cvnPass = cvnJ > 40.0;
+    var toughnessGatePass = cvnPass || dressed;
+
+    // Routing logic
+    var routeCode = "PART5_GOUGE_SCREEN";
+    var level1Eligible = toughnessGatePass && part5LimitsPass;
+    if (!toughnessGatePass) {
+      routeCode = "DRESS_OR_LEVEL3";
+    } else if (!part5LimitsPass) {
+      routeCode = "FAILS_PART5_L1";
+    }
+
+    return {
+      ok: true,
+      markType: markType,
+      location: location,
+      inCreep: inCreep,
+      crackFound: crackFound,
+      cvnJ: cvnJ,
+      gougeChecks: true,
+      dressed: dressed,
+      cvnPass: cvnPass,
+      toughnessGatePass: toughnessGatePass,
+      tNet: tNet,
+      Rt: Rt,
+      minWallLimit: minWallLimit,
+      minLmsd: minLmsd,
+      minRadius: minRadius,
+      rtPass: rtPass,
+      wallPass: wallPass,
+      lmsdPass: lmsdPass,
+      radiusPass: radiusPass,
+      part5LimitsPass: part5LimitsPass,
+      routeCode: routeCode,
+      level1Eligible: level1Eligible
+    };
+  }
+  return { evaluateSharpMark: evaluateSharpMark };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+  var MM_PER_IN = 25.4;
+  var convertedInputs = new Map();
+
+  function inputNumber(id) {
+    var value = document.getElementById(id).value;
+    return value.trim() === "" ? NaN : Number(value);
+  }
+
+  function readMetric(id, toMetric) {
+    var value = document.getElementById(id).value;
+    var entry = convertedInputs.get(id);
+    return entry && entry.displayed === value ? entry.metric : toMetric(inputNumber(id));
+  }
+
+  function readLength(id) {
+    return readMetric(id, function (value) {
+      return state.unit === "SI" ? value : value * MM_PER_IN;
+    });
+  }
+
+  function convertInput(id, toUnit, toMetric, fromMetric) {
+    var el = document.getElementById(id);
+    if (el.value === "") {
+      convertedInputs.delete(id);
+      return;
+    }
+    var metric = readMetric(id, toMetric);
+    var display = toUnit === "SI" ? metric : fromMetric(metric);
+    if (!Number.isFinite(display)) return;
+    el.value = String(Number(display.toPrecision(15)));
+    convertedInputs.set(id, { displayed: el.value, metric: metric });
+  }
+  var J_PER_FTLB = 1.355817948;
+
+  var i18n = {
+    en: {
+      unknown: "UNKNOWN",
+      threshold: "SI code basis or exact conversion",
+      title: "API 579-1 Sharp Marks, Gouge, and Dent Screening Calculator",
+      subtitle: "API 510 (2022) Para. 5.5.2.3 and API 579-1 (2021) Para. 5.4.2.2, Para. 12.3.4.5, Toughness, and Scope Gates.",
+      hInputs: "Mark Classification, NDE, Toughness, and Part 5 Inputs",
+      sGates: "Classification, Component Zone, and Scope Gates",
+      sTough: "Toughness and Work-Hardened Layer Gate",
+      sGeom: "Part 5 Gouge Screening Geometry (Para. 5.4.2.2)",
+      lType: "Mark type",
+      lLoc: "Component zone",
+      lCreep: "Operating temperature regime",
+      lNde: "Full-surface MT or PT result",
+      lCvn: "Full-size Charpy at MOT",
+      lDress: "Gouge dressed smooth after recording?",
+      lD: "Corrected ID D at gouge (equiv. D at head centre)",
+      lTc: "Future corroded wall t<sub>c</sub>",
+      lTmm: "Lowest wall at gouge t<sub>mm</sub>",
+      lFCA: "Future corrosion at gouge FCA<sub>l</sub>",
+      lRadius: "Measured root radius r",
+      lLmsd: "Distance to discontinuity L<sub>msd</sub>",
+      typeOpts: ["Gouge (metal removed or displaced)", "Dent (inward shell deflection)", "Gouge inside a Dent (combined)"],
+      locOpts: ["Cylindrical Shell", "Formed Head", "Conical Section"],
+      creepOpts: ["Below Creep Range", "In Creep Range"],
+      ndeOpts: ["No Crack-Like Indication", "Crack-Like Indication Found", "NDE pending"],
+      dressOpts: ["No (as-found sharp mark)", "Yes (work-hardened layer removed)"],
+      go: "Run Sharp Mark Screening",
+      fine: "Defaults model a sharp shell gouge (D = 2,400 mm, t<sub>c</sub> = 28 mm, t<sub>mm</sub> = 24.5 mm, FCA = 1.5 mm, r = 1.5 mm, CVN = 34 J). The net wall passes. Establish toughness or remove the hardened layer, and remeasure and reassess the failed radius criterion. Level 3 is an alternative.",
+      hOut: "Screening Results",
+      notesTitle: "Pre-Acceptance Reminders (API 510 and API 579-1)",
+      notes: [
+        "<b>Clean and photograph first (API 510 Para. 5.5.2.3):</b> Photograph as found, during cleaning, and when clean at the same locations with a scale.",
+        "<b>Record before dressing:</b> Always document dimensions and root radius before grinding smooth to remove a work-hardened layer.",
+        "<b>Do not use dent % OD on gouges:</b> Passing Para. 5.4.2.2 limits does not complete the assessment. Head or cone dents and crack-like indications go to Level 3."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Screening aid only. Verify all calculations against API 510 (2022) and API 579-1 (2021) Parts 5 and 12.",
+      langBtn: "العربية",
+      pass: "PASS", fail: "FAIL", warn: "ACTION",
+      mRoute: "1. Overall Code Routing Decision",
+      mTough: "2. Gouge Toughness Gate (40 J)",
+      mPart5: "3. Para. 5.4.2.2 Part 5 Gouge Level 1 Limits",
+      routes: {
+        NDE_PENDING: { badge: "NDE PENDING", cls: "warn", txt: "Complete full-surface examination before applying acceptance checks." },
+        CREEP_EXCLUDED: { badge: "OUT OF SCOPE", cls: "bad", txt: "Component is in the creep range: none of these Level 1 and Level 2 gouge or dent rules apply." },
+        LEVEL3_CRACK: { badge: "LEVEL 3 (12.3.4.5)", cls: "bad", txt: "Crack-like indication found on MT or PT: route directly to Level 3 assessment per Para. 12.3.4.5." },
+        LEVEL3_HEAD_CONE_DENT: { badge: "LEVEL 3 (HEAD OR CONE)", cls: "bad", txt: "Dents on a formed head or conical section cannot use cylinder dent rules: route directly to Level 3." },
+        PART12_DENT_GOUGE: { badge: "PART 12 COMBINED", cls: "warn", txt: "Gouge inside a dent is a third case with its own Part 12 procedure because dent and gouge act together." },
+        PART12_CYLINDER_DENT: { badge: "PART 12 DENT", cls: "warn", txt: "Cylinder dent without gouge or crack: evaluate under Part 12 dent rules (do not confuse with gouge wall-loss checks)." },
+        DRESS_OR_LEVEL3: { badge: "DRESS OR LEVEL 3", cls: "warn", txt: "For an undressed gouge, establish adequate toughness at minimum operating temperature, dress and remeasure, or evaluate at Level 3. For unknown toughness see Table 12.2 or Annex 9F.2." },
+        FAILS_PART5_L1: { badge: "FAILS PART 5 L1", cls: "bad", txt: "One or more Para. 5.4.2.2 Level 1 limits failed. Evaluate Level 2 or 3 or dress smooth and re-measure." },
+        PART5_GOUGE_SCREEN: { badge: "L1 LIMITS PASSED", cls: "ok", txt: "Para. 5.4.2.2 screening limits and toughness gate are satisfied. Reminder: passing these limits does not complete the full assessment." }
+      },
+      toughPassTxt: "Toughness gate met by measured energy or removal of the work-hardened layer. Use dimensions measured after dressing.",
+      toughFailTxt: "If toughness is unknown, see Table 12.2 or Annex 9F.2. Otherwise record and dress the gouge, remeasure it, or evaluate at Level 3.",
+      thCheck: "Check", thActual: "Actual", thLimit: "Limit", thStatus: "Status",
+      rRt: "Remaining ratio R_t", rWall: "Net wall (t_mm - FCA)", rLsd: "Discontinuity L_msd", rRad: "Root radius r"
+    },
+    ar: {
+      unknown: "غير معروف",
+      threshold: "حد الكود المتري أو تحويله الدقيق",
+      title: "حاسبة فحص العلامات الحادة والخدوش والانبعاجات (API 579-1)",
+      subtitle: "API 510 (2022) البند 5.5.2.3 و API 579-1 (2021) البند 5.4.2.2 والبند 12.3.4.5 وفحص المتانة ونطاق الكود.",
+      hInputs: "تصنيف العيب والفحص السطحي والمتانة ومدخلات الباب الخامس",
+      sGates: "التصنيف ومنطقة المكون وبوابات النطاق",
+      sTough: "بوابة المتانة والطبقة المتصلدة بالتشكيل",
+      sGeom: "أبعاد فحص الخدش في الباب الخامس (البند 5.4.2.2)",
+      lType: "نوع العلامة",
+      lLoc: "منطقة المكون",
+      lCreep: "نطاق درجة حرارة التشغيل",
+      lNde: "نتيجة فحص MT أو PT لكامل السطح",
+      lCvn: "طاقة صدم شاربي الكاملة عند أقل حرارة تشغيل",
+      lDress: "هل تم تنعيم الخدش بعد توثيقه؟",
+      lD: "القطر الداخلي المصحح D (أو المكافئ بمركز الرأس)",
+      lTc: "السماكة المستقبلية بعد التآكل t<sub>c</sub>",
+      lTmm: "أقل سماكة مقاسة بالخدش t<sub>mm</sub>",
+      lFCA: "سماحية التآكل المستقبلية بالخدش FCA<sub>l</sub>",
+      lRadius: "نصف قطر القاع المقاس r",
+      lLmsd: "المسافة لأقرب عدم استمرارية إنشائية L<sub>msd</sub>",
+      typeOpts: ["خدش Gouge (فقدان أو إزاحة معدن)", "انبعاج Dent (دفع البدن للداخل)", "خدش داخل انبعاج (حالة مركبة)"],
+      locOpts: ["بدن أسطواني", "رأس مقبب (Formed Head)", "جزء مخروطي (Cone)"],
+      creepOpts: ["أقل من نطاق الزحف", "داخل نطاق الزحف (Creep Range)"],
+      ndeOpts: ["لا يوجد مؤشر شبيه بالشرخ", "تم رصد مؤشر شبيه بالشرخ", "الفحص لم يكتمل"],
+      dressOpts: ["لا (علامة حادة كما وجدت)", "نعم (تمت إزالة الطبقة المتصلدة)"],
+      go: "تشغيل فحص العلامات الحادة",
+      fine: "القيم الافتراضية تمثل خدشاً حاداً بالبدن (D = 2,400 مم، t<sub>c</sub> = 28 مم، t<sub>mm</sub> = 24.5 مم، FCA = 1.5 مم، r = 1.5 مم، شاربي = 34 جول). لاحظ نجاح السماكة الصافية مقابل حاجة نصف القطر والمتانة للتنعيم بعد التوثيق أو المستوى الثالث.",
+      hOut: "نتائج الفحص الهندسي",
+      notesTitle: "تذكيرات ما قبل القبول (API 510 و API 579-1)",
+      notes: [
+        "<b>نظف وصور أولاً (API 510 البند 5.5.2.3):</b> صور الحالة كما وجدت وأثناء التنظيف وبعد التنظيف في نفس المواقع مع مسطرة قياس.",
+        "<b>وثق العيب قبل التنعيم:</b> سجل جميع الأبعاد ونصف قطر القاع قبل أي تجليخ لإزالة الطبقة المتصلدة.",
+        "<b>لا تستخدم حد الانبعاج للخدوش:</b> اجتياز حدود البند 5.4.2.2 لا يكمل التقييم. انبعاجات الرأس والمخروط والمؤشرات الشبيهة بالشروخ تنتقل للمستوى الثالث."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة فحص مبدئي فقط. راجع جميع الحسابات مقابل API 510 (2022) و API 579-1 (2021) البابين الخامس والثاني عشر.",
+      langBtn: "English",
+      pass: "ناجح", fail: "راسب", warn: "إجراء",
+      mRoute: "1. قرار التوجيه الهندسي العام",
+      mTough: "2. بوابة متانة الخدش (40 جول)",
+      mPart5: "3. حدود المستوى الأول للخدش (البند 5.4.2.2)",
+      routes: {
+        NDE_PENDING: { badge: "الفحص مطلوب", cls: "warn", txt: "استكمل فحص كامل السطح قبل تطبيق شروط القبول." },
+        CREEP_EXCLUDED: { badge: "خارج النطاق", cls: "bad", txt: "المكون داخل نطاق الزحف: لا تنطبق أي من قواعد المستوى الأول أو الثاني هذه." },
+        LEVEL3_CRACK: { badge: "المستوى 3 (12.3.4.5)", cls: "bad", txt: "تم رصد مؤشر شبيه بالشرخ بالفحص السطحي: ينتقل مباشرة لتقييم المستوى الثالث وفق البند 12.3.4.5." },
+        LEVEL3_HEAD_CONE_DENT: { badge: "المستوى 3 (الرأس أو المخروط)", cls: "bad", txt: "الانبعاجات على الرأس المقبب أو المخروط لا تستخدم قواعد الأسطوانة وتنتقل مباشرة للمستوى الثالث." },
+        PART12_DENT_GOUGE: { badge: "الباب 12 مركب", cls: "warn", txt: "الخدش داخل الانبعاج حالة ثالثة لها إجراء مستقل في الباب الثاني عشر لأن التأثيرين يجتمعان معاً." },
+        PART12_CYLINDER_DENT: { badge: "انبعاج الباب 12", cls: "ok", txt: "انبعاج أسطواني بدون خدش أو شرخ: يقيم وفق قواعد الانبعاج في الباب الثاني عشر." },
+        DRESS_OR_LEVEL3: { badge: "تنعيم أو المستوى 3", cls: "warn", txt: "طاقة شاربي لا تتجاوز 40 جول والخدش غير منعم: وثق الخدش أولاً ثم نعمه لإزالة الطبقة المتصلدة أو انتقل للمستوى الثالث." },
+        FAILS_PART5_L1: { badge: "يرسب بالباب 5", cls: "bad", txt: "فشل أحد حدود المستوى الأول في البند 5.4.2.2. انتقل للمستوى الثاني/الثالث أو أعد القياس بعد التنعيم." },
+        PART5_GOUGE_SCREEN: { badge: "اجتاز حدود L1", cls: "ok", txt: "تحققت حدود الفحص المبدئي بالبند 5.4.2.2 وبوابة المتانة. تذكير: اجتياز هذه الحدود لا يكمل التقييم الكامل." }
+      },
+      toughPassTxt: "تحققت بوابة المتانة (طاقة شاربي > 40 جول أو تم تنعيم الخدش بعد التوثيق).",
+      toughFailTxt: "طاقة شاربي ≤ 40 جول والخدش غير منعم: يجب تنعيم الخدش لإزالة الطبقة المتصلدة (بعد التوثيق) أو الانتقال للمستوى الثالث.",
+      thCheck: "الفحص", thActual: "الفعلي", thLimit: "الحد", thStatus: "الحالة",
+      rRt: "نسبة السماكة المتبقية R_t", rWall: "السماكة الصافية (t_mm - FCA)", rLsd: "المسافة L_msd", rRad: "نصف قطر القاع r"
+    }
+  };
+
+  function getSiInputs() {
+    return {
+      markType: document.getElementById("markType").value,
+      location: document.getElementById("location").value,
+      creep: document.getElementById("creep").value,
+      ndeResult: document.getElementById("ndeResult").value,
+      cvn: document.getElementById("cvn").value === "" ? undefined : readMetric("cvn", function (value) {
+        return state.unit === "SI" ? value : value * J_PER_FTLB;
+      }),
+      dressed: document.getElementById("dressed").value,
+      D: readLength("D"),
+      tc: readLength("tc"),
+      tmm: readLength("tmm"),
+      fca: readLength("fca"),
+      radius: readLength("radius"),
+      Lmsd: readLength("Lmsd")
+    };
+  }
+
+  function convertInputs(toUnit) {
+    ["D", "tc", "tmm", "fca", "radius", "Lmsd"].forEach(function (id) {
+      convertInput(id, toUnit,
+        function (value) { return state.unit === "SI" ? value : value * MM_PER_IN; },
+        function (value) { return value / MM_PER_IN; });
+    });
+    convertInput("cvn", toUnit,
+      function (value) { return state.unit === "SI" ? value : value * J_PER_FTLB; },
+      function (value) { return value / J_PER_FTLB; });
+  }
+
+  function fmtLen(mm, dec) {
+    if (state.unit === "SI") return mm.toFixed(dec) + " mm";
+    return (mm / MM_PER_IN).toFixed(dec + 1) + " in.";
+  }
+
+  function fmtEnergy(j) {
+    if (Number.isNaN(j)) return i18n[state.lang].unknown;
+    if (state.unit === "SI") return j.toFixed(1) + " J";
+    return (j / J_PER_FTLB).toFixed(2) + " ft-lb";
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    var si = getSiInputs();
+    var r = window.SharpMarksCalc.evaluateSharpMark(si);
+    var out = document.getElementById("out");
+    if (!r.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + t.fail + '</span> ' + (state.lang === "ar" ? 'راجع القيم المدخلة وتأكد من اكتمال الحقول المطلوبة وصحة الأبعاد والحدود.' : r.error) + '</div>';
+      return;
+    }
+
+    var rtInfo = t.routes[r.routeCode];
+    var toughBadge = r.toughnessGatePass ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill warn">' + t.warn + '</span>';
+    var p5Badge = r.part5LimitsPass ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+
+    function pill(ok) {
+      return ok ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    }
+
+    var cvnLimitStr = "&gt; " + (state.unit === "SI" ? "40 J" : "40 J (≈ 29.5025 ft-lb)");
+
+    out.innerHTML =
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mRoute + '</span><span class="pill ' + rtInfo.cls + '">' + rtInfo.badge + '</span></div>' +
+        '<div class="fine" style="margin-top:6px;">' + rtInfo.txt + '</div>' +
+      '</div>' +
+      (r.gougeChecks ? '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mTough + '</span>' + toughBadge + '</div>' +
+        '<div><b>' + fmtEnergy(r.cvnJ) + '</b> <span class="fine">(' + t.threshold + ' ' + cvnLimitStr + ')</span></div>' +
+        '<div class="fine">' + (r.toughnessGatePass ? t.toughPassTxt : t.toughFailTxt) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mPart5 + '</span>' + p5Badge + '</div>' +
+        '<table class="mini">' +
+          '<tr><th>' + t.thCheck + '</th><th>' + t.thActual + '</th><th>' + t.thLimit + '</th><th>' + t.thStatus + '</th></tr>' +
+          '<tr><td>' + t.rRt + '</td><td>' + r.Rt.toFixed(3) + '</td><td>≥ 0.200</td><td>' + pill(r.rtPass) + '</td></tr>' +
+          '<tr><td>' + t.rWall + '</td><td>' + fmtLen(r.tNet, 2) + '</td><td>≥ ' + fmtLen(r.minWallLimit, 1) + '</td><td>' + pill(r.wallPass) + '</td></tr>' +
+          '<tr><td>' + t.rLsd + '</td><td>' + fmtLen(si.Lmsd, 1) + '</td><td>≥ ' + fmtLen(r.minLmsd, 1) + '</td><td>' + pill(r.lmsdPass) + '</td></tr>' +
+          '<tr><td>' + t.rRad + '</td><td>' + fmtLen(si.radius, 2) + '</td><td>≥ ' + fmtLen(r.minRadius, 2) + '</td><td>' + pill(r.radiusPass) + '</td></tr>' +
+        '</table>' +
+      '</div>' : '');
+  }
+
+  function applyLang() {
+    var t = i18n[state.lang];
+    var uLen = state.unit === "SI" ? "mm" : "in.";
+    var uEn = state.unit === "SI" ? "J" : "ft-lb";
+    document.documentElement.lang = state.lang;
+    document.title = t.title;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    ["title", "subtitle", "hInputs", "sGates", "sTough", "sGeom", "go", "hOut", "notesTitle", "footLeft", "footRight", "langBtn"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    ["lType", "lLoc", "lCreep", "lNde", "lDress", "fine"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.innerHTML = t[id];
+    });
+    document.getElementById("lCvn").innerHTML = t.lCvn + ' (<span class="uEnergy">' + uEn + '</span>)';
+    ["lD", "lTc", "lTmm", "lFCA", "lRadius", "lLmsd"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.innerHTML = t[id] + ' (<span class="uLen">' + uLen + '</span>)';
+    });
+    function setOpts(id, arr) {
+      var sel = document.getElementById(id);
+      for (var i = 0; i < arr.length; i++) sel.options[i].text = arr[i];
+    }
+    setOpts("markType", t.typeOpts);
+    setOpts("location", t.locOpts);
+    setOpts("creep", t.creepOpts);
+    setOpts("ndeResult", t.ndeOpts);
+    setOpts("dressed", t.dressOpts);
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    render();
+  }
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+    this.textContent = next === "SI" ? "SI (mm, J)" : "USC (in., ft-lb)";
+    document.querySelectorAll(".uLen").forEach(function (el) { el.textContent = next === "SI" ? "mm" : "in."; });
+    document.querySelectorAll(".uEnergy").forEach(function (el) { el.textContent = next === "SI" ? "J" : "ft-lb"; });
+    render();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input, select").forEach(function (el) { el.addEventListener("change", render); });
+  applyLang();
+}
+</script>
+</body>
+</html>

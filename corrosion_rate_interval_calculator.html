@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API 510 Short-Term vs Long-Term Corrosion Rate and Interval Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.28rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.15rem; color: var(--navy); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  table.mini { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+  table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  html[dir="rtl"] .mini :is(th, td) { text-align: start; }
+  input[type="number"] { direction: ltr; text-align: start; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">API 510 Short-Term vs. Long-Term Corrosion Rate Calculator</h1>
+      <p id="subtitle">API 510 (2022) Para. 5.5.5.3, Para. 6.5.1.1, Para. 7.1.1.1, Para. 7.1.1.2, and Para. 7.3.3.</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (mm)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Thickness History and Interval Inputs</h3>
+    <div class="subhead" id="sThick">Thickness Readings at Same Monitoring Location (Para. 7.1.1.1)</div>
+    <div class="grid2">
+      <div><label id="lTinit">Initial thickness t<sub>init</sub> (<span class="uLen">mm</span>)</label><input id="tInit" type="number" step="any" value="20.0"></div>
+      <div><label id="lTprev">Previous thickness t<sub>prev</sub> (<span class="uLen">mm</span>)</label><input id="tPrev" type="number" step="any" value="18.8"></div>
+      <div><label id="lTact">Actual thickness t<sub>act</sub> (<span class="uLen">mm</span>)</label><input id="tAct" type="number" step="any" value="17.0"></div>
+      <div><label id="lTreq">Required thickness t<sub>req</sub>, no CA (<span class="uLen">mm</span>)</label><input id="tReq" type="number" step="any" value="12.5"></div>
+    </div>
+
+    <div class="subhead" id="sTime">Service Periods and Rate Selection</div>
+    <div class="grid2">
+      <div><label id="lDtLong">Long-term period ΔT<sub>LT</sub> (years)</label><input id="dtLong" type="number" step="any" value="10.0"></div>
+      <div><label id="lDtShort">Short-term period ΔT<sub>ST</sub> (years)</label><input id="dtShort" type="number" step="any" value="2.0"></div>
+      <div><label id="lRateChoice">Governing rate basis (Para. 7.1.1.2)</label>
+        <select id="rateChoice">
+          <option value="auto" id="optAuto">Auto (Higher of ST and LT)</option>
+          <option value="short" id="optShort">Short-Term Rate (CR_ST)</option>
+          <option value="long" id="optLong">Long-Term Rate (CR_LT)</option>
+        </select>
+      </div>
+      <div><label id="lPlanInt">Planned internal or on-stream interval (years)</label><input id="plannedInterval" type="number" step="any" value="1.5"></div>
+    </div>
+
+    <button class="go" id="go" type="button">Calculate Corrosion Rates and Inspection Date</button>
+    <p class="fine" id="fine" style="margin-top:10px;">Defaults illustrate a 3x rate acceleration (0.90 mm/yr short-term vs. 0.30 mm/yr long-term) with 4.5 mm remaining margin and a trial 18-month (1.5-year) internal or on-stream interval.</p>
+  </section>
+
+  <section>
+    <h3 id="hOut">Assessment Results</h3>
+    <div id="out" class="fine">Calculating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">API 510 (2022) Decision Guardrails</strong>
+      <ul id="notesList">
+        <li><b>Para. 5.5.5.3 and 7.1.1.2:</b> A significant jump in short-term rate requires corrosion specialist consultation. Check water wetting, chlorides, lower pH, or higher velocity stripping protective scale.</li>
+        <li><b>Para. 6.5.1.1 (Non-RBI):</b> Internal or on-stream interval must not exceed half the remaining life or 10 years, whichever is less. If remaining life is below 4 years, interval may equal full remaining life up to 2 years.</li>
+        <li><b>Para. 7.3.3 (MAWP):</b> Deduct twice the expected corrosion loss before the next internal or on-stream inspection from actual thickness.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Screening aid only. Verify all calculations against API 510 (2022) and corrosion specialist review.</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.CorrosionRateCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  function readNumber(value) {
+    return typeof value === "number" || (typeof value === "string" && value.trim() !== "") ? Number(value) : NaN;
+  }
+
+  function calcMaxInterval(rl) {
+    if (!Number.isFinite(rl)) return { maxInterval: 0, rule: "rate_unconfirmed" };
+    if (rl <= 0) return { maxInterval: 0.0, rule: "expired" };
+    if (rl < 4.0) {
+      return { maxInterval: Math.min(rl, 2.0), rule: "below_4_cap_2" };
+    }
+    var half = 0.5 * rl;
+    if (half >= 10.0) {
+      return { maxInterval: 10.0, rule: "cap_10" };
+    }
+    return { maxInterval: half, rule: "half_life" };
+  }
+
+  function evaluateCorrosionRate(inp) {
+    if (!inp || typeof inp !== "object") {
+      return { ok: false, error: "Input values are required." };
+    }
+    var tInit = readNumber(inp.tInit);
+    var tPrev = readNumber(inp.tPrev);
+    var tAct = readNumber(inp.tAct);
+    var tReq = readNumber(inp.tReq);
+    var dtLong = readNumber(inp.dtLong);
+    var dtShort = readNumber(inp.dtShort);
+    var rateChoice = inp.rateChoice || "auto";
+    var plannedInterval = inp.plannedInterval !== undefined && inp.plannedInterval !== "" ? readNumber(inp.plannedInterval) : 0;
+
+    if (![tInit, tPrev, tAct, tReq, dtLong, dtShort, plannedInterval].every(Number.isFinite)) {
+      return { ok: false, error: "Enter finite numeric values in the required fields." };
+    }
+    if (!(tInit > 0 && tPrev > 0 && tAct > 0 && tReq > 0 && dtLong > 0 && dtShort > 0)) {
+      return { ok: false, error: "All thicknesses and time periods must be positive numbers." };
+    }
+    if (dtShort > dtLong || (dtShort === dtLong && tPrev !== tInit)) {
+      return { ok: false, error: "Short-term period cannot exceed the long-term period. Equal periods must use the same baseline reading." };
+    }
+    if (plannedInterval < 0) {
+      return { ok: false, error: "Planned internal or on-stream interval cannot be negative." };
+    }
+
+    var crLong = (tInit - tAct) / dtLong;
+    var crShort = (tPrev - tAct) / dtShort;
+    var crLongEff = Math.max(0, crLong);
+    var crShortEff = Math.max(0, crShort);
+
+    var rateRatio = crLongEff > 0 ? (crShortEff / crLongEff) : (crShortEff > 0 ? Infinity : 1.0);
+    var specialistReview = crShort <= 0 || crLong <= 0 || Math.abs(crShort - crLong) > 1e-9;
+
+    var governingSource = "short";
+    var governingRate = crShortEff;
+    if (rateChoice === "long") {
+      governingSource = "long";
+      governingRate = crLongEff;
+    } else if (rateChoice === "short") {
+      governingSource = "short";
+      governingRate = crShortEff;
+    } else {
+      if (crLongEff > crShortEff) {
+        governingSource = "long";
+        governingRate = crLongEff;
+      } else {
+        governingSource = "short";
+        governingRate = crShortEff;
+      }
+    }
+
+    var margin = tAct - tReq;
+    var rlShort = margin <= 0 ? 0 : (crShortEff > 0 ? margin / crShortEff : NaN);
+    var rlLong = margin <= 0 ? 0 : (crLongEff > 0 ? margin / crLongEff : NaN);
+    var rlGoverning = margin <= 0 ? 0 : (governingRate > 0 ? margin / governingRate : NaN);
+
+    var intShort = calcMaxInterval(rlShort);
+    var intLong = calcMaxInterval(rlLong);
+    var intGov = calcMaxInterval(rlGoverning);
+
+    var evalInterval = plannedInterval > 0 ? plannedInterval : intGov.maxInterval;
+    var intervalAvailable = intGov.maxInterval > 0;
+    var plannedExceedsMax = plannedInterval > 0 && plannedInterval > intGov.maxInterval + 1e-9;
+
+    var expectedLossPlanned = governingRate * evalInterval;
+    var tMawpPlanned = tAct - 2.0 * expectedLossPlanned;
+    var mawpPass = intervalAvailable && tMawpPlanned >= tReq - 1e-9;
+
+    var expectedLossMax = governingRate * intGov.maxInterval;
+    var tMawpAtMax = tAct - 2.0 * expectedLossMax;
+
+    return {
+      ok: true,
+      tInit: tInit,
+      tPrev: tPrev,
+      tAct: tAct,
+      tReq: tReq,
+      margin: margin,
+      crShort: crShort,
+      crLong: crLong,
+      intervalAvailable: intervalAvailable,
+      rateRatio: rateRatio,
+      specialistReview: specialistReview,
+      governingSource: governingSource,
+      governingRate: governingRate,
+      rlShort: rlShort,
+      rlLong: rlLong,
+      rlGoverning: rlGoverning,
+      maxIntervalShort: intShort.maxInterval,
+      maxIntervalLong: intLong.maxInterval,
+      maxIntervalGoverning: intGov.maxInterval,
+      intervalRule: intGov.rule,
+      evalInterval: evalInterval,
+      plannedExceedsMax: plannedExceedsMax,
+      expectedLossPlanned: expectedLossPlanned,
+      tMawpPlanned: tMawpPlanned,
+      mawpPass: mawpPass,
+      tMawpAtMax: tMawpAtMax
+    };
+  }
+
+  return { evaluateCorrosionRate: evaluateCorrosionRate, calcMaxInterval: calcMaxInterval };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+  var MM_PER_IN = 25.4;
+  var convertedInputs = new Map();
+
+  function inputNumber(id) {
+    var value = document.getElementById(id).value;
+    return value.trim() === "" ? NaN : Number(value);
+  }
+
+  function readMetric(id, toMetric) {
+    var value = document.getElementById(id).value;
+    var entry = convertedInputs.get(id);
+    return entry && entry.displayed === value ? entry.metric : toMetric(inputNumber(id));
+  }
+
+  function readLength(id) {
+    return readMetric(id, function (value) {
+      return state.unit === "SI" ? value : value * MM_PER_IN;
+    });
+  }
+
+  function convertInput(id, toUnit, toMetric, fromMetric) {
+    var el = document.getElementById(id);
+    if (el.value === "") {
+      convertedInputs.delete(id);
+      return;
+    }
+    var metric = readMetric(id, toMetric);
+    var display = toUnit === "SI" ? metric : fromMetric(metric);
+    if (!Number.isFinite(display)) return;
+    el.value = String(Number(display.toPrecision(15)));
+    convertedInputs.set(id, { displayed: el.value, metric: metric });
+  }
+
+  var i18n = {
+    en: {
+      atMaxLabel: "at maximum interval",
+      lossLabel: "2 × expected loss over",
+      planLabel: "planned",
+      maxLabel: "Maximum",
+      rateLabel: "rate",
+      marginLabel: "margin",
+      rateScope: "Rate differences prompt review here. API 510 sets no numeric trigger for significance. The inspector selects a representative rate with a corrosion specialist.",
+      ratePending: "Confirm a positive governing rate and remaining wall margin before setting an interval.",
+      pending: "UNRESOLVED",
+      title: "API 510 Short-Term vs. Long-Term Corrosion Rate Calculator",
+      subtitle: "API 510 (2022) Para. 5.5.5.3, Para. 6.5.1.1, Para. 7.1.1.1, Para. 7.1.1.2, and Para. 7.3.3.",
+      hInputs: "Thickness History and Interval Inputs",
+      sThick: "Thickness Readings at Same Monitoring Location (Para. 7.1.1.1)",
+      sTime: "Service Periods and Rate Selection",
+      lTinit: "Initial thickness t<sub>init</sub>",
+      lTprev: "Previous thickness t<sub>prev</sub>",
+      lTact: "Actual thickness t<sub>act</sub>",
+      lTreq: "Required thickness t<sub>req</sub>, no CA",
+      lDtLong: "Long-term period ΔT<sub>LT</sub> (years)",
+      lDtShort: "Short-term period ΔT<sub>ST</sub> (years)",
+      lRateChoice: "Governing rate basis (Para. 7.1.1.2)",
+      optAuto: "Trial (higher measured rate)",
+      optShort: "Short-Term Rate (CR_ST)",
+      optLong: "Long-Term Rate (CR_LT)",
+      lPlanInt: "Planned internal or on-stream interval (years)",
+      go: "Calculate Corrosion Rates and Inspection Date",
+      fine: "Defaults illustrate a 3x rate acceleration (0.90 mm/yr short-term vs. 0.30 mm/yr long-term) with 4.5 mm remaining margin and a trial 18-month (1.5-year) internal or on-stream interval.",
+      hOut: "Assessment Results",
+      notesTitle: "API 510 (2022) Decision Guardrails",
+      notes: [
+        "<b>Para. 5.5.5.3 and 7.1.1.2:</b> A significant jump in short-term rate requires corrosion specialist consultation. Check water wetting, chlorides, lower pH, or higher velocity stripping protective scale.",
+        "<b>Para. 6.5.1.1 (Non-RBI):</b> Internal or on-stream interval must not exceed half the remaining life or 10 years, whichever is less. If remaining life is below 4 years, interval may equal full remaining life up to 2 years.",
+        "<b>Para. 7.3.3 (MAWP):</b> Deduct twice the expected corrosion loss before the next internal or on-stream inspection from actual thickness."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Screening aid only. Verify all calculations against API 510 (2022) and corrosion specialist review.",
+      langBtn: "العربية",
+      pass: "OK", fail: "ACTION REQUIRED", warn: "SPECIALIST REVIEW",
+      mRates: "Corrosion Rate Comparison (Para. 7.1.1.1)",
+      mLife: "Remaining Life and Governing Rate (Para. 7.1.1.2)",
+      mInt: "Maximum Non-RBI Inspection Interval (Para. 6.5.1.1)",
+      mMawp: "MAWP Thickness Deduction Check (Para. 7.3.3)",
+      thBasis: "Basis", thRate: "Rate", thRL: "Remaining Life", thMaxInt: "Max Interval",
+      shortLbl: "Short-Term", longLbl: "Long-Term",
+      ruleHalf: "Half remaining life governs (≤ 10 yr cap).",
+      ruleCap10: "10-year non-RBI maximum cap governs.",
+      ruleBelow4: "Remaining life < 4 yr: full remaining life allowed, capped at 2.0 yr.",
+      ruleExpired: "Actual thickness is at or below required thickness.",
+      planExceeds: "Planned interval exceeds API 510 maximum interval.",
+      planWithin: "Planned internal or on-stream interval is within API 510 maximum."
+    },
+    ar: {
+      atMaxLabel: "عند أقصى فترة فحص",
+      lossLabel: "ضعف الفقد المتوقع خلال",
+      planLabel: "المخطط",
+      maxLabel: "الحد الأقصى",
+      rateLabel: "المعدل",
+      marginLabel: "هامش السماكة",
+      rateScope: "اختلاف المعدلين يستدعي المراجعة هنا. لا يحدد API 510 قيمة عددية للتغير المؤثر. يختار المفتش معدل التآكل الممثل بالتشاور مع اختصاصي التآكل.",
+      ratePending: "تحقق من معدل تآكل حاكم موجب وهامش سماكة متبقٍ قبل تحديد فترة الفحص.",
+      pending: "غير محدد",
+      title: "حاسبة معدل التآكل قصير وطويل المدى وفترة التفتيش (API 510)",
+      subtitle: "API 510 (2022) البنود 5.5.5.3 و 6.5.1.1 و 7.1.1.1 و 7.1.1.2 و 7.3.3.",
+      hInputs: "مدخلات سجل السماكات وفترة التفتيش",
+      sThick: "قراءات السماكة في نفس نقطة المراقبة (البند 7.1.1.1)",
+      sTime: "فترات الخدمة واختيار معدل التآكل",
+      lTinit: "السماكة الابتدائية t<sub>init</sub>",
+      lTprev: "السماكة السابقة t<sub>prev</sub>",
+      lTact: "السماكة الفعلية t<sub>act</sub>",
+      lTreq: "السماكة المطلوبة t<sub>req</sub> (بدون سماح التآكل)",
+      lDtLong: "الفترة طويلة المدى ΔT<sub>LT</sub> (سنة)",
+      lDtShort: "الفترة قصيرة المدى ΔT<sub>ST</sub> (سنة)",
+      lRateChoice: "أساس اختيار معدل التآكل الحاكم (البند 7.1.1.2)",
+      optAuto: "حساب تجريبي (المعدل الأعلى)",
+      optShort: "معدل التآكل قصير المدى (CR_ST)",
+      optLong: "معدل التآكل طويل المدى (CR_LT)",
+      lPlanInt: "فترة الفحص الداخلي أو أثناء التشغيل المخططة (سنة)",
+      go: "حساب معدلات التآكل وموعد التفتيش القادم",
+      fine: "القيم الافتراضية توضح تضاعف معدل التآكل 3 مرات (0.90 مم/سنة قصير المدى مقابل 0.30 مم/سنة طويل المدى) مع هامش 4.5 مم وموعد متابعة بعد 18 شهرا.",
+      hOut: "نتائج التقييم الهندسي",
+      notesTitle: "ضوابط القرار في API 510 (2022)",
+      notes: [
+        "<b>البندان 5.5.5.3 و 7.1.1.2:</b> الارتفاع الملحوظ في معدل التآكل قصير المدى يستدعي استشارة متخصص التآكل وفحص أسباب تغير البيئة أو فقدان الطبقة الواقية.",
+        "<b>البند 6.5.1.1 (بدون RBI):</b> لا تتجاوز فترة التفتيش الداخلي أو أثناء التشغيل نصف العمر المتبقي أو 10 سنوات أيهما أقل. وإذا قل العمر المتبقي عن 4 سنوات يجوز أن تساوي العمر المتبقي بحد أقصى سنتين.",
+        "<b>البند 7.3.3 (حساب MAWP):</b> يخصم ضعف الفقد المتوقع قبل التفتيش القادم من السماكة الفعلية."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة فحص مبدئي فقط. راجع جميع الحسابات مقابل API 510 (2022) ومراجعة متخصص التآكل.",
+      langBtn: "English",
+      pass: "مقبول", fail: "يتطلب إجراء", warn: "مراجعة متخصص التآكل",
+      mRates: "مقارنة معدلات التآكل (البند 7.1.1.1)",
+      mLife: "العمر المتبقي والمعدل الحاكم (البند 7.1.1.2)",
+      mInt: "الحد الأقصى لفترة التفتيش بدون RBI (البند 6.5.1.1)",
+      mMawp: "فحص خصم السماكة لحساب MAWP (البند 7.3.3)",
+      thBasis: "الأساس", thRate: "المعدل", thRL: "العمر المتبقي", thMaxInt: "أقصى فترة",
+      shortLbl: "قصير المدى", longLbl: "طويل المدى",
+      ruleHalf: "نصف العمر المتبقي هو الحاكم (≤ 10 سنوات).",
+      ruleCap10: "الحد الأقصى 10 سنوات هو الحاكم.",
+      ruleBelow4: "العمر المتبقي أقل من 4 سنوات: يسمح بكامل العمر المتبقي بحد أقصى سنتين.",
+      ruleExpired: "السماكة الفعلية عند السماكة المطلوبة أو أقل منها.",
+      planExceeds: "فترة الفحص الداخلي أو أثناء التشغيل المخططة تتجاوز الحد الأقصى في API 510.",
+      planWithin: "فترة الفحص الداخلي أو أثناء التشغيل المخططة ضمن الحد الأقصى في API 510."
+    }
+  };
+
+  function getSiInputs() {
+    return {
+      tInit: readLength("tInit"),
+      tPrev: readLength("tPrev"),
+      tAct: readLength("tAct"),
+      tReq: readLength("tReq"),
+      dtLong: inputNumber("dtLong"),
+      dtShort: inputNumber("dtShort"),
+      rateChoice: document.getElementById("rateChoice").value,
+      plannedInterval: document.getElementById("plannedInterval").value === "" ? 0 : inputNumber("plannedInterval")
+    };
+  }
+
+  function convertInputs(toUnit) {
+    ["tInit", "tPrev", "tAct", "tReq"].forEach(function (id) {
+      convertInput(id, toUnit,
+        function (value) { return state.unit === "SI" ? value : value * MM_PER_IN; },
+        function (value) { return value / MM_PER_IN; });
+    });
+  }
+
+  function fmtLen(mm, dec) {
+    if (state.unit === "SI") return mm.toFixed(dec) + " mm";
+    return (mm / MM_PER_IN).toFixed(dec + 1) + " in.";
+  }
+
+  function fmtRate(mmPerYr) {
+    if (state.unit === "SI") return mmPerYr.toFixed(2) + " mm/yr";
+    var mpy = (mmPerYr / MM_PER_IN) * 1000.0;
+    return mpy.toFixed(1) + " mpy";
+  }
+
+  function fmtYr(yr) {
+    if (!Number.isFinite(yr)) return "> 100 yr";
+    return yr.toFixed(2) + " yr";
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    var r = window.CorrosionRateCalc.evaluateCorrosionRate(getSiInputs());
+    var out = document.getElementById("out");
+    if (!r.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + t.fail + '</span> ' + (state.lang === "ar" ? 'راجع القيم المدخلة وتأكد من اكتمال الحقول المطلوبة وصحة الأبعاد والحدود.' : r.error) + '</div>';
+      return;
+    }
+
+    var rateBadge = r.specialistReview ? '<span class="pill warn">' + t.warn + '</span>' : '<span class="pill ok">' + t.pass + '</span>';
+    var ratioTxt = r.crLong > 0 && r.crShort >= 0 ? (r.rateRatio.toFixed(2) + "×") : t.pending;
+    var ruleTxt = r.intervalRule === "rate_unconfirmed" ? t.ratePending : r.intervalRule === "half_life" ? t.ruleHalf : (r.intervalRule === "cap_10" ? t.ruleCap10 : (r.intervalRule === "below_4_cap_2" ? t.ruleBelow4 : t.ruleExpired));
+    var intBadge = !r.intervalAvailable || r.plannedExceedsMax ? '<span class="pill bad">' + t.fail + '</span>' : '<span class="pill ok">' + t.pass + '</span>';
+    var mawpBadge = !r.intervalAvailable ? '<span class="pill warn">' + t.pending + '</span>' : r.mawpPass ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var govLbl = r.governingSource === "short" ? t.shortLbl : t.longLbl;
+
+    out.innerHTML =
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mRates + '</span>' + rateBadge + '</div>' +
+        '<div><b>CR_ST / CR_LT = ' + ratioTxt + '</b> <span class="fine">(' + fmtRate(r.crShort) + ' | ' + fmtRate(r.crLong) + ')</span></div>' +
+        '<div class="fine">' + t.rateScope + '</div>' +
+        '<table class="mini">' +
+          '<tr><th>' + t.thBasis + '</th><th>' + t.thRate + '</th><th>' + t.thRL + '</th><th>' + t.thMaxInt + '</th></tr>' +
+          '<tr><td><b>' + t.shortLbl + '</b></td><td>' + fmtRate(r.crShort) + '</td><td>' + fmtYr(r.rlShort) + '</td><td>' + fmtYr(r.maxIntervalShort) + '</td></tr>' +
+          '<tr><td>' + t.longLbl + '</td><td>' + fmtRate(r.crLong) + '</td><td>' + fmtYr(r.rlLong) + '</td><td>' + fmtYr(r.maxIntervalLong) + '</td></tr>' +
+        '</table>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mLife + '</span><span class="pill ok">' + govLbl + '</span></div>' +
+        '<div><b>RL = ' + fmtYr(r.rlGoverning) + '</b> <span class="fine">(' + t.marginLabel + ' = ' + fmtLen(r.margin, 2) + ', ' + t.rateLabel + ' = ' + fmtRate(r.governingRate) + ')</span></div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mInt + '</span>' + intBadge + '</div>' +
+        '<div><b>' + t.maxLabel + ' = ' + fmtYr(r.maxIntervalGoverning) + '</b> <span class="fine">(' + t.planLabel + ' = ' + fmtYr(r.evalInterval) + ')</span></div>' +
+        '<div class="fine">' + ruleTxt + ' ' + (!r.intervalAvailable ? "" : (r.plannedExceedsMax ? t.planExceeds : t.planWithin)) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mMawp + '</span>' + mawpBadge + '</div>' +
+        (r.intervalAvailable ? '<div><b>t<sub>MAWP</sub> = ' + fmtLen(r.tMawpPlanned, 2) + '</b> <span class="fine">vs. t<sub>req</sub> = ' + fmtLen(r.tReq, 2) + '</span></div>' +
+        '<div class="fine">' + t.lossLabel + ' ' + fmtYr(r.evalInterval) + ' = ' + fmtLen(2 * r.expectedLossPlanned, 2) + ' (' + t.atMaxLabel + ': t<sub>MAWP</sub> = ' + fmtLen(r.tMawpAtMax, 2) + ').</div>' : '<div class="fine">' + t.ratePending + '</div>') +
+      '</div>';
+  }
+
+  function updateUnitLabels() {
+    var u = state.unit === "SI" ? "mm" : "in.";
+    var t = i18n[state.lang];
+    document.getElementById("lTinit").innerHTML = t.lTinit + ' (<span class="uLen">' + u + '</span>)';
+    document.getElementById("lTprev").innerHTML = t.lTprev + ' (<span class="uLen">' + u + '</span>)';
+    document.getElementById("lTact").innerHTML = t.lTact + ' (<span class="uLen">' + u + '</span>)';
+    document.getElementById("lTreq").innerHTML = t.lTreq + ' (<span class="uLen">' + u + '</span>)';
+  }
+
+  function applyLang() {
+    var t = i18n[state.lang];
+    document.documentElement.lang = state.lang;
+    document.title = t.title;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    ["title", "subtitle", "hInputs", "sThick", "sTime", "go", "fine", "hOut", "notesTitle", "footLeft", "footRight", "langBtn", "optAuto", "optShort", "optLong"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    document.getElementById("lDtLong").innerHTML = t.lDtLong;
+    document.getElementById("lDtShort").innerHTML = t.lDtShort;
+    document.getElementById("lRateChoice").textContent = t.lRateChoice;
+    document.getElementById("lPlanInt").textContent = t.lPlanInt;
+    updateUnitLabels();
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    render();
+  }
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+    this.textContent = next === "SI" ? "SI (mm)" : "USC (in. and mpy)";
+    updateUnitLabels();
+    render();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input, select").forEach(function (el) { el.addEventListener("change", render); });
+  applyLang();
+}
+</script>
+</body>
+</html>

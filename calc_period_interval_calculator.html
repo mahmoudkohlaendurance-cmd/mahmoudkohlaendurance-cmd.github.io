@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API 579-1 and API 510 Calculation Period vs. Operating Interval Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.28rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.15rem; color: var(--navy); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  table.mini { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+  table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  html[dir="rtl"] input[type="number"] { direction: ltr; text-align: right; }
+  html[dir="rtl"] .mini th { text-align: start; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">API 579-1 and API 510 Calculation Period vs. Operating Interval</h1>
+      <p id="subtitle">API 579-1 (Para. 2.3.3.2, 4.5.1, 4.5.1.2) and API 510 (Para. 6.4.1, 6.5.1.1) remaining life and inspection cap tool.</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (mm)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Shell Thickness, Corrosion Rate, and Nozzle Inputs</h3>
+    <div class="subhead" id="sShell">Shell Away From Nozzle (Thickness Method)</div>
+    <div class="grid2">
+      <div><label id="lTact">Measured thickness t<sub>actual</sub> (<span class="uLen">mm</span>)</label><input id="tActual" type="number" step="any" value="16.0"></div>
+      <div><label id="lTmin">Required thickness t<sub>min</sub> (<span class="uLen">mm</span>)</label><input id="tMin" type="number" step="any" value="12.0"></div>
+      <div><label id="lCr">Corrosion rate CR (<span class="uRate">mm/yr</span>)</label><input id="cr" type="number" step="any" value="0.40"></div>
+      <div><label id="lTcalc">FCA calculation period T<sub>calc</sub> (years)</label><input id="tCalc" type="number" step="any" value="5.0"></div>
+    </div>
+
+    <div class="subhead" id="sNozzle">Nozzle Zone MAWP Remaining Life (Para. 4.5.2)</div>
+    <div class="grid2">
+      <div><label id="lHasNoz">Large nozzle zone assessed by MAWP?</label>
+        <select id="hasNozzleZone">
+          <option value="yes" id="optNozYes">Yes (use MAWP remaining life)</option>
+          <option value="no" id="optNozNo">No (shell away from nozzle only)</option>
+        </select>
+      </div>
+      <div><label id="lRlNoz">Nozzle MAWP remaining life RL<sub>nozzle</sub> (years)</label><input id="rlNozzle" type="number" step="any" value="6.0"></div>
+    </div>
+
+    <div class="subhead" id="sRec">Engineer Recommended Operating Interval</div>
+    <div class="grid2">
+      <div><label id="lRecInt">Recommended operating interval (years)</label><input id="recInterval" type="number" step="any" value="3.0"></div>
+      <div><label id="lRbi">Non-RBI API 510 caps apply?</label>
+        <select id="nonRbi">
+          <option value="yes" id="optRbiYes">Yes (standard API 510 caps)</option>
+          <option value="no" id="optRbiNo">No (RBI interval governs separately)</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="go" id="go" type="button">Calculate Remaining Life and API 510 Caps</button>
+    <p class="fine" id="fine" style="margin-top:10px;">Defaults match the worked deaerator shell case (16.0 mm actual, 12.0 mm required, 0.40 mm/yr rate, 5.0 yr FCA period, 6.0 yr nozzle MAWP life). Notice how the shell passes 5.0 yr FCA while the API 510 inspection cap is 3.0 yr.</p>
+  </section>
+
+  <section>
+    <h3 id="hOut">Remaining Life and Interval Caps</h3>
+    <div id="out" class="fine">Calculating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Keep Margin Separate from Operating Permission</strong>
+      <ul id="notesList">
+        <li><b>Calculation period (API 579-1, Para. 2.3.3.2):</b> Sets FCA = CR × T<sub>calc</sub> before checking the wall. It is finite margin, not permission to run to T<sub>calc</sub>.</li>
+        <li><b>Nozzle zone (API 579-1, Para. 4.5.1.2):</b> Thickness method can overstate life beside a large nozzle; use the MAWP approach and let the shorter life govern.</li>
+        <li><b>API 510 Caps (Para. 6.5.1.1 and 6.4.1):</b> Internal or on-stream ≤ min(0.5 × RL, 10 yr), or min(RL, 2 yr) if RL &lt; 4 yr. External visual ≤ min(5 yr, required internal or on-stream interval).</li>
+        <li><b>Accelerated corrosion:</b> If signs of faster corrosion appear, review remaining life and interval immediately.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Screening aid only. Verify against API 579-1/ASME FFS-1 (2021) and API 510.</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.CalcPeriodIntervalCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  function evaluatePeriodVsInterval(inp) {
+    inp = inp || {};
+    function numeric(value) {
+      return typeof value === "number" || (typeof value === "string" && value.trim() !== "") ? Number(value) : NaN;
+    }
+    var tActualMm = numeric(inp.tActualMm);
+    var tMinMm = numeric(inp.tMinMm);
+    var crMmPerYr = numeric(inp.crMmPerYr);
+    var tCalcYr = numeric(inp.tCalcYr);
+    var hasNozzleZone = inp.hasNozzleZone === true || inp.hasNozzleZone === "yes";
+    var rlNozzleYr = numeric(inp.rlNozzleYr);
+    var recIntervalYr = numeric(inp.recIntervalYr);
+    var nonRbi = inp.nonRbi !== false && inp.nonRbi !== "no";
+
+    if (![tActualMm, tMinMm, crMmPerYr, tCalcYr, recIntervalYr].every(Number.isFinite) || !(tActualMm > 0 && tMinMm > 0 && crMmPerYr > 0 && tCalcYr >= 0 && recIntervalYr > 0)) {
+      return { ok: false, error: "Check positive inputs for t_actual, t_min, corrosion rate, and recommended interval (T_calc ≥ 0)." };
+    }
+    if (hasNozzleZone && !(Number.isFinite(rlNozzleYr) && rlNozzleYr >= 0)) {
+      return { ok: false, error: "Nozzle MAWP remaining life must be zero or positive when nozzle zone is enabled." };
+    }
+
+    // 1. Calculation period and FCA (API 579-1 Para. 2.3.3.2)
+    var fcaMm = crMmPerYr * tCalcYr;
+    var tAfterFcaMm = tActualMm - fcaMm;
+    var wallPassesFca = tAfterFcaMm >= tMinMm - 4 * Number.EPSILON * tActualMm;
+
+    // 2. Remaining life (API 579-1 Para. 4.5.1 and 4.5.1.2)
+    var rlShellYr = Math.max(0, (tActualMm - tMinMm) / crMmPerYr);
+    var rlGoverningYr = rlShellYr;
+    var governingBasis = "shell_thickness";
+    if (hasNozzleZone && rlNozzleYr < rlShellYr) {
+      rlGoverningYr = rlNozzleYr;
+      governingBasis = "nozzle_mawp";
+    }
+
+    if (![fcaMm, rlShellYr].every(Number.isFinite)) {
+      return { ok: false, error: "Calculated allowance or remaining life exceeds the numeric range." };
+    }
+
+    // 3. API 510 inspection caps (Para. 6.5.1.1 and Para. 6.4.1)
+    var shortLifeRuleApplied = rlGoverningYr < 4.0;
+    var maxInternalIntervalYr = shortLifeRuleApplied
+      ? Math.min(rlGoverningYr, 2.0)
+      : Math.min(0.5 * rlGoverningYr, 10.0);
+    var maxExternalIntervalYr = Math.min(5.0, maxInternalIntervalYr, recIntervalYr);
+
+    // 4. Compare engineer recommended interval against API 510 cap and calculation period
+    var recWithinCodeCap = nonRbi ? recIntervalYr <= maxInternalIntervalYr + 1e-9 : null;
+    var periodExceedsInterval = tCalcYr > recIntervalYr;
+    var marginYears = tCalcYr - recIntervalYr;
+
+    return {
+      ok: true,
+      tActualMm: tActualMm,
+      tMinMm: tMinMm,
+      crMmPerYr: crMmPerYr,
+      tCalcYr: tCalcYr,
+      fcaMm: fcaMm,
+      tAfterFcaMm: tAfterFcaMm,
+      wallPassesFca: wallPassesFca,
+      rlShellYr: rlShellYr,
+      hasNozzleZone: hasNozzleZone,
+      rlNozzleYr: hasNozzleZone ? rlNozzleYr : null,
+      rlGoverningYr: rlGoverningYr,
+      governingBasis: governingBasis,
+      shortLifeRuleApplied: shortLifeRuleApplied,
+      nonRbi: nonRbi,
+      maxInternalIntervalYr: maxInternalIntervalYr,
+      maxExternalIntervalYr: maxExternalIntervalYr,
+      recIntervalYr: recIntervalYr,
+      recWithinCodeCap: recWithinCodeCap,
+      periodExceedsInterval: periodExceedsInterval,
+      marginYears: marginYears
+    };
+  }
+  return { evaluatePeriodVsInterval: evaluatePeriodVsInterval };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+  var unitInputs = new Map();
+
+  function readNumber(id, factor) {
+    var value = document.getElementById(id).value;
+    if (value === "") return NaN;
+    var saved = unitInputs.get(id);
+    return saved && saved.unit === state.unit && saved.display === value ? saved.si : Number(value) * factor;
+  }
+
+  function convertNumber(id, factor, toUnit) {
+    var input = document.getElementById(id);
+    if (input.value === "") {
+      unitInputs.delete(id);
+      return;
+    }
+    var si = readNumber(id, state.unit === "SI" ? 1 : factor);
+    var display = String(Number((toUnit === "SI" ? si : si / factor).toPrecision(14)));
+    input.value = display;
+    unitInputs.set(id, { si: si, unit: toUnit, display: display });
+  }
+  var MM_PER_IN = 25.4;
+
+  var errorsAr = {
+    "Check positive inputs for t_actual, t_min, corrosion rate, and recommended interval (T_calc ≥ 0).": "راجع السماكات ومعدل التآكل والفترات. فترة الحساب يمكن أن تكون صفراً.",
+    "Nozzle MAWP remaining life must be zero or positive when nozzle zone is enabled.": "أدخل عمراً متبقياً للفوهة يساوي صفراً أو أكثر عند تفعيلها.",
+    "Calculated allowance or remaining life exceeds the numeric range.": "بدل التآكل أو العمر المتبقي المحسوب خارج النطاق العددي."
+};
+
+  var i18n = {
+    en: {
+      aligned: "EQUAL PERIODS",
+      shorter: "SHORTER CALCULATION PERIOD",
+      nozzle: "NOZZLE MAWP",
+      shell: "SHELL",
+      shellLife: "Shell thickness life (Para. 4.5.1)",
+      nozzleLife: "Nozzle MAWP life (Para. 4.5.2)",
+      na: "Not applicable",
+      cap: "INSPECTION CAP",
+      yr: "yr",
+      net: "net wall",
+      rbiCheck: "Use the separately justified RBI interval.",
+      summaryCalc: "Calculation period",
+      summaryRec: "Recommended interval",
+      difference: "Difference",
+
+      title: "API 579-1 and API 510 Calculation Period vs. Operating Interval",
+      subtitle: "API 579-1 (Para. 2.3.3.2, 4.5.1, 4.5.1.2) and API 510 (Para. 6.4.1, 6.5.1.1) remaining life and inspection cap tool.",
+      hInputs: "Shell Thickness, Corrosion Rate, and Nozzle Inputs",
+      sShell: "Shell Away From Nozzle (Thickness Method)",
+      sNozzle: "Nozzle Zone MAWP Remaining Life (Para. 4.5.2)",
+      sRec: "Engineer Recommended Operating Interval",
+      lTcalc: "FCA calculation period T_calc (years)",
+      lHasNoz: "Large nozzle zone assessed by MAWP?",
+      lRlNoz: "Nozzle MAWP remaining life RL_nozzle (years)",
+      lRecInt: "Recommended operating interval (years)",
+      lRbi: "Non-RBI API 510 caps apply?",
+      optNozYes: "Yes (use MAWP remaining life)",
+      optNozNo: "No (shell away from nozzle only)",
+      optRbiYes: "Yes (standard API 510 caps)",
+      optRbiNo: "No (RBI interval governs separately)",
+      go: "Calculate Remaining Life and API 510 Caps",
+      fine: "Defaults match the worked deaerator shell case (16.0 mm actual, 12.0 mm required, 0.40 mm/yr rate, 5.0 yr FCA period, 6.0 yr nozzle MAWP life). Notice how the shell passes 5.0 yr FCA while the API 510 inspection cap is 3.0 yr.",
+      hOut: "Remaining Life and Interval Caps",
+      notesTitle: "Keep Margin Separate from Operating Permission",
+      notes: [
+        "<b>Calculation period (API 579-1, Para. 2.3.3.2):</b> Sets FCA = CR × T<sub>calc</sub> before checking the wall. It is finite margin, not permission to run to T<sub>calc</sub>.",
+        "<b>Nozzle zone (API 579-1, Para. 4.5.1.2):</b> Thickness method can overstate life beside a large nozzle; use the MAWP approach and let the shorter life govern.",
+        "<b>API 510 Caps (Para. 6.5.1.1 and 6.4.1):</b> Internal or on-stream ≤ min(0.5 × RL, 10 yr), or min(RL, 2 yr) if RL &lt; 4 yr. External visual ≤ min(5 yr, required internal or on-stream interval).",
+        "<b>Accelerated corrosion:</b> If signs of faster corrosion appear, review remaining life and interval immediately."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Screening aid only. Verify against API 579-1/ASME FFS-1 (2021) and API 510.",
+      langBtn: "العربية",
+      pass: "PASS", fail: "FAIL", warn: "MARGIN ONLY",
+      mFca: "1. FCA Calculation Period (API 579-1, Para. 2.3.3.2)",
+      mRl: "2. Governing Remaining Life (Para. 4.5.1 and 4.5.1.2)",
+      mInt: "3. API 510 Internal or On-Stream Cap (Para. 6.5.1.1)",
+      mExt: "4. API 510 External Visual Cap (Para. 6.4.1)",
+      mSum: "5. First-Page Reporting Check",
+      govNoz: "Nozzle MAWP governs (thickness method away from nozzle overstates life).",
+      govShl: "Shell thickness remaining life governs.",
+      ruleShort: "Short-life rule active (RL < 4 yr): capped at min(RL, 2.0 yr).",
+      ruleStd: "Standard rule active (RL ≥ 4 yr): capped at min(0.5 × RL, 10.0 yr).",
+      recOk: "The proposed interval is within the non-RBI inspection cap. Confirm operating conditions separately.",
+      recNo: "Recommended interval EXCEEDS the non-RBI API 510 cap. Reduce interval or establish RBI basis."
+    },
+    ar: {
+      aligned: "الفترتان متساويتان",
+      shorter: "فترة الحساب أقصر",
+      nozzle: "ضغط الفوهة المسموح",
+      shell: "جدار الوعاء",
+      shellLife: "العمر من سماكة الجدار (الفقرة 4.5.1)",
+      nozzleLife: "العمر من ضغط الفوهة المسموح (الفقرة 4.5.2)",
+      na: "لا ينطبق",
+      cap: "الحد الأقصى للفحص",
+      yr: "سنة",
+      net: "السماكة الصافية",
+      rbiCheck: "استخدم الفترة المبررة في تقييم المخاطر المستقل.",
+      summaryCalc: "فترة الحساب",
+      summaryRec: "الفترة الموصى بها",
+      difference: "الفرق",
+
+      title: "حاسبة فترة الحساب مقابل فترة التشغيل (API 579-1 و API 510)",
+      subtitle: "أداة حساب العمر المتبقي وسقوف التفتيش وفق API 579-1 (البند 2.3.3.2 و 4.5.1) و API 510 (البند 6.4.1 و 6.5.1.1).",
+      hInputs: "مدخلات سماكة البدن ومعدل التآكل ومنطقة الفوهة",
+      sShell: "البدن بعيدا عن الفوهة (طريقة السماكة)",
+      sNozzle: "العمر المتبقي لمنطقة الفوهة بطريقة MAWP (البند 4.5.2)",
+      sRec: "فترة التشغيل الموصى بها من المهندس",
+      lTcalc: "فترة حساب التآكل المستقبلي T_calc (سنوات)",
+      lHasNoz: "هل توجد منطقة فوهة كبيرة مقيمة بطريقة MAWP؟",
+      lRlNoz: "العمر المتبقي للفوهة RL_nozzle (سنوات)",
+      lRecInt: "فترة التشغيل الموصى بها (سنوات)",
+      lRbi: "هل تنطبق سقوف API 510 القياسية (بدون RBI)؟",
+      optNozYes: "نعم (استخدم العمر المتبقي بطريقة MAWP)",
+      optNozNo: "لا (البدن بعيدا عن الفوهة فقط)",
+      optRbiYes: "نعم (سقوف API 510 القياسية)",
+      optRbiNo: "لا (فترة RBI تحكم بشكل مستقل)",
+      go: "حساب العمر المتبقي وسقوف API 510",
+      fine: "القيم الافتراضية تمثل حالة بدن نازع الهواء (سماكة 16.0 مم، مطلوبة 12.0 مم، معدل تآكل 0.40 مم/سنة، فترة حساب 5.0 سنوات، عمر فوهة 6.0 سنوات). لاحظ نجاح البدن لخمس سنوات بينما الحد الأقصى للفحص وفق API 510 ثلاث سنوات.",
+      hOut: "نتائج العمر المتبقي وسقوف التفتيش",
+      notesTitle: "افصل هامش الحساب عن تصريح التشغيل",
+      notes: [
+        "<b>فترة الحساب (API 579-1 البند 2.3.3.2):</b> تحدد سماحية التآكل المستقبلي FCA قبل فحص الجدار. هي هامش محدود وليست إذنا بالتشغيل لنهايتها.",
+        "<b>منطقة الفوهة (API 579-1 البند 4.5.1.2):</b> طريقة السماكة قد تبالغ في العمر بجانب الفوهة الكبيرة؛ استخدم طريقة MAWP والعمر الأقصر هو الحاكم.",
+        "<b>سقوف API 510 (البند 6.5.1.1 و 6.4.1):</b> التفتيش الداخلي أو أثناء التشغيل ≤ نصف العمر المتبقي أو 10 سنوات، وإذا كان العمر &lt; 4 سنوات فحتى العمر المتبقي بحد أقصى سنتين. الخارجي البصري ≤ الأصغر من 5 سنوات أو الفترة الداخلية.",
+        "<b>تسارع التآكل:</b> عند ظهور مؤشرات تسارع التآكل راجع العمر المتبقي والفترة فورا."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة فحص مبدئي فقط. راجع جميع الحسابات مقابل API 579-1 (2021) و API 510.",
+      langBtn: "English",
+      pass: "ناجح", fail: "راسب", warn: "هامش فقط",
+      mFca: "1. فترة حساب التآكل المستقبلي (API 579-1 البند 2.3.3.2)",
+      mRl: "2. العمر المتبقي الحاكم (البند 4.5.1 و 4.5.1.2)",
+      mInt: "3. سقف التفتيش الداخلي أو أثناء التشغيل (API 510 البند 6.5.1.1)",
+      mExt: "4. سقف التفتيش البصري الخارجي (API 510 البند 6.4.1)",
+      mSum: "5. مراجعة ملخص الصفحة الأولى",
+      govNoz: "عمر الفوهة بطريقة MAWP هو الحاكم (طريقة السماكة بعيدا عن الفوهة تبالغ في العمر).",
+      govShl: "العمر المتبقي لسماكة البدن هو الحاكم.",
+      ruleShort: "قاعدة العمر القصير مفعلة (أقل من 4 سنوات): الحد الأقصى min(RL, 2.0 سنة).",
+      ruleStd: "القاعدة القياسية مفعلة (4 سنوات فأكثر): الحد الأقصى min(0.5 × RL, 10.0 سنوات).",
+      recOk: "الفترة المقترحة ضمن الحد الأقصى للفحص دون تقييم مبني على المخاطر. تحقق من شروط التشغيل بشكل مستقل.",
+      recNo: "الفترة الموصى بها تتجاوز سقف API 510 القياسي. خفض الفترة أو وثق دراسة RBI."
+    }
+  };
+
+  function getSiInputs() {
+    var lf = state.unit === "SI" ? 1 : MM_PER_IN;
+    function v(id, factor) { return readNumber(id, factor || 1); }
+    return {
+      tActualMm: v("tActual", lf),
+      tMinMm: v("tMin", lf),
+      crMmPerYr: v("cr", lf),
+      tCalcYr: v("tCalc"),
+      hasNozzleZone: document.getElementById("hasNozzleZone").value,
+      rlNozzleYr: v("rlNozzle"),
+      recIntervalYr: v("recInterval"),
+      nonRbi: document.getElementById("nonRbi").value
+    };
+  }
+
+  function convertInputs(toUnit) {
+    ["tActual", "tMin", "cr"].forEach(function (id) { convertNumber(id, MM_PER_IN, toUnit); });
+  }
+
+  function fmtLen(mm) {
+    return state.unit === "SI" ? (mm.toFixed(2) + " mm") : ((mm / MM_PER_IN).toFixed(3) + " in.");
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    var r = window.CalcPeriodIntervalCalc.evaluatePeriodVsInterval(getSiInputs());
+    var out = document.getElementById("out");
+    if (!r.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + t.fail + '</span> ' + (state.lang === "ar" ? (errorsAr[r.error] || "راجع المدخلات.") : r.error) + '</div>';
+      return;
+    }
+
+    var fcaBadge = r.wallPassesFca ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var recBadge = !r.nonRbi ? '<span class="pill warn">RBI</span>' : r.recWithinCodeCap ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var marginBadge = r.periodExceedsInterval ? '<span class="pill warn">' + t.warn + '</span>' : '<span class="pill warn">' + (r.marginYears < 0 ? t.shorter : t.aligned) + '</span>';
+
+    out.innerHTML =
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mFca + '</span>' + fcaBadge + '</div>' +
+        '<div><b>T<sub>calc</sub> = ' + r.tCalcYr.toFixed(2) + ' ' + t.yr + '</b> <span class="fine">(FCA = ' + fmtLen(r.fcaMm) + ', ' + t.net + ' = ' + fmtLen(r.tAfterFcaMm) + ' | t<sub>min</sub> = ' + fmtLen(r.tMinMm) + ')</span></div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mRl + '</span><span class="pill ok">' + (r.governingBasis === "nozzle_mawp" ? t.nozzle : t.shell) + '</span></div>' +
+        '<div><b>RL<sub>gov</sub> = ' + r.rlGoverningYr.toFixed(2) + ' ' + t.yr + '</b></div>' +
+        '<table class="mini">' +
+          '<tr><th>' + t.shellLife + '</th><td>' + r.rlShellYr.toFixed(2) + ' ' + t.yr + '</td></tr>' +
+          '<tr><th>' + t.nozzleLife + '</th><td>' + (r.hasNozzleZone ? (r.rlNozzleYr.toFixed(2) + ' ' + t.yr + '') : t.na) + '</td></tr>' +
+        '</table>' +
+        '<div class="fine" style="margin-top:4px;">' + (r.governingBasis === "nozzle_mawp" ? t.govNoz : t.govShl) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mInt + '</span><span class="pill warn">' + (r.nonRbi ? t.cap : "RBI") + '</span></div>' +
+        '<div><b>' + (r.nonRbi ? r.maxInternalIntervalYr.toFixed(2) + ' ' + t.yr : t.rbiCheck) + '</b></div>' +
+        '<div class="fine">' + (r.nonRbi ? (r.shortLifeRuleApplied ? t.ruleShort : t.ruleStd) : "") + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mExt + '</span><span class="pill warn">' + (r.nonRbi ? t.cap : "RBI") + '</span></div>' +
+        '<div><b>' + (r.nonRbi ? r.maxExternalIntervalYr.toFixed(2) + ' ' + t.yr : t.rbiCheck) + '</b></div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mSum + '</span>' + recBadge + ' ' + marginBadge + '</div>' +
+        '<div class="fine"><b>' + (!r.nonRbi ? t.rbiCheck : r.recWithinCodeCap ? t.recOk : t.recNo) + '</b></div>' +
+        '<div class="fine" style="margin-top:4px;">' + t.summaryCalc + ' = ' + r.tCalcYr.toFixed(2) + ' ' + t.yr + ' | ' + t.summaryRec + ' = ' + r.recIntervalYr.toFixed(2) + ' ' + t.yr + ' | ' + t.difference + ' = ' + r.marginYears.toFixed(2) + ' ' + t.yr + '.</div>' +
+      '</div>';
+  }
+
+  function applyLang() {
+    var t = i18n[state.lang];
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    document.getElementById("unitBtn").textContent = state.lang === "ar" ? (state.unit === "SI" ? "متري (SI)" : "أمريكي (USC)") : state.unit;
+    [
+      "title", "subtitle", "hInputs", "sShell", "sNozzle", "sRec",
+      "lHasNoz", "lRecInt", "lRbi",
+      "optNozYes", "optNozNo", "optRbiYes", "optRbiNo",
+      "go", "fine", "hOut", "notesTitle", "footLeft", "footRight", "langBtn"
+    ].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    var lenUnit = state.unit === "SI" ? "mm" : "in.";
+    var rateUnit = state.unit === "SI" ? "mm/yr" : "in./yr";
+    document.getElementById("lTact").innerHTML = state.lang === "ar"
+      ? 'السماكة المقاسة t<sub>actual</sub> (<span class="uLen">' + lenUnit + '</span>)'
+      : 'Measured thickness t<sub>actual</sub> (<span class="uLen">' + lenUnit + '</span>)';
+    document.getElementById("lTmin").innerHTML = state.lang === "ar"
+      ? 'السماكة المطلوبة t<sub>min</sub> (<span class="uLen">' + lenUnit + '</span>)'
+      : 'Required thickness t<sub>min</sub> (<span class="uLen">' + lenUnit + '</span>)';
+    document.getElementById("lCr").innerHTML = state.lang === "ar"
+      ? 'معدل التآكل CR (<span class="uRate">' + rateUnit + '</span>)'
+      : 'Corrosion rate CR (<span class="uRate">' + rateUnit + '</span>)';
+    document.getElementById("lTcalc").innerHTML = state.lang === "ar"
+      ? 'فترة حساب التآكل المستقبلي T<sub>calc</sub> (سنوات)'
+      : 'FCA calculation period T<sub>calc</sub> (years)';
+    document.getElementById("lRlNoz").innerHTML = state.lang === "ar"
+      ? 'العمر المتبقي للفوهة RL<sub>nozzle</sub> (سنوات)'
+      : 'Nozzle MAWP remaining life RL<sub>nozzle</sub> (years)';
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    render();
+  }
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+
+    document.querySelectorAll(".uLen").forEach(function (el) { el.textContent = next === "SI" ? "mm" : "in."; });
+    document.querySelectorAll(".uRate").forEach(function (el) { el.textContent = next === "SI" ? "mm/yr" : "in./yr"; });
+    applyLang();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input, select").forEach(function (el) { el.addEventListener("change", render); });
+  applyLang();
+}
+</script>
+</body>
+</html>

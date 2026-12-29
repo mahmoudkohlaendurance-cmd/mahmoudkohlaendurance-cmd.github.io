@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API 579-1 Part 9 Embedded Flaw, PWHT Residual Stress, and FAD Matrix Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.24rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.78rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.12rem; color: var(--navy); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  table.mini { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+  table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  html[dir="rtl"] input[type="number"] { direction: ltr; text-align: right; }
+  html[dir="rtl"] .mini th { text-align: start; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">API 579-1 Part 9 Embedded Flaw and PWHT Calculator</h1>
+      <p id="subtitle">API 579-1/ASME FFS-1 (2021) Para. 9.3.6.5, 9.3.6.6, 9.4.4.2, 9.5.2.4, and Annex 9D Para. 9D.4.1.</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (mm and MPa)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Flaw Geometry, PWHT Record, and Sensitivity Inputs</h3>
+    <div class="subhead" id="sFlaw">Embedded Flaw and Ligament (Para. 9.3.6.5 and 9.3.6.6)</div>
+    <div class="grid2">
+      <div><label id="l2a">Embedded height 2a (<span class="uLen">mm</span>)</label><input id="flaw2a" type="number" step="any" value="10.0"></div>
+      <div><label id="l2c">Embedded length 2c (<span class="uLen">mm</span>)</label><input id="flaw2c" type="number" step="any" value="40.0"></div>
+      <div><label id="lLig">Nearest surface ligament d (<span class="uLen">mm</span>)</label><input id="ligD" type="number" step="any" value="1.5"></div>
+      <div><label id="lWall">Wall thickness t (<span class="uLen">mm</span>)</label><input id="wallT" type="number" step="any" value="25.0"></div>
+      <div><label id="lPlane">Parallel plane spacing (<span class="uLen">mm</span>)</label><input id="planeS" type="number" step="any" value="10.0"></div>
+      <div><label id="lSmys">Specified min yield SMYS (<span class="uStr">MPa</span>)</label><input id="smys" type="number" step="any" value="262"></div>
+    </div>
+
+    <div class="subhead" id="sPwht">PWHT Record and Residual Stress Basis (Para. 9D.4.1)</div>
+    <div class="grid2">
+      <div><label id="lYieldMode">Actual yield strength record</label>
+        <select id="yieldMode">
+          <option value="unknown" id="optYieldUnk">Not known (SMYS + 69 MPa (10 ksi))</option>
+          <option value="known" id="optYieldKn">Known from material certificate or test</option>
+        </select>
+      </div>
+      <div><label id="lActY">Actual yield strength (<span class="uStr">MPa</span>)</label><input id="actYield" type="number" step="any" value="310"></div>
+      <div style="grid-column: 1 / -1;"><label id="lPwht">Heat treatment (PWHT) condition</label>
+        <select id="pwhtStatus">
+          <option value="uniform_pwht" id="optUniform">Known, uniform PWHT to original construction code</option>
+          <option value="missing_or_as_welded" id="optMissing">PWHT type unknown or records missing (As-welded)</option>
+          <option value="local_pwht" id="optLocal">Local PWHT (higher stress than uniform PWHT)</option>
+          <option value="creep_range" id="optCreep">Long-term service in creep range (PWHT value allowed)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="subhead" id="sMatrix">Level 3 Sensitivity Matrix (Para. 9.4.4.2)</div>
+    <div class="grid2">
+      <div><label id="lNflaw">Number of flaws</label><input id="nFlaws" type="number" step="1" min="1" value="2"></div>
+      <div><label id="lNstr">Residual stress conditions</label><input id="nStress" type="number" step="1" min="1" value="2"></div>
+      <div><label id="lNthk">Wall thickness cases</label><input id="nThick" type="number" step="1" min="1" value="2"></div>
+      <div><label id="lNmod">Structural models</label><input id="nModels" type="number" step="1" min="1" value="2"></div>
+    </div>
+
+    <button class="go" id="go" type="button">Evaluate Flaw Rules, Residual Stress, and Matrix</button>
+    <p class="fine" id="fine" style="margin-top:10px;">Defaults illustrate an embedded repair-weld flaw with d &lt; 0.4a (recategorized to surface flaw), parallel plane spacing ≤ 13 mm, unknown actual yield (+69 MPa), and the 2 × 2 × 2 × 2 = 16 FAD sensitivity matrix.</p>
+  </section>
+
+  <section>
+    <h3 id="hOut">Evaluation Results</h3>
+    <div id="out" class="fine">Calculating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Key Part 9 and Annex 9D Boundaries</strong>
+      <ul id="notesList">
+        <li><b>PWHT is not zero stress:</b> Uniform code PWHT retains 0.2 of reference yield across the weld and 0.3 along it (Para. 9D.4.1).</li>
+        <li><b>MDMT and start-up warming:</b> Passing at operating and design temperature does not clear MDMT. Write warm pressurization into the start-up procedure when MDMT fails.</li>
+        <li><b>Separate checks:</b> Leak before break (2c + 2t per Para. 9.5.2.4) and environmental cracking screens stay separate from the primary fracture FAD check.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Screening aid only. Verify all calculations against API 579-1/ASME FFS-1 (2021) Part 9 and Annex 9D.</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.EmbeddedFlawPWHTCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  var COPLANAR_LIMIT_MM = 13.0;
+  var YIELD_ADD_MPA = 69.0;
+
+  function evaluateEmbeddedFlawPWHT(inp) {
+    inp = inp || {};
+    function numeric(value) {
+      return typeof value === "number" || (typeof value === "string" && value.trim() !== "") ? Number(value) : NaN;
+    }
+    var flaw2a = numeric(inp.flaw2a);
+    var flaw2c = numeric(inp.flaw2c);
+    var ligD = numeric(inp.ligD);
+    var wallT = numeric(inp.wallT);
+    var planeS = numeric(inp.planeS);
+    var smys = numeric(inp.smys);
+    var yieldKnown = (inp.yieldKnown === true || inp.yieldKnown === "yes");
+    var actYield = numeric(inp.actYield);
+    var pwhtStatus = String(inp.pwhtStatus || "uniform_pwht");
+    var nFlaws = numeric(inp.nFlaws);
+    var nStress = numeric(inp.nStress);
+    var nThick = numeric(inp.nThick);
+    var nModels = numeric(inp.nModels);
+
+    if (![flaw2a, flaw2c, ligD, wallT, planeS, smys].every(Number.isFinite) || !(flaw2a > 0 && flaw2c > 0 && ligD >= 0 && wallT > 0 && planeS >= 0 && smys > 0)) {
+      return { ok: false, error: "Check positive inputs for 2a, 2c, wall thickness t, and SMYS (ligament and plane spacing must be non-negative)." };
+    }
+    if (flaw2a >= wallT || flaw2a + 2 * ligD > wallT) {
+      return { ok: false, error: "An embedded flaw must fit within the wall with room for the nearest ligament on both sides." };
+    }
+    if (yieldKnown && !(Number.isFinite(actYield) && actYield > 0)) {
+      return { ok: false, error: "Actual yield strength must be positive when marked as known." };
+    }
+    if (![nFlaws, nStress, nThick, nModels].every(function (n) { return Number.isSafeInteger(n) && n >= 1; }) || !Number.isSafeInteger(nFlaws * nStress * nThick * nModels)) {
+      return { ok: false, error: "Enter positive whole-number sensitivity counts with a safe total." };
+    }
+
+    if (!["uniform_pwht", "missing_or_as_welded", "local_pwht", "creep_range"].includes(pwhtStatus)) {
+      return { ok: false, error: "Select a recognized PWHT condition." };
+    }
+
+    var halfHeightA = flaw2a / 2.0;
+    var ligThreshold = 0.4 * halfHeightA;
+    var recategorizeAsSurface = ligD < ligThreshold && ligThreshold - ligD > Number.EPSILON * ligThreshold * 4;
+    var surfaceDepth = recategorizeAsSurface ? (flaw2a + ligD) : null;
+    var surfaceLength = recategorizeAsSurface ? (flaw2c + 2.0 * ligD) : null;
+
+    var treatAsCoplanar = planeS <= COPLANAR_LIMIT_MM;
+
+    var sigmaYsRef = yieldKnown ? actYield : (smys + YIELD_ADD_MPA);
+
+    var fracTransverse = 0.2;
+    var fracLongitudinal = 0.3;
+    var useAsWelded = false;
+    var localPwhtWarning = false;
+
+    if (pwhtStatus === "missing_or_as_welded") {
+      fracTransverse = null;
+      fracLongitudinal = null;
+      useAsWelded = true;
+    } else if (pwhtStatus === "local_pwht") {
+      fracTransverse = null;
+      fracLongitudinal = null;
+      localPwhtWarning = true;
+    }
+
+    var sigmaResTrans = fracTransverse === null ? null : fracTransverse * sigmaYsRef;
+    var sigmaResLong = fracLongitudinal === null ? null : fracLongitudinal * sigmaYsRef;
+
+    var totalFadPoints = nFlaws * nStress * nThick * nModels;
+    var lbbLength = flaw2c + 2.0 * wallT;
+
+    if (![lbbLength, sigmaYsRef, surfaceLength ?? 0].every(Number.isFinite)) {
+      return { ok: false, error: "Calculated dimensions or stress exceed the numeric range." };
+    }
+
+    return {
+      ok: true,
+      halfHeightA: halfHeightA,
+      ligThreshold: ligThreshold,
+      recategorizeAsSurface: recategorizeAsSurface,
+      surfaceDepth: surfaceDepth,
+      surfaceLength: surfaceLength,
+      coplanarLimitMm: COPLANAR_LIMIT_MM,
+      treatAsCoplanar: treatAsCoplanar,
+      sigmaYsRef: sigmaYsRef,
+      pwhtStatus: pwhtStatus,
+      useAsWelded: useAsWelded,
+      localPwhtWarning: localPwhtWarning,
+      fracTransverse: fracTransverse,
+      fracLongitudinal: fracLongitudinal,
+      sigmaResTrans: sigmaResTrans,
+      sigmaResLong: sigmaResLong,
+      totalFadPoints: totalFadPoints,
+      lbbLength: lbbLength
+    };
+  }
+
+  return { evaluateEmbeddedFlawPWHT: evaluateEmbeddedFlawPWHT };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+  var unitInputs = new Map();
+
+  function readNumber(id, factor) {
+    var value = document.getElementById(id).value;
+    if (value === "") return NaN;
+    var saved = unitInputs.get(id);
+    return saved && saved.unit === state.unit && saved.display === value ? saved.si : Number(value) * factor;
+  }
+
+  function convertNumber(id, factor, toUnit) {
+    var input = document.getElementById(id);
+    if (input.value === "") {
+      unitInputs.delete(id);
+      return;
+    }
+    var si = readNumber(id, state.unit === "SI" ? 1 : factor);
+    var display = String(Number((toUnit === "SI" ? si : si / factor).toPrecision(14)));
+    input.value = display;
+    unitInputs.set(id, { si: si, unit: toUnit, display: display });
+  }
+  var MM_PER_IN = 25.4;
+  var MPA_PER_KSI = 6.894757;
+
+  var errorsAr = {
+    "Check positive inputs for 2a, 2c, wall thickness t, and SMYS (ligament and plane spacing must be non-negative).": "راجع الأبعاد وإجهاد الخضوع. يجب ألا يكون الرباط أو تباعد المستويات سالباً.",
+    "An embedded flaw must fit within the wall with room for the nearest ligament on both sides.": "يجب أن يتسع الجدار للعيب المدفون وللرباط الأقرب على الجانبين.",
+    "Actual yield strength must be positive when marked as known.": "أدخل إجهاد خضوع فعلياً موجباً.",
+    "Enter positive whole-number sensitivity counts with a safe total.": "أدخل أعداداً صحيحة موجبة لحالات الحساسية ضمن النطاق العددي.",
+    "Select a recognized PWHT condition.": "اختر حالة معالجة حرارية معرّفة.",
+    "Calculated dimensions or stress exceed the numeric range.": "الأبعاد أو الإجهادات المحسوبة خارج النطاق العددي."
+};
+
+  var i18n = {
+    en: {
+      threshold: "SI-basis threshold",
+      fadPoints: "FAD cases",
+      na: "See engineering assessment",
+      creepNote: "Long-term creep service may use the PWHT stress basis under Para. 9D.4.1.",
+
+      title: "API 579-1 Part 9 Embedded Flaw and PWHT Calculator",
+      subtitle: "API 579-1/ASME FFS-1 (2021) Para. 9.3.6.5, 9.3.6.6, 9.4.4.2, 9.5.2.4, and Annex 9D Para. 9D.4.1.",
+      hInputs: "Flaw Geometry, PWHT Record, and Sensitivity Inputs",
+      sFlaw: "Embedded Flaw and Ligament (Para. 9.3.6.5 and 9.3.6.6)",
+      sPwht: "PWHT Record and Residual Stress Basis (Para. 9D.4.1)",
+      sMatrix: "Level 3 Sensitivity Matrix (Para. 9.4.4.2)",
+      l2a: "Embedded height 2a",
+      l2c: "Embedded length 2c",
+      lLig: "Nearest surface ligament d",
+      lWall: "Wall thickness t",
+      lPlane: "Parallel plane spacing",
+      lSmys: "Specified min yield SMYS",
+      lYieldMode: "Actual yield strength record",
+      lActY: "Actual yield strength",
+      lPwht: "Heat treatment (PWHT) condition",
+      lNflaw: "Number of flaws",
+      lNstr: "Residual stress conditions",
+      lNthk: "Wall thickness cases",
+      lNmod: "Structural models",
+      optYieldUnk: "Not known (SMYS + 69 MPa (10 ksi))",
+      optYieldKn: "Known from material certificate or test",
+      optUniform: "Known, uniform PWHT to original construction code",
+      optMissing: "PWHT type unknown or records missing (As-welded)",
+      optLocal: "Local PWHT (higher stress than uniform PWHT)",
+      optCreep: "Long-term service in creep range (PWHT value allowed)",
+      go: "Evaluate Flaw Rules, Residual Stress, and Matrix",
+      fine: "Defaults illustrate an embedded repair-weld flaw with d < 0.4a (recategorized to surface flaw), parallel plane spacing ≤ 13 mm, unknown actual yield (+69 MPa), and the 2 × 2 × 2 × 2 = 16 FAD sensitivity matrix.",
+      hOut: "Evaluation Results",
+      notesTitle: "Key Part 9 and Annex 9D Boundaries",
+      notes: [
+        "<b>PWHT is not zero stress:</b> Uniform code PWHT retains 0.2 of reference yield across the weld and 0.3 along it (Para. 9D.4.1).",
+        "<b>MDMT and start-up warming:</b> Passing at operating and design temperature does not clear MDMT. Write warm pressurization into the start-up procedure when MDMT fails.",
+        "<b>Separate checks:</b> Leak before break (2c + 2t per Para. 9.5.2.4) and environmental cracking screens stay separate from the primary fracture FAD check."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Screening aid only. Verify all calculations against API 579-1/ASME FFS-1 (2021) Part 9 and Annex 9D.",
+      langBtn: "العربية",
+      mCopl: "Para. 9.3.6.5 Coplanar Plane Spacing Check",
+      mLig: "Para. 9.3.6.6 Embedded-to-Surface Ligament Rule",
+      mRes: "Para. 9D.4.1 Reference Yield and Residual Stress",
+      mMat: "Para. 9.4.4.2 Level 3 Sensitivity Matrix",
+      mLbb: "Para. 9.5.2.4 Leak Before Break (LBB) Sizing",
+      bCopl: "TREAT AS COPLANAR",
+      bSep: "SEPARATE PLANES",
+      bSurf: "RECATEGORIZE TO SURFACE",
+      bEmb: "REMAINS EMBEDDED",
+      bAsWeld: "AS-WELDED BASIS",
+      bLocal: "VERIFY LOCAL PWHT",
+      bPwht: "UNIFORM PWHT BASIS",
+      bMat: "MULTI-POINT FAD",
+      bLbb: "JUDGE SEPARATELY",
+      coplMsg: "Spacing is ≤ 13 mm (0.5 in.): treat parallel flaws as coplanar and apply combination rules.",
+      sepMsg: "Spacing exceeds 13 mm (0.5 in.): flaws are not combined as coplanar by plane spacing.",
+      surfMsg: "Ligament d < 0.4a: recategorize as surface flaw with depth 2a + d and length 2c + 2d.",
+      embMsg: "Ligament d ≥ 0.4a: flaw remains categorized as embedded.",
+      resNoteUniform: "Uniform code PWHT (or creep-range service) still requires 0.2 transverse and 0.3 longitudinal of reference yield.",
+      resNoteAsWeld: "Use the applicable Annex 9D as-welded stress distribution.",
+      resNoteLocal: "Local PWHT needs a justified stress distribution for the joint.",
+      lbbMsg: "Through-wall flaw length 2c + 2t (valid only if Para. 9.5.2.2 conditions are met; take no credit if as-welded case fails).",
+      thRef: "Reference yield σ_ys,ref",
+      thTr: "Transverse (across weld)",
+      thLo: "Longitudinal (along weld)",
+      thDep: "Recategorized depth (2a + d)",
+      thLen: "Recategorized length (2c + 2d)"
+    },
+    ar: {
+      threshold: "الحد على الأساس المتري",
+      fadPoints: "حالات مخطط تقييم الفشل",
+      na: "راجع التقييم الهندسي",
+      creepNote: "يجوز تطبيق أساس إجهادات المعالجة الحرارية في خدمة الزحف طويلة الأمد وفق الفقرة 9D.4.1.",
+
+      title: "حاسبة العيوب المدفونة وإجهاد المعالجة الحرارية (API 579-1 الباب 9)",
+      subtitle: "API 579-1/ASME FFS-1 (2021) البنود 9.3.6.5 و 9.3.6.6 و 9.4.4.2 و 9.5.2.4 والملحق 9D البند 9D.4.1.",
+      hInputs: "مدخلات العيب وسجلات المعالجة الحرارية ومصفوفة الحساسية",
+      sFlaw: "العيب المدفون والرباط السطحي (البند 9.3.6.5 و 9.3.6.6)",
+      sPwht: "سجل المعالجة الحرارية والإجهاد المتبقي (البند 9D.4.1)",
+      sMatrix: "مصفوفة تحليل الحساسية للمستوى الثالث (البند 9.4.4.2)",
+      l2a: "ارتفاع العيب المدفون 2a",
+      l2c: "طول العيب المدفون 2c",
+      lLig: "الرباط لأقرب سطح d",
+      lWall: "سماكة الجدار t",
+      lPlane: "المسافة بين المستويات المتوازية",
+      lSmys: "إجهاد الخضوع الأدنى القياسي SMYS",
+      lYieldMode: "توفر سجل إجهاد الخضوع الفعلي",
+      lActY: "إجهاد الخضوع الفعلي",
+      lPwht: "حالة المعالجة الحرارية بعد اللحام (PWHT)",
+      lNflaw: "عدد العيوب",
+      lNstr: "حالات الإجهاد المتبقي",
+      lNthk: "حالات سماكة الجدار",
+      lNmod: "النماذج الإنشائية",
+      optYieldUnk: "غير معروف (SMYS + 69 ميجاباسكال (10 ksi))",
+      optYieldKn: "معروف من شهادة المادة أو الاختبار",
+      optUniform: "معالجة حرارية منتظمة ومثبتة وفق كود التصنيع الأصلي",
+      optMissing: "نوع المعالجة غير مثبت أو السجلات مفقودة (حالة ما بعد اللحام)",
+      optLocal: "معالجة حرارية موضعية (إجهاد متبقي أعلى من المنتظمة)",
+      optCreep: "تشغيل طويل في نطاق الزحف (يسمح بقيمة المعالجة الحرارية)",
+      go: "تقييم قواعد العيب والإجهاد المتبقي والمصفوفة",
+      fine: "القيم الافتراضية تمثل عيباً مدفوناً برباط أقل من 0.4a (يتحول لسطحي) وتباعد مستويات ≤ 13 مم وخضوع فعلي غير معروف (+69 ميجاباسكال) ومصفوفة 16 نقطة.",
+      hOut: "نتائج التقييم الهندسي",
+      notesTitle: "الحدود الحاكمة في الباب التاسع والملحق 9D",
+      notes: [
+        "<b>المعالجة الحرارية لا تعني إجهاداً صفرياً:</b> المعالجة المنتظمة وفق الكود تترك 0.2 عرضياً و 0.3 طولياً من إجهاد الخضوع المرجعي (البند 9D.4.1).",
+        "<b>درجة الحرارة الدنيا للتصميم MDMT:</b> القبول عند حرارة التشغيل والتصميم لا يكفي إذا فشل فحص MDMT؛ يجب إدراج التسخين قبل الضغط في إجراء بدء التشغيل.",
+        "<b>فحوصات مستقلة:</b> فحص التسرب قبل الكسر (2c + 2t) وفحص التشقق البيئي يبقيان منفصلين عن تقييم الكسر الأساسي."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة فحص مبدئي فقط. راجع جميع الحسابات مقابل API 579-1/ASME FFS-1 (2021) الباب التاسع والملحق 9D.",
+      langBtn: "English",
+      mCopl: "فحص تباعد المستويات المتوازية (البند 9.3.6.5)",
+      mLig: "قاعدة تحويل العيب المدفون إلى سطحي (البند 9.3.6.6)",
+      mRes: "إجهاد الخضوع المرجعي والإجهاد المتبقي (البند 9D.4.1)",
+      mMat: "مصفوفة حساسية المستوى الثالث (البند 9.4.4.2)",
+      mLbb: "حجم عيب التسرب قبل الكسر LBB (البند 9.5.2.4)",
+      bCopl: "يعامل كمستوى واحد",
+      bSep: "مستويات منفصلة",
+      bSurf: "تحويل لعيب سطحي",
+      bEmb: "يبقى عيباً مدفوناً",
+      bAsWeld: "أساس ما بعد اللحام",
+      bLocal: "تحقق من المعالجة الموضعية",
+      bPwht: "أساس معالجة منتظمة",
+      bMat: "تقييم متعدد النقاط",
+      bLbb: "تقييم مستقل",
+      coplMsg: "التباعد ≤ 13 مم (0.5 بوصة): تعامل العيوب كواقعة في مستوى واحد وتطبق قواعد الدمج.",
+      sepMsg: "التباعد أكبر من 13 مم (0.5 بوصة): لا تدمج العيوب كمستوى واحد بسبب التباعد.",
+      surfMsg: "الرباط d أقل من 0.4a: يعاد تصنيفه كعيب سطحي بعمق 2a + d وطول 2c + 2d.",
+      embMsg: "الرباط d أكبر من أو يساوي 0.4a: يبقى العيب مصنفاً كعيب مدفون.",
+      resNoteUniform: "المعالجة المنتظمة (أو التشغيل في نطاق الزحف) لا تزال تتطلب 0.2 عرضياً و 0.3 طولياً من الخضوع المرجعي.",
+      resNoteAsWeld: "استخدم توزيع الإجهادات المتبقية للحالة كما لُحمت من الملحق 9D.",
+      resNoteLocal: "تتطلب المعالجة الموضعية توزيع إجهادات مبرراً للوصلة.",
+      lbbMsg: "طول العيب النافذ 2c + 2t (يعتمد فقط عند تحقق شروط البند 9.5.2.2 ولا يؤخذ به إذا فشلت حالة ما بعد اللحام).",
+      thRef: "إجهاد الخضوع المرجعي",
+      thTr: "الإجهاد العرضي (عبر اللحام)",
+      thLo: "الإجهاد الطولي (على طول اللحام)",
+      thDep: "العمق السطحي المعاد تصنيفه (2a + d)",
+      thLen: "الطول السطحي المعاد تصنيفه (2c + 2d)"
+    }
+  };
+
+  function getSiInputs() {
+    var lf = state.unit === "SI" ? 1 : MM_PER_IN;
+    var sf = state.unit === "SI" ? 1 : MPA_PER_KSI;
+    function v(id, factor) { return readNumber(id, factor || 1); }
+    return {
+      flaw2a: v("flaw2a", lf),
+      flaw2c: v("flaw2c", lf),
+      ligD: v("ligD", lf),
+      wallT: v("wallT", lf),
+      planeS: v("planeS", lf),
+      smys: v("smys", sf),
+      yieldKnown: document.getElementById("yieldMode").value === "known",
+      actYield: v("actYield", sf),
+      pwhtStatus: document.getElementById("pwhtStatus").value,
+      nFlaws: v("nFlaws"),
+      nStress: v("nStress"),
+      nThick: v("nThick"),
+      nModels: v("nModels")
+    };
+  }
+
+  function convertInputs(toUnit) {
+    ["flaw2a", "flaw2c", "ligD", "wallT", "planeS"].forEach(function (id) { convertNumber(id, MM_PER_IN, toUnit); });
+    ["smys", "actYield"].forEach(function (id) { convertNumber(id, MPA_PER_KSI, toUnit); });
+  }
+
+  function fmtLen(mm, dec) {
+    if (state.unit === "SI") return mm.toFixed(dec) + " mm";
+    return (mm / MM_PER_IN).toFixed(dec + 1) + " in.";
+  }
+
+  function fmtStr(mpa, dec) {
+    if (state.unit === "SI") return mpa.toFixed(dec) + " MPa";
+    return (mpa / MPA_PER_KSI).toFixed(dec + 1) + " ksi";
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    var r = window.EmbeddedFlawPWHTCalc.evaluateEmbeddedFlawPWHT(getSiInputs());
+    var out = document.getElementById("out");
+    if (!r.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + (state.lang === "ar" ? "خطأ" : "Error") + '</span> ' + (state.lang === "ar" ? (errorsAr[r.error] || "راجع المدخلات.") : r.error) + '</div>';
+      return;
+    }
+
+    var coplBadge = r.treatAsCoplanar ? '<span class="pill warn">' + t.bCopl + '</span>' : '<span class="pill ok">' + t.bSep + '</span>';
+    var ligBadge = r.recategorizeAsSurface ? '<span class="pill bad">' + t.bSurf + '</span>' : '<span class="pill ok">' + t.bEmb + '</span>';
+    var resBadge = r.useAsWelded ? '<span class="pill bad">' + t.bAsWeld + '</span>' : (r.localPwhtWarning ? '<span class="pill warn">' + t.bLocal + '</span>' : '<span class="pill ok">' + t.bPwht + '</span>');
+    var resNote = r.useAsWelded ? t.resNoteAsWeld : (r.localPwhtWarning ? t.resNoteLocal : (r.pwhtStatus === "creep_range" ? t.creepNote : t.resNoteUniform));
+
+    var ligExtra = r.recategorizeAsSurface
+      ? '<table class="mini"><tr><th>' + t.thDep + '</th><td><b>' + fmtLen(r.surfaceDepth, 2) + '</b></td></tr><tr><th>' + t.thLen + '</th><td><b>' + fmtLen(r.surfaceLength, 2) + '</b></td></tr></table>'
+      : '';
+
+    out.innerHTML =
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mCopl + '</span>' + coplBadge + '</div>' +
+        '<div><b>' + fmtLen(r.coplanarLimitMm, 1) + '</b> <span class="fine">(' + t.threshold + ')</span></div>' +
+        '<div class="fine">' + (r.treatAsCoplanar ? t.coplMsg : t.sepMsg) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mLig + '</span>' + ligBadge + '</div>' +
+        '<div><b>0.4a = ' + fmtLen(r.ligThreshold, 2) + '</b> <span class="fine">(a = ' + fmtLen(r.halfHeightA, 2) + ')</span></div>' +
+        '<div class="fine">' + (r.recategorizeAsSurface ? t.surfMsg : t.embMsg) + '</div>' +
+        ligExtra +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mRes + '</span>' + resBadge + '</div>' +
+        '<table class="mini">' +
+          '<tr><th>' + t.thRef + '</th><td><b>' + fmtStr(r.sigmaYsRef, 1) + '</b></td></tr>' +
+          '<tr><th>' + t.thTr + ' (' + (r.fracTransverse ?? t.na) + ')</th><td><b>' + (r.sigmaResTrans === null ? t.na : fmtStr(r.sigmaResTrans, 1)) + '</b></td></tr>' +
+          '<tr><th>' + t.thLo + ' (' + (r.fracLongitudinal ?? t.na) + ')</th><td><b>' + (r.sigmaResLong === null ? t.na : fmtStr(r.sigmaResLong, 1)) + '</b></td></tr>' +
+        '</table>' +
+        '<div class="fine" style="margin-top:6px;">' + resNote + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mMat + '</span><span class="pill ok">' + t.bMat + '</span></div>' +
+        '<div><b>' + r.totalFadPoints + ' ' + t.fadPoints + '</b></div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mLbb + '</span><span class="pill warn">' + t.bLbb + '</span></div>' +
+        '<div><b>2c + 2t = ' + fmtLen(r.lbbLength, 1) + '</b></div>' +
+        '<div class="fine">' + t.lbbMsg + '</div>' +
+      '</div>';
+  }
+
+  function applyLang() {
+    var t = i18n[state.lang];
+    var uL = state.unit === "SI" ? "mm" : "in.";
+    var uS = state.unit === "SI" ? "MPa" : "ksi";
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    document.getElementById("unitBtn").textContent = state.lang === "ar" ? (state.unit === "SI" ? "متري (SI)" : "أمريكي (USC)") : state.unit;
+    ["title", "subtitle", "hInputs", "sFlaw", "sPwht", "sMatrix", "lYieldMode", "lPwht", "lNflaw", "lNstr", "lNthk", "lNmod", "optYieldUnk", "optYieldKn", "optUniform", "optMissing", "optLocal", "optCreep", "go", "fine", "hOut", "notesTitle", "footLeft", "footRight", "langBtn"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    document.getElementById("l2a").innerHTML = t.l2a + ' (<span class="uLen">' + uL + '</span>)';
+    document.getElementById("l2c").innerHTML = t.l2c + ' (<span class="uLen">' + uL + '</span>)';
+    document.getElementById("lLig").innerHTML = t.lLig + ' (<span class="uLen">' + uL + '</span>)';
+    document.getElementById("lWall").innerHTML = t.lWall + ' (<span class="uLen">' + uL + '</span>)';
+    document.getElementById("lPlane").innerHTML = t.lPlane + ' (<span class="uLen">' + uL + '</span>)';
+    document.getElementById("lSmys").innerHTML = t.lSmys + ' (<span class="uStr">' + uS + '</span>)';
+    document.getElementById("lActY").innerHTML = t.lActY + ' (<span class="uStr">' + uS + '</span>)';
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    render();
+  }
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+
+    document.querySelectorAll(".uLen").forEach(function (el) { el.textContent = next === "SI" ? "mm" : "in."; });
+    document.querySelectorAll(".uStr").forEach(function (el) { el.textContent = next === "SI" ? "MPa" : "ksi"; });
+    applyLang();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input, select").forEach(function (el) { el.addEventListener("change", render); });
+  applyLang();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boiler Header Gouge Blend vs. Weld Repair Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.28rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.12rem; color: var(--navy); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  table.mini { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+  table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  input[type="number"] { direction: ltr; text-align: start; }
+  .mini td { unicode-bidi: isolate; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">Boiler Header Gouge Blend vs. Weld Repair Calculator</h1>
+      <p id="subtitle">API 579-1 Part 12 and Part 5, ASME PCC-2 Article 304, and NBIC Part 3 Para. 3.3.4.3. Obtain required wall from the governing design basis, such as ASME Section I PG-27.2.2 where applicable.</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (mm, J)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Inspection Findings and Blended Cavity Inputs</h3>
+    <div class="subhead" id="sNde">1. Pre-Grind and Post-Blend Inspection Gates</div>
+    <div class="grid2">
+      <div>
+        <label id="lCrack" for="crackFound">Crack-like flaw found (MT or PT)?</label>
+        <select id="crackFound">
+          <option value="no">No (Surface free of cracks)</option>
+          <option value="yes">Yes (Crack-like indication found)</option>
+        </select>
+      </div>
+      <div>
+        <label id="lDent" for="dentPresent">Dent under gouge (straightedge and template)?</label>
+        <select id="dentPresent">
+          <option value="no">No (Gouge only, no dent)</option>
+          <option value="yes">Yes (Dent-gouge combination)</option>
+        </select>
+      </div>
+      <div>
+        <label id="lPostNde" for="postBlendNdeClean">Defect removal verified by VT and appropriate NDE?</label>
+        <select id="postBlendNdeClean">
+          <option value="yes">Yes (Proved clean)</option>
+          <option value="no">No (Indication remains)</option>
+        </select>
+      </div>
+      <div>
+        <label id="lCreep" for="inCreepRange">Operating in creep temperature range?</label>
+        <select id="inCreepRange">
+          <option value="no">No (Below creep range)</option>
+          <option value="yes">Yes (Creep range)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="subhead" id="sBlend">2. Blend Geometry and Toughness (ASME PCC-2, 304-3.1)</div>
+    <div class="grid2">
+      <div><label id="lCharpy" for="charpyVal">Charpy impact at MOT (<span class="uEn">J</span>)</label><input id="charpyVal" type="number" step="any" min="0" value="35"></div>
+      <div>
+        <label id="lHard" for="hardenedRemoved">Work-hardened layer removed?</label>
+        <select id="hardenedRemoved">
+          <option value="yes">Yes (Removed by controlled grind)</option>
+          <option value="no">No (Not removed)</option>
+        </select>
+      </div>
+      <div><label id="lDepth" for="blendDepth">Blended cavity depth d (<span class="uLen">mm</span>)</label><input id="blendDepth" type="number" step="any" value="3.0"></div>
+      <div><label id="lSlope" for="taperRatio">Blend taper ratio X:1 (min 3.0)</label><input id="taperRatio" type="number" step="any" min="0" value="3.0"></div>
+    </div>
+
+    <div class="subhead" id="sWall">3. Header Wall Thickness (Part 5 and NBIC 3.3.4.3)</div>
+    <div class="grid2">
+      <div><label id="lTnom" for="tNom">Remote sound wall t<sub>rd</sub> (<span class="uLen">mm</span>)</label><input id="tNom" type="number" step="any" value="22.0"></div>
+      <div><label id="lMeasured" for="tMeasured">Measured cavity wall (<span class="uLen">mm</span>)</label><input id="tMeasured" type="number" step="any" value="19.0"></div>
+      <div><label id="lTmin" for="tMin">Required minimum wall t<sub>min</sub> (<span class="uLen">mm</span>)</label><input id="tMin" type="number" step="any" value="14.5"></div>
+      <div><label id="lFCA" for="FCA">Future corrosion allowance FCA (<span class="uLen">mm</span>)</label><input id="FCA" type="number" step="any" value="1.0"></div>
+    </div>
+
+    <button class="go" id="go" type="button">Evaluate Header Gouge Repair Gate</button>
+    <p class="fine" id="fine" style="margin-top:10px;">Defaults match the worked boiler header case (22.0 mm remote measured wall, 19.0 mm measured at the cavity, 14.5 mm required, 1.0 mm FCA, 3.0 mm blended depth at 3:1 slope, 35 J Charpy with hardened layer removed). Toggle crack, dent, or deeper blend to see when Level 3 or NBIC weld build-up is triggered.</p>
+  </section>
+
+  <section>
+    <h3 id="hOut">Five-Control Repair Decision</h3>
+    <div id="out" class="fine">Calculating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Code Scope and Repair Boundaries</strong>
+      <ul id="notesList">
+        <li><b>API 579-1 Para. 12.3.4.5 and 12.2.1:</b> Cracks route immediately to Level 3; dent-gouge combinations follow a separate assessment path.</li>
+        <li><b>ASME PCC-2, 304-3.1 and API 579-1, 12.4.2.2:</b> Blend slope ≥ 3:1; if Charpy &gt; 40 J (30 ft-lb) at MOT is not shown, remove the hardened layer before Level 1.</li>
+        <li><b>API 579-1 Part 5 and NBIC Part 3, 3.3.4.3:</b> For vessel rules below creep range, check R<sub>t</sub> ≥ 0.20 and net wall ≥ 2.5 mm (0.10 in.). If the cavity does not pass the applicable wall criteria, seek an FFS disposition or repair. The Inspector judges whether weld build-up leaves strength unimpaired.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Screening aid only. Verify all calculations against API 579-1, ASME PCC-2, and NBIC Part 3.</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.HeaderGougeCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  function inputNumber(value) {
+    return typeof value === "number" || (typeof value === "string" && value.trim() !== "") ? Number(value) : NaN;
+  }
+
+  function evaluateHeaderGouge(inp) {
+    inp = inp || {};
+    var crackFound = inp.crackFound === true || inp.crackFound === "yes";
+    var dentPresent = inp.dentPresent === true || inp.dentPresent === "yes";
+    var postBlendNdeClean = inp.postBlendNdeClean === true || inp.postBlendNdeClean === "yes";
+    var inCreepRange = inp.inCreepRange === true || inp.inCreepRange === "yes";
+    var hardenedRemoved = inp.hardenedRemoved === true || inp.hardenedRemoved === "yes";
+
+    var charpyJ = inputNumber(inp.charpyJ);
+    var blendDepth = inputNumber(inp.blendDepth);
+    var taperRatio = inputNumber(inp.taperRatio);
+    var tNom = inputNumber(inp.tNom);
+    var tMin = inputNumber(inp.tMin);
+    var FCA = inputNumber(inp.FCA);
+    // The page supplies measured cavity wall. Legacy callers can supply sound wall and measured depth.
+    var hasMeasuredWall = Object.prototype.hasOwnProperty.call(inp, "tMeasured");
+    var tRem = hasMeasuredWall ? inputNumber(inp.tMeasured) : tNom - blendDepth;
+    var charpyUnknown = inp.charpyJ == null || inp.charpyJ === "";
+
+    if (![tNom, tMin, FCA, blendDepth, taperRatio, tRem].every(Number.isFinite) ||
+        tNom <= 0 || tMin <= 0 || FCA < 0 || blendDepth < 0 || taperRatio <= 0 || tRem <= 0 ||
+        (!charpyUnknown && (!Number.isFinite(charpyJ) || charpyJ < 0))) {
+      return { ok: false, error: "Check positive inputs (t_nom, t_min, taper ratio) and non-negative FCA, blend depth, and Charpy energy." };
+    }
+    if (blendDepth >= tNom) {
+      return { ok: false, error: "Blended cavity depth cannot equal or exceed remote sound wall thickness." };
+    }
+
+    var tNomNet = tNom - FCA;
+    var tNet = tRem - FCA;
+    if (tNomNet <= 0) {
+      return { ok: false, error: "Future corrosion allowance exceeds or equals remote sound wall thickness." };
+    }
+
+    // 1. Crack and Dent Gates (API 579-1 Para. 12.3.4.5 and 12.2.1)
+    var crackGatePass = !crackFound;
+    var dentGatePass = !dentPresent;
+
+    // 2. Blend Slope and Hardened Layer Gate (ASME PCC-2 304-3.1, API 579-1 12.4.2.2)
+    var slopePass = taperRatio >= 3.0;
+    var minRunoutPerSide = 3.0 * blendDepth;
+    var charpyThresholdJ = 40.0;
+    var charpyMeetsThreshold = charpyJ > charpyThresholdJ;
+    var hardenedLayerGatePass = charpyMeetsThreshold || hardenedRemoved;
+
+    // 3. Selected Part 5 Vessel Screens (below creep range)
+    var Rt = tNet / tNomNet;
+    if (!Number.isFinite(Rt) || !Number.isFinite(minRunoutPerSide)) {
+      return { ok: false, error: "The wall ratio or blend geometry exceeds the numeric range." };
+    }
+    var rtPass = !inCreepRange && (Rt >= 0.20);
+    var absMinWallPass = !inCreepRange && (tNet >= 2.5);
+    var part5FirstScreensPass = crackGatePass && dentGatePass && postBlendNdeClean && hardenedLayerGatePass && rtPass && absMinWallPass;
+
+    // 4. NBIC Part 3 Para. 3.3.4.3 Weld Build-Up Decision
+    var wallAboveTmin = tNet > tMin;
+    var decision = "BLEND_ONLY_NO_WELD";
+    if (!crackGatePass) {
+      decision = "ESCALATE_LEVEL_3_CRACK";
+    } else if (!dentGatePass) {
+      decision = "DENT_GOUGE_ASSESSMENT";
+    } else if (inCreepRange) {
+      decision = "CREEP_RANGE_ASSESSMENT";
+    } else if (!postBlendNdeClean) {
+      decision = "REWORK_NDE_NOT_CLEAN";
+    } else if (!slopePass || !hardenedLayerGatePass) {
+      decision = "REGRIND_BLEND_REQUIRED";
+    } else if (!part5FirstScreensPass) {
+      decision = "WELD_OR_REPLACE_BELOW_PART5_FLOOR";
+    } else if (!wallAboveTmin) {
+      decision = "WELD_BUILDUP_OR_PART5_LTA_WITH_INSPECTOR";
+    }
+
+    return {
+      ok: true,
+      crackGatePass: crackGatePass,
+      dentGatePass: dentGatePass,
+      inCreepRange: inCreepRange,
+      postBlendNdeClean: postBlendNdeClean,
+      slopePass: slopePass,
+      taperRatio: taperRatio,
+      minRunoutPerSide: minRunoutPerSide,
+      charpyJ: charpyJ,
+      charpyMeetsThreshold: charpyMeetsThreshold,
+      hardenedRemoved: hardenedRemoved,
+      hardenedLayerGatePass: hardenedLayerGatePass,
+      tNomNet: tNomNet,
+      tRem: tRem,
+      tNet: tNet,
+      tMin: tMin,
+      Rt: Rt,
+      rtPass: rtPass,
+      absMinWallPass: absMinWallPass,
+      part5FirstScreensPass: part5FirstScreensPass,
+      wallAboveTmin: wallAboveTmin,
+      decision: decision
+    };
+  }
+  return { evaluateHeaderGouge: evaluateHeaderGouge };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+  var unitValues = Object.create(null);
+  function readQuantity(id, toSi) {
+    var value = document.getElementById(id).value;
+    if (value === "") return NaN;
+    var cached = unitValues[id];
+    if (cached && cached.unit === state.unit && cached.display === value) return cached.si;
+    return state.unit === "SI" ? Number(value) : toSi(Number(value));
+  }
+  function toggleQuantity(id, toUnit, toSi, fromSi) {
+    var el = document.getElementById(id);
+    if (el.value === "") {
+      delete unitValues[id];
+      return;
+    }
+    var si = readQuantity(id, toSi);
+    var display = toUnit === "SI" ? si : fromSi(si);
+    el.value = String(Number(display.toPrecision(12)));
+    unitValues[id] = { unit: toUnit, display: el.value, si: si };
+  }
+  function tr(en, ar) { return state.lang === "ar" ? ar : en; }
+  var errorsAr = {
+    "Check positive inputs (t_nom, t_min, taper ratio) and non-negative FCA, blend depth, and Charpy energy.": "راجع السماكات وميل التجليخ وسماحية التآكل وعمق التجويف وطاقة شاربي إن كانت معلومة.",
+    "Blended cavity depth cannot equal or exceed remote sound wall thickness.": "يجب أن يكون عمق التجويف أقل من سماكة الجدار السليم بعيداً عن التجويف.",
+    "Future corrosion allowance exceeds or equals remote sound wall thickness.": "يجب أن تكون سماحية التآكل المستقبلي أقل من سماكة الجدار السليم.",
+    "The wall ratio or blend geometry exceeds the numeric range.": "تجاوزت نسبة السماكة أو أبعاد التجليخ النطاق العددي."
+  };
+
+  var MM_PER_IN = 25.4;
+  var J_PER_FTLB = 1.3558179483;
+
+  var i18n = {
+    en: {
+      title: "Boiler Header Gouge Blend vs. Weld Repair Calculator",
+      subtitle: "API 579-1 Part 12 and Part 5, ASME PCC-2 Article 304, and NBIC Part 3 Para. 3.3.4.3. Obtain required wall from the governing design basis, such as ASME Section I PG-27.2.2 where applicable.",
+      hInputs: "Inspection Findings and Blended Cavity Inputs",
+      sNde: "1. Pre-Grind and Post-Blend Inspection Gates",
+      sBlend: "2. Blend Geometry and Toughness (ASME PCC-2, 304-3.1)",
+      sWall: "3. Header Wall Thickness (Part 5 and NBIC 3.3.4.3)",
+      lCrack: "Crack-like flaw found (MT or PT)?",
+      lDent: "Dent under gouge (straightedge and template)?",
+      lPostNde: "Defect removal verified by VT and appropriate NDE?",
+      lCreep: "Operating in creep temperature range?",
+      lHard: "Work-hardened layer removed?",
+      lSlope: "Blend taper ratio X:1 (min 3.0)",
+      go: "Evaluate Header Gouge Repair Gate",
+      hOut: "Five-Control Repair Decision",
+      notesTitle: "Code Scope and Repair Boundaries",
+      notes: [
+        "<b>API 579-1 Para. 12.3.4.5 and 12.2.1:</b> Cracks route immediately to Level 3; dent-gouge combinations follow a separate assessment path.",
+        "<b>ASME PCC-2, 304-3.1 and API 579-1, 12.4.2.2:</b> Blend slope ≥ 3:1; if Charpy &gt; 40 J (30 ft-lb) at MOT is not shown, remove the hardened layer before Level 1.",
+        "<b>API 579-1 Part 5 and NBIC Part 3, 3.3.4.3:</b> For vessel rules below creep range, check R<sub>t</sub> ≥ 0.20 and net wall ≥ 2.5 mm (0.10 in.). If the cavity does not pass the applicable wall criteria, seek an FFS disposition or repair. The Inspector judges whether weld build-up leaves strength unimpaired."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Screening aid only. Verify all calculations against API 579-1, ASME PCC-2, and NBIC Part 3.",
+      langBtn: "العربية",
+      m1: "Controls 1 and 2: Crack and Dent Gate (API 579-1 Part 12)",
+      m2: "Control 3: Blend Taper and Hardened Layer (PCC-2 and API 579-1 12.4.2.2)",
+      m3: "Control 4: Post-Blend NDE and Selected Part 5 Vessel Screens",
+      m4: "Control 5: Weld Decision (NBIC Part 3, Para. 3.3.4.3)",
+      pass: "PASS", fail: "FAIL", warn: "ACTION REQUIRED"
+    },
+    ar: {
+      title: "حاسبة تقييم الشطوب على مجمعات الغلايات (التجليخ مقابل اللحام)",
+      subtitle: "API 579-1 الباب 12 والباب 5، ASME PCC-2 المادة 304، و NBIC الباب 3 البند 3.3.4.3 (بوابة القرار ذات الضوابط الخمسة).",
+      hInputs: "نتائج الفحص ومدخلات التجويف المجلوخ",
+      sNde: "1. بوابات الفحص قبل وبعد التجليخ",
+      sBlend: "2. هندسة التجليخ والمتانة (ASME PCC-2, 304-3.1)",
+      sWall: "3. سماكة جدار المجمع (الباب 5 و NBIC 3.3.4.3)",
+      lCrack: "هل يوجد عيب شبيه بالشرخ (MT or PT)؟",
+      lDent: "هل يوجد انبعاج تحت الشطب؟",
+      lPostNde: "هل فحص MT or PT بعد التجليخ نظيف؟",
+      lCreep: "هل التشغيل ضمن نطاق الزحف (Creep)؟",
+      lHard: "هل أزيلت الطبقة المتصلدة بالتشكيل؟",
+      lSlope: "نسبة ميل التجليخ X:1 (الحد الأدنى 3.0)",
+      go: "تقييم بوابة إصلاح شطب المجمع",
+      hOut: "قرار الإصلاح ذو الضوابط الخمسة",
+      notesTitle: "نطاق الكود وحدود الإصلاح",
+      notes: [
+        "<b>API 579-1 البند 12.3.4.5 و 12.2.1:</b> الشروخ تحيل التقييم فوراً للمستوى الثالث؛ وتداخل الانبعاج مع الشطب يتبع مساراً مستقلاً.",
+        "<b>ASME PCC-2 البند 304-3.1 و API 579-1 البند 12.4.2.2:</b> ميل التجليخ ≥ 3:1؛ وإن لم تثبت متانة Charpy &gt; 40 J (30 ft-lb) يجب إزالة الطبقة المتصلدة قبل المستوى الأول.",
+        "<b>API 579-1 الباب 5 و NBIC الباب 3 البند 3.3.4.3:</b> دون نطاق الزحف، تحقق من R<sub>t</sub> ≥ 0.20 وسماكة صافية ≥ 2.5 mm. لا حاجة للبناء باللحام إلا عند نقص السماكة وبموافقة المفتش."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة فحص مبدئي فقط. راجع جميع الحسابات مقابل API 579-1 و ASME PCC-2 و NBIC الباب 3.",
+      langBtn: "English",
+      m1: "الضابطان 1 و 2: بوابة الشروخ والانبعاج (API 579-1 الباب 12)",
+      m2: "الضابط 3: ميل التجليخ والطبقة المتصلدة (PCC-2 and API 579-1 12.4.2.2)",
+      m3: "الضابط 4: فحص ما بعد التجليخ وشاشات الباب 5 الأولية",
+      m4: "الضابط 5: قرار اللحام (NBIC الباب 3 البند 3.3.4.3)",
+      pass: "ناجح", fail: "راسب", warn: "إجراء مطلوب"
+    }
+  };
+
+  function getSiInputs() {
+    function v(id) { var value = document.getElementById(id).value; return value === "" ? NaN : Number(value); }
+    return {
+      crackFound: document.getElementById("crackFound").value,
+      dentPresent: document.getElementById("dentPresent").value,
+      postBlendNdeClean: document.getElementById("postBlendNdeClean").value,
+      inCreepRange: document.getElementById("inCreepRange").value,
+      hardenedRemoved: document.getElementById("hardenedRemoved").value,
+      charpyJ: document.getElementById("charpyVal").value === "" ? null :
+        readQuantity("charpyVal", function (v) { return v * J_PER_FTLB; }),
+      tMeasured: readQuantity("tMeasured", function (v) { return v * MM_PER_IN; }),
+      blendDepth: readQuantity("blendDepth", function (v) { return v * MM_PER_IN; }),
+      taperRatio: v("taperRatio"),
+      tNom: readQuantity("tNom", function (v) { return v * MM_PER_IN; }),
+      tMin: readQuantity("tMin", function (v) { return v * MM_PER_IN; }),
+      FCA: readQuantity("FCA", function (v) { return v * MM_PER_IN; })
+    };
+  }
+
+  function convertInputs(toUnit) {
+    ["blendDepth", "tNom", "tMin", "FCA", "tMeasured"].forEach(function (id) {
+      toggleQuantity(id, toUnit, function (v) { return v * MM_PER_IN; }, function (v) { return v / MM_PER_IN; });
+    });
+    toggleQuantity("charpyVal", toUnit, function (v) { return v * J_PER_FTLB; }, function (v) { return v / J_PER_FTLB; });
+  }
+
+  function fmtLen(mm, dec) {
+    if (state.unit === "SI") return mm.toFixed(dec) + " mm";
+    return (mm / MM_PER_IN).toFixed(dec + 1) + " in.";
+  }
+  function fmtEn(j) {
+    if (state.unit === "SI") return j.toFixed(1) + " J";
+    return (j / J_PER_FTLB).toFixed(1) + " ft-lb";
+  }
+
+  function decisionText(code) {
+    var en = {
+      BLEND_ONLY_NO_WELD: "BLEND CANDIDATE: VERIFY REMAINING PART 5 AND REPAIR REQUIREMENTS",
+      ESCALATE_LEVEL_3_CRACK: "CRACK-LIKE FLAW: ESCALATE TO LEVEL 3 (Do not weld over crack)",
+      DENT_GOUGE_ASSESSMENT: "DENT + GOUGE DETECTED: SWITCH TO DENT-GOUGE ASSESSMENT",
+      CREEP_RANGE_ASSESSMENT: "CREEP RANGE: EVALUATE UNDER API 579-1 PART 10",
+      REWORK_NDE_NOT_CLEAN: "DEFECT REMOVAL UNCONFIRMED: HOLD FOR DISPOSITION AND RE-EXAMINATION",
+      REGRIND_BLEND_REQUIRED: "BLEND OR TOUGHNESS REQUIREMENT OPEN: RESOLVE THE FAILED CHECKS",
+      WELD_OR_REPLACE_BELOW_PART5_FLOOR: "PART 5 WALL LIMIT FAILED: REFER FOR ENGINEERING DISPOSITION",
+      WELD_BUILDUP_OR_PART5_LTA_WITH_INSPECTOR: "NET WALL DOES NOT EXCEED REQUIRED MINIMUM: WELD BUILD-UP (NBIC 3.3.4.3 INSPECTOR AGREEMENT) OR PART 5 LTA"
+    };
+    var ar = {
+      BLEND_ONLY_NO_WELD: "التجليخ مرشح للقبول بعد استكمال متطلبات الباب الخامس والإصلاح",
+      ESCALATE_LEVEL_3_CRACK: "عيب شبيه بالشرخ: التصعيد للمستوى الثالث (يمنع اللحام فوق الشرخ)",
+      DENT_GOUGE_ASSESSMENT: "تداخل انبعاج مع شطب: انتقل لتقييم الانبعاج مع الشطب",
+      CREEP_RANGE_ASSESSMENT: "نطاق الزحف: يتطلب تقييماً وفق API 579-1 الباب 10",
+      REWORK_NDE_NOT_CLEAN: "لم يُثبت زوال العيب: أوقف العمل وحدد الإجراء ثم أعد الفحص",
+      REGRIND_BLEND_REQUIRED: "متطلبات التجليخ أو المتانة غير مستوفاة: عالج شروط الفحص غير المحققة",
+      WELD_OR_REPLACE_BELOW_PART5_FLOOR: "لم يتحقق حد السماكة في الباب الخامس: أحِل الحالة للمراجعة الهندسية",
+      WELD_BUILDUP_OR_PART5_LTA_WITH_INSPECTOR: "السماكة الصافية لا تتجاوز الحد الأدنى المطلوب: بناء باللحام (NBIC 3.3.4.3 بموافقة المفتش) أو تقييم LTA"
+    };
+    return (state.lang === "ar" ? ar : en)[code] || code;
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    var r = window.HeaderGougeCalc.evaluateHeaderGouge(getSiInputs());
+    var out = document.getElementById("out");
+    if (!r.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + t.fail + '</span> ' + tr(r.error, errorsAr[r.error]) + '</div>';
+      return;
+    }
+
+    var m1Badge = (r.crackGatePass && r.dentGatePass) ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var m2Badge = (r.slopePass && r.hardenedLayerGatePass) ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill warn">' + t.warn + '</span>';
+    var m3Badge = r.part5FirstScreensPass ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var m4Badge = r.decision === "BLEND_ONLY_NO_WELD" ? '<span class="pill ok">' + t.pass + '</span>' :
+                  (r.decision === "WELD_BUILDUP_OR_PART5_LTA_WITH_INSPECTOR" || r.decision === "REGRIND_BLEND_REQUIRED") ? '<span class="pill warn">' + t.warn + '</span>' :
+                  '<span class="pill bad">' + t.fail + '</span>';
+
+    out.innerHTML =
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.m1 + '</span>' + m1Badge + '</div>' +
+        '<table class="mini">' +
+          '<tr><th>' + tr('Pre-grind MT or PT (12.3.4.5)', 'الفحص المغناطيسي أو بالسوائل قبل التجليخ (12.3.4.5)') + '</th><td>' + (r.crackGatePass ? tr('No crack-like flaw', 'لم يُعثر على عيب شبيه بالشرخ') : tr('Crack found, Level 3', 'عيب شبيه بالشرخ، المستوى الثالث')) + '</td></tr>' +
+          '<tr><th>' + tr('Dent check (12.2.1)', 'فحص الانبعاج (12.2.1)') + '</th><td>' + (r.dentGatePass ? tr('No dent present', 'لا يوجد انبعاج') : tr('Dent present, use dent-gouge assessment', 'يوجد انبعاج، استخدم تقييم الانبعاج مع الشطب')) + '</td></tr>' +
+        '</table>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.m2 + '</span>' + m2Badge + '</div>' +
+        '<table class="mini">' +
+          '<tr><th>' + tr('Blend Taper Slope', 'ميل التجليخ') + '</th><td>' + r.taperRatio.toFixed(1) + tr(':1 (min 3.0:1, runout ≥ ', ':1 (الحد الأدنى 3.0:1، وطول التدرج ≥ ') + fmtLen(r.minRunoutPerSide, 1) + tr(' per side', ' لكل جانب') + ')</td></tr>' +
+          '<tr><th>' + tr('Charpy and Hardened Layer', 'طاقة شاربي والطبقة المتصلدة') + '</th><td>' + (Number.isFinite(r.charpyJ) ? fmtEn(r.charpyJ) : tr("Unknown", "غير معلوم")) + tr(' vs. strict threshold ', ' مقابل الحد الصارم ') + fmtEn(40.0) + ' (' + (r.hardenedLayerGatePass ? tr('OK', 'مستوفى') : tr('Remove hardened layer', 'راجع إزالة الطبقة المتصلدة')) + ')</td></tr>' +
+        '</table>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.m3 + '</span>' + m3Badge + '</div>' +
+        '<table class="mini">' +
+          '<tr><th>' + tr('Measured Wall and Net Wall', 'السماكة المقاسة والصافية') + '</th><td>' + fmtLen(r.tRem, 2) + tr(' and ', ' و') + '<b>' + fmtLen(r.tNet, 2) + tr('</b> (wall floor ≥ ', '</b> (الحد الأدنى ≥ ') + fmtLen(2.5, 1) + ')</td></tr>' +
+          '<tr><th>' + tr('Remaining Ratio R<sub>t</sub>', 'نسبة السماكة المتبقية R<sub>t</sub>') + '</th><td><b>' + r.Rt.toFixed(3) + tr('</b> (screen ≥ 0.200)', '</b> (الحد ≥ 0.200)') + '</td></tr>' +
+          '<tr><th>' + tr('Post-blend examination and creep range', 'الفحص بعد التجليخ ونطاق الزحف') + '</th><td>' + (r.postBlendNdeClean ? tr('Clean', 'تم التحقق من زوال العيب') : tr('Not clean', 'لم يثبت زوال العيب')) + ' | ' + (r.inCreepRange ? tr('In creep range', 'ضمن نطاق الزحف') : tr('Below creep range', 'دون نطاق الزحف')) + '</td></tr>' +
+        '</table>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.m4 + '</span>' + m4Badge + '</div>' +
+        '<div style="margin-top:6px;"><b>' + decisionText(r.decision) + '</b></div>' +
+        '<div class="fine" style="margin-top:4px;">' + tr("Net wall ", "السماكة الصافية ") + fmtLen(r.tNet, 2) + tr(" vs. required minimum ", " مقابل الحد الأدنى المطلوب ") + fmtLen(r.tMin, 2) + '.</div>' +
+      '</div>';
+  }
+
+  function applyLang() {
+    var t = i18n[state.lang];
+    document.getElementById("unitBtn").textContent = state.unit === "SI" ? "SI (mm, J)" : "USC (in., ft-lb)";
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    ["title", "subtitle", "hInputs", "sNde", "sBlend", "sWall", "lCrack", "lDent", "lPostNde", "lCreep", "lHard", "lSlope", "go", "hOut", "notesTitle", "footLeft", "footRight", "langBtn"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    var len = state.unit === "SI" ? "mm" : "in.";
+    var energy = state.unit === "SI" ? "J" : "ft-lb";
+    var labels = {
+      lCharpy: ["Charpy energy at minimum operating temperature (blank if unknown)", "طاقة شاربي عند أدنى درجة حرارة تشغيل (اتركها فارغة إذا كانت مجهولة)", energy, "uEn"],
+      lDepth: ["Blended cavity depth", "عمق التجويف بعد التجليخ", len, "uLen"],
+      lTnom: ["Remote measured sound wall", "السماكة المقاسة بعيداً عن منطقة الفقد", len, "uLen"],
+      lMeasured: ["Measured minimum cavity wall", "أقل سماكة مقاسة عند التجويف", len, "uLen"],
+      lTmin: ["Required minimum wall", "الحد الأدنى المطلوب للسماكة", len, "uLen"],
+      lFCA: ["Future corrosion allowance (same inside and outside the blend area)", "سماحية التآكل المستقبلي (نفس القيمة في منطقة التجليخ وخارجها)", len, "uLen"]
+    };
+    Object.keys(labels).forEach(function (id) {
+      var label = labels[id];
+      document.getElementById(id).innerHTML = tr(label[0], label[1]) + ' (<span class="' + label[3] + '">' + label[2] + '</span>)';
+    });
+    ["crackFound", "dentPresent", "postBlendNdeClean", "inCreepRange", "hardenedRemoved"].forEach(function (id) {
+      Array.from(document.getElementById(id).options).forEach(function (option) {
+        option.text = option.value === "yes" ? tr("Yes", "نعم") : tr("No", "لا");
+      });
+    });
+    document.getElementById("lPostNde").textContent = tr("Defect removal verified by VT and appropriate NDE?", "هل تأكّد زوال العيب بالفحص البصري والفحص غير الإتلافي المناسب؟");
+    document.getElementById("fine").textContent = tr(
+      "Vessel-rule example below creep range. The 0.20 ratio and wall floor are two Part 5 limits. Complete the flaw-spacing and remaining assessment checks before release.",
+      "مثال وفق قواعد الأوعية دون نطاق الزحف. نسبة 0.20 وحد السماكة شرطان من الباب الخامس. أكمل فحص المسافة من حدود عدم الاستمرارية وباقي التقييم قبل السماح بالتشغيل."
+    );
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    render();
+  }
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+    document.querySelectorAll(".uLen").forEach(function (el) { el.textContent = next === "SI" ? "mm" : "in."; });
+    document.querySelectorAll(".uEn").forEach(function (el) { el.textContent = next === "SI" ? "J" : "ft-lb"; });
+    applyLang();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input, select").forEach(function (el) { el.addEventListener("change", render); });
+  document.querySelectorAll('input[type="number"]').forEach(function (el) {
+    el.addEventListener("input", function () { delete unitValues[el.id]; });
+  });
+  applyLang();
+}
+</script>
+</body>
+</html>

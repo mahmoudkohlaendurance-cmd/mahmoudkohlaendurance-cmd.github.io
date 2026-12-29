@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API 510 and API 579-1 Unmeasured Nozzle Data Gate Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.28rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.12rem; color: var(--navy); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  table.mini { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+  table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  input[type="number"] { direction: ltr; text-align: start; }
+  .mini td { unicode-bidi: isolate; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">API 510 and API 579-1 Unmeasured Nozzle Data Gate Calculator</h1>
+      <p id="subtitle">API 510 Para. 5.5.6.1 and 7.1.1.1, and API 579-1 Para. 4.3.3.2 and 2C.3.4 (Data Integrity, CUI, Rate, and Two-Answer Nozzle Gate).</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (mm, °C)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Nozzle Access, CUI, and Measurement Inputs</h3>
+    <div class="subhead" id="sAccess">1. Data Integrity and CUI Exposure</div>
+    <div class="grid2">
+      <div>
+        <label id="lStatus" for="dataStatus">Survey Data Basis</label>
+        <select id="dataStatus">
+          <option value="measured_one_nom">1 Measured UT Survey + Nominal Wall (Estimate)</option>
+          <option value="measured_two">2 Measured UT Surveys at Matched CML</option>
+          <option value="no_access_design">No Access (Design Value in UT Cell)</option>
+          <option value="missing_design_doc">Measured UT, Design Thickness Undocumented</option>
+        </select>
+      </div>
+      <div>
+        <label id="lInsul" for="isInsulatedCS">Insulated Carbon or Low-Alloy Steel?</label>
+        <select id="isInsulatedCS">
+          <option value="yes">Yes (Insulated carbon or low-alloy steel)</option>
+          <option value="no">No (Uninsulated or Non-CS)</option>
+        </select>
+      </div>
+      <div>
+        <label id="lTemp" for="opTemp">Operating temperature (<span class="uTemp">°C</span>)</label>
+        <input id="opTemp" type="number" step="any" value="95">
+      </div>
+      <div>
+        <label id="lYears" for="years">Interval or Service Age (years)</label>
+        <input id="years" type="number" step="any" min="0.1" value="10">
+      </div>
+    </div>
+
+    <div class="subhead" id="sThickness">2. Thickness Readings and Part 4 Uniformity Screen</div>
+    <div class="grid2">
+      <div><label id="lTprev" for="tPrev">Prior at same CML or nominal t<sub>prev</sub> (<span class="uLen">mm</span>)</label><input id="tPrev" type="number" step="any" value="12.7"></div>
+      <div><label id="lTcurr" for="tCurr">Current minimum measured t<sub>mm</sub> (<span class="uLen">mm</span>)</label><input id="tCurr" type="number" step="any" value="9.2"></div>
+      <div><label id="lTavg" for="tAvg">Measured average t<sub>am</sub> (<span class="uLen">mm</span>)</label><input id="tAvg" type="number" step="any" value="9.8"></div>
+      <div><label id="lUniformLoss" for="uniformLossConfirmed">Uniform loss confirmed with no localized indications?</label><select id="uniformLossConfirmed"><option value="no">No</option><option value="yes">Yes</option></select></div>
+      <div><label id="lNdeGeneral" for="ndeConfirmsGeneral">Does NDE coverage justify fewer than 15 points?</label><select id="ndeConfirmsGeneral"><option value="no">No</option><option value="yes">Yes</option></select></div>
+      <div><label id="lNpts" for="nReadings">Measured UT reading count</label><input id="nReadings" type="number" step="1" min="0" value="15"></div>
+    </div>
+
+    <div class="subhead" id="sNozzle">3. Two-Answer Nozzle Check (API 579-1 Para. 2C.3.4)</div>
+    <div class="grid2">
+      <div><label id="lTreq" for="tReqNeck">Required neck thickness t<sub>req</sub> (<span class="uLen">mm</span>)</label><input id="tReqNeck" type="number" step="any" value="7.5"></div>
+      <div><label id="lAavail" for="areaAvail">Available reinforcement area A<sub>avail</sub> (<span class="uArea">mm²</span>)</label><input id="areaAvail" type="number" step="any" value="1420"></div>
+      <div><label id="lAreq" for="areaReq">Required reinforcement area A<sub>req</sub> (<span class="uArea">mm²</span>)</label><input id="areaReq" type="number" step="any" value="1680"></div>
+    </div>
+
+    <button class="go" id="go" type="button">Run Five-Control Nozzle Gate</button>
+    <p class="fine" id="fine" style="margin-top:10px;">Defaults illustrate the illustrative heater nozzle case (95 °C insulated CS, 12.7 mm nominal, 9.2 mm first UT reading after 10 yr, 7.5 mm neck required, 1,420 mm² available vs. 1,680 mm² required). Switch Survey Data Basis to see how "No Access" and undocumented design thickness block sign-off.</p>
+  </section>
+
+  <section>
+    <h3 id="hOut">Nozzle Gate Results</h3>
+    <div id="out" class="fine">Calculating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Key Code Boundaries</strong>
+      <ul id="notesList">
+        <li><b>API 510 Para. 5.5.6.1:</b> CUI inspection shall be considered for insulated carbon and low-alloy steel from -12 °C (10 °F) to 177 °C (350 °F), and for intermittent service.</li>
+        <li><b>API 510 Para. 7.1.1.1:</b> Corrosion rate requires two measured thicknesses over elapsed years; nominal-plus-age is an estimate only.</li>
+        <li><b>API 579-1 Para. 4.3.3.2 and 2C.3.4:</b> Design values cannot enter PTR checks (confirm uniform loss, normally ≥ 15 readings, and require t<sub>mm</sub> ≥ 0.90 × t<sub>am</sub>), and every nozzle needs both neck wall and opening area answers.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Screening aid only. Verify all calculations against API 510 and API 579-1/ASME FFS-1 (2021).</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.NozzleGateCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  function inputNumber(value) {
+    return typeof value === "number" || (typeof value === "string" && value.trim() !== "") ? Number(value) : NaN;
+  }
+
+  function evaluateNozzleGate(inp) {
+    inp = inp || {};
+    var dataStatus = String(inp.dataStatus || "measured_one_nom");
+    var isInsulatedCS = inp.isInsulatedCS === true || inp.isInsulatedCS === "yes";
+    var opTempC = inputNumber(inp.opTempC);
+    var years = inputNumber(inp.years);
+    var tPrev = inputNumber(inp.tPrev);
+    var tCurr = inputNumber(inp.tCurr);
+    var tAvg = inputNumber(inp.tAvg);
+    var nReadings = inputNumber(inp.nReadings);
+    var tReqNeck = inputNumber(inp.tReqNeck);
+    var areaAvail = inputNumber(inp.areaAvail);
+    var areaReq = inputNumber(inp.areaReq);
+
+    if (!["measured_one_nom", "measured_two", "no_access_design", "missing_design_doc"].includes(dataStatus)) {
+      return { ok: false, error: "Select a valid survey data basis." };
+    }
+    var hasMeasuredCurrent = dataStatus !== "no_access_design";
+    var hasDesignDoc = dataStatus !== "missing_design_doc";
+    var hasRateInputs = hasMeasuredCurrent && hasDesignDoc;
+    if (!Number.isFinite(opTempC) || opTempC < -273.15) {
+      return { ok: false, error: "Enter a valid operating temperature." };
+    }
+    if (hasMeasuredCurrent && (![tCurr, tAvg].every(Number.isFinite) || tCurr <= 0 || tAvg < tCurr ||
+        !Number.isSafeInteger(nReadings) || nReadings < 1)) {
+      return { ok: false, error: "Enter measured wall values with minimum no greater than average, and a positive whole reading count." };
+    }
+    if (hasRateInputs && (![years, tPrev, tReqNeck, areaAvail, areaReq].every(Number.isFinite) ||
+        years <= 0 || tPrev <= 0 || tReqNeck <= 0 || areaAvail < 0 || areaReq <= 0)) {
+      return { ok: false, error: "Enter a positive baseline, elapsed years, required neck wall and required area, with non-negative available area." };
+    }
+
+    var dataGateStatus = "VALID_MEASURED";
+    if (dataStatus === "no_access_design") {
+      dataGateStatus = "INVALID_DESIGN_SUBSTITUTION";
+    } else if (dataStatus === "missing_design_doc") {
+      dataGateStatus = "UNRESOLVED_MISSING_DESIGN";
+    } else if (dataStatus === "measured_one_nom") {
+      dataGateStatus = "ESTIMATE_ONLY";
+    }
+
+    // 2. CUI Gate (API 510 Para. 5.5.6.1: -12 C to 177 C)
+    // Use the published SI limits as the numeric basis in both displays.
+    var cuiInWindow = isInsulatedCS && opTempC >= -12.0 && opTempC <= 177.0;
+
+    // 3. Corrosion Rate Gate (API 510 Para. 7.1.1.1)
+    var corrosionRate = null;
+    var rateBasis = "INVALID";
+    var remainingLifeYr = null;
+    if (hasRateInputs && tCurr > tPrev) {
+      rateBasis = "DISCREPANCY";
+    } else if (hasRateInputs) {
+      corrosionRate = (tPrev - tCurr) / years;
+      rateBasis = dataStatus === "measured_two" ? "MEASURED" : "ESTIMATE";
+    } else if (dataStatus === "missing_design_doc") {
+      rateBasis = "UNRESOLVED";
+    }
+    if (corrosionRate > 0 && tCurr > tReqNeck) {
+      remainingLifeYr = (tCurr - tReqNeck) / corrosionRate;
+    }
+    if (corrosionRate !== null && !Number.isFinite(corrosionRate) ||
+        remainingLifeYr !== null && !Number.isFinite(remainingLifeYr)) {
+      return { ok: false, error: "The calculated corrosion rate or life exceeds the numeric range." };
+    }
+
+    // 4. API 579-1 Para. 4.3.3.2 PTR Uniformity Gate
+    var ptrRatio = hasMeasuredCurrent ? (tCurr / tAvg) : null;
+    var ptrCountPass = hasMeasuredCurrent && (nReadings >= 15 || inp.ndeConfirmsGeneral === true);
+    var ptrUniformPass = hasMeasuredCurrent && ptrRatio + Number.EPSILON >= 0.90;
+    var ptrAllowed = inp.uniformLossConfirmed === true && ptrCountPass && ptrUniformPass;
+
+    // 5. API 579-1 Para. 2C.3.4 Two-Answer Nozzle Gate
+    var neckPass = hasMeasuredCurrent && hasDesignDoc && (tCurr >= tReqNeck);
+    var areaRatio = hasMeasuredCurrent && hasDesignDoc ? areaAvail / areaReq : null;
+    if (areaRatio !== null && !Number.isFinite(areaRatio)) {
+      return { ok: false, error: "The reinforcement area ratio exceeds the numeric range." };
+    }
+    var areaPass = hasMeasuredCurrent && hasDesignDoc && (areaAvail >= areaReq);
+
+    var overallStatus = "ACCEPTED";
+    if (!hasMeasuredCurrent) {
+      overallStatus = "BLOCKED_NOT_MEASURED";
+    } else if (!hasDesignDoc) {
+      overallStatus = "UNRESOLVED_NO_DESIGN_DOC";
+    } else if (!neckPass || !areaPass) {
+      overallStatus = "NOT_ACCEPTED_DESIGN_PRESSURE";
+    } else if (rateBasis === "DISCREPANCY") {
+      overallStatus = "UNRESOLVED_RATE_DISCREPANCY";
+    } else if (rateBasis === "ESTIMATE") {
+      overallStatus = "CONDITIONAL_ESTIMATE_RATE";
+    }
+
+    return {
+      ok: true,
+      dataStatus: dataStatus,
+      dataGateStatus: dataGateStatus,
+      hasMeasuredCurrent: hasMeasuredCurrent,
+      hasDesignDoc: hasDesignDoc,
+      cuiInWindow: cuiInWindow,
+      opTempC: opTempC,
+      corrosionRate: corrosionRate,
+      rateBasis: rateBasis,
+      remainingLifeYr: remainingLifeYr,
+      ptrRatio: ptrRatio,
+      ptrCountPass: ptrCountPass,
+      ptrUniformPass: ptrUniformPass,
+      ptrAllowed: ptrAllowed,
+      tCurr: tCurr,
+      tReqNeck: tReqNeck,
+      neckPass: neckPass,
+      areaAvail: areaAvail,
+      areaReq: areaReq,
+      areaRatio: areaRatio,
+      areaPass: areaPass,
+      overallStatus: overallStatus
+    };
+  }
+  return { evaluateNozzleGate: evaluateNozzleGate };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+  var unitValues = Object.create(null);
+  function readQuantity(id, toSi) {
+    var value = document.getElementById(id).value;
+    if (value === "") return NaN;
+    var cached = unitValues[id];
+    if (cached && cached.unit === state.unit && cached.display === value) return cached.si;
+    return state.unit === "SI" ? Number(value) : toSi(Number(value));
+  }
+  function toggleQuantity(id, toUnit, toSi, fromSi) {
+    var el = document.getElementById(id);
+    if (el.value === "") {
+      delete unitValues[id];
+      return;
+    }
+    var si = readQuantity(id, toSi);
+    var display = toUnit === "SI" ? si : fromSi(si);
+    el.value = String(Number(display.toPrecision(12)));
+    unitValues[id] = { unit: toUnit, display: el.value, si: si };
+  }
+  function tr(en, ar) { return state.lang === "ar" ? ar : en; }
+  var errorsAr = {
+    "Select a valid survey data basis.": "اختر أساس بيانات فحص معتمداً.",
+    "Enter a valid operating temperature.": "أدخل درجة حرارة تشغيل صالحة.",
+    "Enter measured wall values with minimum no greater than average, and a positive whole reading count.": "أدخل سماكات مقاسة لا يتجاوز حدها الأدنى المتوسط، وعدداً صحيحاً موجباً من القراءات.",
+    "Enter a positive baseline, elapsed years, required neck wall and required area, with non-negative available area.": "أدخل سماكة مرجعية ومدة وسماكة عنق ومساحة مطلوبة بقيم موجبة، ومساحة تعويض متاحة غير سالبة.",
+    "The calculated corrosion rate or life exceeds the numeric range.": "تجاوز معدل التآكل أو العمر التقديري النطاق العددي.",
+    "The reinforcement area ratio exceeds the numeric range.": "تجاوزت نسبة مساحة التعويض النطاق العددي."
+  };
+
+  var MM_PER_IN = 25.4;
+  var MM2_PER_IN2 = 645.16;
+
+  var i18n = {
+    en: {
+      title: "API 510 and API 579-1 Unmeasured Nozzle Data Gate Calculator",
+      subtitle: "API 510 Para. 5.5.6.1 and 7.1.1.1, and API 579-1 Para. 4.3.3.2 and 2C.3.4 (Data Integrity, CUI, Rate, and Two-Answer Nozzle Gate).",
+      hInputs: "Nozzle Access, CUI, and Measurement Inputs",
+      sAccess: "1. Data Integrity and CUI Exposure",
+      sThickness: "2. Thickness Readings and Part 4 Uniformity Screen",
+      sNozzle: "3. Two-Answer Nozzle Check (API 579-1 Para. 2C.3.4)",
+      lStatus: "Survey Data Basis",
+      lInsul: "Insulated Carbon or Low-Alloy Steel?",
+      lYears: "Interval or Service Age (years)",
+      lNpts: "Measured UT reading count",
+      go: "Run Five-Control Nozzle Gate",
+      hOut: "Nozzle Gate Results",
+      notesTitle: "Key Code Boundaries",
+      notes: [
+        "<b>API 510 Para. 5.5.6.1:</b> CUI inspection shall be considered for insulated carbon and low-alloy steel from -12 °C (10 °F) to 177 °C (350 °F), and for intermittent service.",
+        "<b>API 510 Para. 7.1.1.1:</b> Corrosion rate requires two measured thicknesses over elapsed years; nominal-plus-age is an estimate only.",
+        "<b>API 579-1 Para. 4.3.3.2 and 2C.3.4:</b> Design values cannot enter PTR checks (confirm uniform loss, normally ≥ 15 readings, and require t<sub>mm</sub> ≥ 0.90 × t<sub>am</sub>), and every nozzle needs both neck wall and opening area answers."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Screening aid only. Verify all calculations against API 510 and API 579-1/ASME FFS-1 (2021).",
+      langBtn: "العربية",
+      m1: "Gate 1: Data Integrity (Field Practice)",
+      m2: "Gate 2: CUI Exposure (API 510 Para. 5.5.6.1)",
+      m3: "Gate 3: Corrosion Rate Basis (API 510 Para. 7.1.1.1)",
+      m4: "Gate 4: Measured-Metal PTR Screen (API 579-1 Para. 4.3.3.2)",
+      m5: "Gate 5: Two-Answer Nozzle Verdict (API 579-1 Para. 2C.3.4)",
+      pass: "PASS", fail: "FAIL", warn: "ACTION REQUIRED", blocked: "BLOCKED", est: "ESTIMATE"
+    },
+    ar: {
+      title: "حاسبة بوابة بيانات الفوهات غير المقاسة (API 510 و API 579-1)",
+      subtitle: "API 510 البند 5.5.6.1 و 7.1.1.1، و API 579-1 البند 4.3.3.2 و 2C.3.4 (سلامة البيانات، التآكل تحت العزل، معدل التآكل، وإجابتا الفوهة).",
+      hInputs: "مدخلات الوصول والتآكل تحت العزل والقياسات",
+      sAccess: "1. سلامة البيانات والتعرض للتآكل تحت العزل",
+      sThickness: "2. قراءات السماكة وفحص التجانس للباب الرابع",
+      sNozzle: "3. فحص الفوهة بإجابتين (API 579-1 البند 2C.3.4)",
+      lStatus: "أساس بيانات الفحص",
+      lInsul: "فولاذ كربوني أو منخفض السبائك معزول؟",
+      lYears: "الفترة الزمنية أو عمر الخدمة (سنوات)",
+      lNpts: "عدد قراءات السماكة المقاسة",
+      go: "تشغيل بوابة الضوابط الخمسة للفوهة",
+      hOut: "نتائج بوابة الفوهة",
+      notesTitle: "الحدود الكودية الرئيسية",
+      notes: [
+        "<b>API 510 البند 5.5.6.1:</b> يجب اعتبار فحص التآكل تحت العزل للفولاذ الكربوني ومنخفض السبائك المعزول بين -12 °C (10 °F) و 177 °C (350 °F).",
+        "<b>API 510 البند 7.1.1.1:</b> يتطلب معدل التآكل قراءتين مقاستين خلال سنوات فاصلة؛ الحساب من السماكة الاسمية والعمر تقديري فقط.",
+        "<b>API 579-1 البند 4.3.3.2 و 2C.3.4:</b> لا تدخل السماكة التصميمية في فحص القراءات النقطية (≥ 15 قراءة و t<sub>mm</sub> ≥ 0.90 × t<sub>am</sub>)، ولكل فوهة إجابتان: سماكة الرقبة وتعويض مساحة الفتحة."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة فحص مبدئي فقط. راجع جميع الحسابات مقابل API 510 و API 579-1/ASME FFS-1 (2021).",
+      langBtn: "English",
+      m1: "البوابة 1: سلامة البيانات (ممارسة ميدانية)",
+      m2: "البوابة 2: التآكل تحت العزل (API 510 البند 5.5.6.1)",
+      m3: "البوابة 3: أساس معدل التآكل (API 510 البند 7.1.1.1)",
+      m4: "البوابة 4: فحص المعدن المقاس (API 579-1 البند 4.3.3.2)",
+      m5: "البوابة 5: قرار الفوهة بإجابتين (API 579-1 البند 2C.3.4)",
+      pass: "ناجح", fail: "راسب", warn: "إجراء مطلوب", blocked: "محجوب", est: "تقديري"
+    }
+  };
+
+  function toC(val) { return state.unit === "SI" ? val : (val - 32) * 5 / 9; }
+  function fromC(c) { return state.unit === "SI" ? c : (c * 9 / 5 + 32); }
+
+  function getSiInputs() {
+    function v(id) { var value = document.getElementById(id).value; return value === "" ? NaN : Number(value); }
+    return {
+      dataStatus: document.getElementById("dataStatus").value,
+      isInsulatedCS: document.getElementById("isInsulatedCS").value,
+      opTempC: readQuantity("opTemp", function (v) { return (v - 32) * 5 / 9; }),
+      years: v("years"),
+      tPrev: readQuantity("tPrev", function (v) { return v * MM_PER_IN; }),
+      tCurr: readQuantity("tCurr", function (v) { return v * MM_PER_IN; }),
+      tAvg: readQuantity("tAvg", function (v) { return v * MM_PER_IN; }),
+      nReadings: v("nReadings"),
+      uniformLossConfirmed: document.getElementById("uniformLossConfirmed").value === "yes",
+      ndeConfirmsGeneral: document.getElementById("ndeConfirmsGeneral").value === "yes",
+      tReqNeck: readQuantity("tReqNeck", function (v) { return v * MM_PER_IN; }),
+      areaAvail: readQuantity("areaAvail", function (v) { return v * MM2_PER_IN2; }),
+      areaReq: readQuantity("areaReq", function (v) { return v * MM2_PER_IN2; })
+    };
+  }
+
+  function convertInputs(toUnit) {
+    ["tPrev", "tCurr", "tAvg", "tReqNeck"].forEach(function (id) {
+      toggleQuantity(id, toUnit, function (v) { return v * MM_PER_IN; }, function (v) { return v / MM_PER_IN; });
+    });
+    ["areaAvail", "areaReq"].forEach(function (id) {
+      toggleQuantity(id, toUnit, function (v) { return v * MM2_PER_IN2; }, function (v) { return v / MM2_PER_IN2; });
+    });
+    toggleQuantity("opTemp", toUnit, function (v) { return (v - 32) * 5 / 9; }, fromC);
+  }
+
+  function fmtLen(mm, dec) {
+    if (state.unit === "SI") return mm.toFixed(dec) + " mm";
+    return (mm / MM_PER_IN).toFixed(dec + 1) + " in.";
+  }
+  function fmtRate(mmYr) {
+    if (state.unit === "SI") return mmYr.toFixed(3) + " mm/yr";
+    return ((mmYr / MM_PER_IN) * 1000).toFixed(1) + " mpy";
+  }
+  function fmtArea(mm2) {
+    if (state.unit === "SI") return mm2.toFixed(0) + " mm²";
+    return (mm2 / MM2_PER_IN2).toFixed(2) + " in²";
+  }
+  function fmtTemp(c) {
+    if (state.unit === "SI") return c.toFixed(1) + " °C";
+    return fromC(c).toFixed(1) + " °F";
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    var r = window.NozzleGateCalc.evaluateNozzleGate(getSiInputs());
+    var out = document.getElementById("out");
+    if (!r.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + t.fail + '</span> ' + tr(r.error, errorsAr[r.error]) + '</div>';
+      return;
+    }
+
+    var g1Badge = r.dataGateStatus === "VALID_MEASURED" ? '<span class="pill ok">' + t.pass + '</span>' :
+                  r.dataGateStatus === "ESTIMATE_ONLY" ? '<span class="pill warn">' + t.est + '</span>' :
+                  '<span class="pill bad">' + t.blocked + '</span>';
+    var g1Msg = r.dataGateStatus === "INVALID_DESIGN_SUBSTITUTION" ?
+      (state.lang === "ar" ? "يجب طباعة «غير مقاس» (Not Measured) وإزالة السماكة التصميمية من عمود القراءات." : "Print Not Measured in the report. Remove the design thickness from the UT reading column.") :
+      r.dataGateStatus === "UNRESOLVED_MISSING_DESIGN" ?
+      (state.lang === "ar" ? "الفوهة تبقى غير محسومة لعدم توثيق السماكة التصميمية." : "Nozzle remains Unresolved until design thickness is documented.") :
+      r.dataGateStatus === "ESTIMATE_ONLY" ?
+      (state.lang === "ar" ? "قراءة مقاسة واحدة فقط: معدل التآكل تقديري ويتطلب فحصاً مبكراً." : "Single measured UT survey: label corrosion rate as Estimate and schedule an early re-check.") :
+      (state.lang === "ar" ? "تم توثيق قراءتين مقاستين وبيانات التصميم." : "Two measured UT surveys and design documentation verified.");
+
+    var g2Badge = '<span class="pill warn">' + t.warn + '</span>';
+    var cuiBand = fmtTemp(-12) + tr(" to ", " إلى ") + fmtTemp(177);
+    var g2Msg = r.cuiInWindow
+      ? tr("Flag for CUI inspection consideration. Record who accepted deferred access and when insulation will be opened.", "أدرج الحالة للنظر في فحص التآكل تحت العزل. وثّق الموافقة على تأجيل الوصول وموعد فتح العزل.")
+      : tr("This input is outside the selected material and temperature screen. Check intermittent service and nozzle metal temperature separately.", "المدخل خارج نطاق الفحص للمادة ودرجة الحرارة المحددتين. راجع التشغيل المتقطع وحرارة معدن الفوهة بصورة مستقلة.");
+
+    var g3Badge = r.rateBasis === "MEASURED" ? '<span class="pill ok">' + t.pass + '</span>' :
+                  r.rateBasis === "ESTIMATE" ? '<span class="pill warn">' + t.est + '</span>' :
+                  '<span class="pill bad">' + t.blocked + '</span>';
+    var rateVal = r.corrosionRate !== null ? fmtRate(r.corrosionRate) : (state.lang === "ar" ? "غير متاح" : "Unavailable");
+    var rateNote = r.rateBasis === "DISCREPANCY" ? tr("Current wall exceeds the baseline. Resolve the discrepancy before assigning a corrosion rate.", "السماكة الحالية أكبر من المرجع. تحقق من سبب الفرق قبل اعتماد معدل التآكل.") : "";
+    var rlText = r.remainingLifeYr !== null ? (r.remainingLifeYr.toFixed(1) + (state.lang === "ar" ? " سنة" : " yr")) : tr("Unavailable", "غير متاح");
+
+    var g4Badge = !r.hasMeasuredCurrent ? '<span class="pill bad">' + t.blocked + '</span>' :
+                  r.ptrAllowed ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill warn">' + tr("REVIEW DATA METHOD", "راجع طريقة القياس") + '</span>';
+    var ptrVal = r.ptrRatio !== null ? ((r.ptrRatio * 100).toFixed(1) + "%") : tr("Unavailable", "غير متاح");
+
+    var g5Badge = r.overallStatus === "ACCEPTED" ? '<span class="pill ok">' + tr('BOTH CHECKS PASS', 'اجتاز الفحصين') + '</span>' :
+                  r.overallStatus === "CONDITIONAL_ESTIMATE_RATE" ? '<span class="pill warn">' + t.est + '</span>' :
+                  '<span class="pill bad">' + t.fail + '</span>';
+
+    var neckBadge = !r.hasMeasuredCurrent || !r.hasDesignDoc ? '<span class="pill warn">' + tr("OPEN", "غير محسوم") + '</span>' :
+                    r.neckPass ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var areaBadge = !r.hasMeasuredCurrent || !r.hasDesignDoc ? '<span class="pill warn">' + tr("OPEN", "غير محسوم") + '</span>' :
+                    r.areaPass ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+
+    out.innerHTML =
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.m1 + '</span>' + g1Badge + '</div>' +
+        '<div class="fine" style="margin-top:4px;">' + g1Msg + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.m2 + '</span>' + g2Badge + '</div>' +
+        '<div><b>' + fmtTemp(r.opTempC) + '</b></div>' +
+        '<div class="fine">' + g2Msg + ' <bdi>' + cuiBand + '</bdi>' + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.m3 + '</span>' + g3Badge + '</div>' +
+        '<div><b>' + rateVal + '</b> <span class="fine">(' + tr("Indicative life to neck minimum: ", "العمر التقديري حتى الحد الأدنى لعنق الفوهة: ") + '' + rlText + ')</span></div><div class="fine">' + rateNote + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.m4 + '</span>' + g4Badge + '</div>' +
+        '<div><b>' + ptrVal + '</b> <span class="fine">(t<sub>mm</sub>/t<sub>am</sub> ≥ 90%)</span></div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.m5 + '</span>' + g5Badge + '</div>' +
+        '<table class="mini">' +
+          '<tr><th>' + tr('1. Neck Thickness', '١. سماكة عنق الفوهة') + '</th><td>' + (r.areaRatio === null ? tr('Unavailable', 'غير متاح') : fmtLen(r.tCurr, 2) + tr(' vs. ', ' مقابل ') + fmtLen(r.tReqNeck, 2)) + '</td><td>' + neckBadge + '</td></tr>' +
+          '<tr><th>' + tr('2. Area Replacement', '٢. مساحة التعويض') + '</th><td>' + (r.areaRatio === null ? tr('Unavailable', 'غير متاح') : fmtArea(r.areaAvail) + tr(' vs. ', ' مقابل ') + fmtArea(r.areaReq) + ' (' + (r.areaRatio * 100).toFixed(1) + '%)') + '</td><td>' + areaBadge + '</td></tr>' +
+        '</table>' +
+      '</div>';
+  }
+
+  function applyLang() {
+    var t = i18n[state.lang];
+    document.getElementById("unitBtn").textContent = state.unit === "SI" ? "SI (mm, °C)" : "USC (in., °F)";
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    ["title", "subtitle", "hInputs", "sAccess", "sThickness", "sNozzle", "lStatus", "lInsul", "lYears", "lNpts", "go", "hOut", "notesTitle", "footLeft", "footRight", "langBtn"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    document.getElementById("lUniformLoss").textContent = tr('Uniform loss confirmed with no localized indications?', 'هل تأكد انتظام الفقد دون مؤشرات لفقد موضعي؟');
+    document.getElementById("uniformLossConfirmed").options[0].text = tr("No", "لا");
+    document.getElementById("uniformLossConfirmed").options[1].text = tr("Yes", "نعم");
+    document.getElementById("lNdeGeneral").textContent = tr('Does NDE coverage justify fewer than 15 points?', 'هل تبرر تغطية الفحص استخدام أقل من 15 نقطة؟');
+    document.getElementById("ndeConfirmsGeneral").options[0].text = tr("No", "لا");
+    document.getElementById("ndeConfirmsGeneral").options[1].text = tr("Yes", "نعم");
+    var units = state.unit === "SI" ? ["°C", "mm", "mm²"] : ["°F", "in.", "in²"];
+    var labels = {
+      lTemp: ["Operating temperature", "درجة حرارة التشغيل", 0, "uTemp"],
+      lTprev: ["Prior at same CML or nominal wall", "السماكة السابقة عند نفس نقطة القياس أو السماكة الاسمية", 1, "uLen"],
+      lTcurr: ["Current measured minimum", "أقل سماكة مقاسة حالياً", 1, "uLen"],
+      lTavg: ["Measured average", "متوسط السماكة المقاسة", 1, "uLen"],
+      lTreq: ["Required neck thickness", "السماكة المطلوبة لعنق الفوهة", 1, "uLen"],
+      lAavail: ["Available reinforcement area", "مساحة التعويض المتاحة", 2, "uArea"],
+      lAreq: ["Required reinforcement area", "مساحة التعويض المطلوبة", 2, "uArea"]
+    };
+    Object.keys(labels).forEach(function (id) {
+      var item = labels[id];
+      document.getElementById(id).innerHTML = tr(item[0], item[1]) + ' (<span class="' + item[3] + '">' + units[item[2]] + '</span>)';
+    });
+    var options = {
+      dataStatus: [["One UT survey and nominal wall (estimate)", "Two UT surveys at matched CML", "No access", "Measured wall with undocumented design"], ["مسح واحد وسماكة اسمية (تقدير)", "مسحان عند نفس نقطة القياس", "تعذر الوصول", "سماكة مقاسة وتصميم غير موثق"]],
+      isInsulatedCS: [["Yes", "No"], ["نعم", "لا"]]
+    };
+    Object.keys(options).forEach(function (id) {
+      var labels = options[id][state.lang === "ar" ? 1 : 0];
+      labels.forEach(function (label, index) { document.getElementById(id).options[index].text = label; });
+    });
+    document.getElementById("fine").textContent = tr(
+      "The default example passes the neck wall check and fails the area check. Its rate uses nominal wall. The CUI screen uses the published SI bounds and converts them for display.",
+      "في المثال الافتراضي تنجح سماكة العنق وتفشل مساحة التعويض. معدل التآكل تقديري ويستند إلى السماكة الاسمية. يستخدم فحص التآكل تحت العزل الحدود المنشورة بالمئوي ويحوّلها للعرض."
+    );
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    render();
+  }
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+    document.querySelectorAll(".uLen").forEach(function (el) { el.textContent = next === "SI" ? "mm" : "in."; });
+    document.querySelectorAll(".uArea").forEach(function (el) { el.textContent = next === "SI" ? "mm²" : "in²"; });
+    document.querySelectorAll(".uTemp").forEach(function (el) { el.textContent = next === "SI" ? "°C" : "°F"; });
+    applyLang();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input, select").forEach(function (el) { el.addEventListener("change", render); });
+  document.querySelectorAll('input[type="number"]').forEach(function (el) {
+    el.addEventListener("input", function () { delete unitValues[el.id]; });
+  });
+  applyLang();
+}
+</script>
+</body>
+</html>

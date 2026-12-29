@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Superheater Tube Coverage and PTR Qualification Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.28rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.15rem; color: var(--navy); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  table.mini { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+  table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  html[dir="rtl"] input[type="number"] { direction: ltr; text-align: right; }
+  html[dir="rtl"] .mini th { text-align: start; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">Superheater Tube Coverage and PTR Qualification Calculator</h1>
+      <p id="subtitle">API RP 573 (Para. 9.3, 10.5) and API 579-1 (Para. 4.3.3.2) pre-calculation inspection coverage gate.</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (m, mm)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Superheater Coil and UT Data Inputs</h3>
+    <div class="subhead" id="sCoil">Firebox Coil Geometry and Pass Coverage</div>
+    <div class="grid2">
+      <div><label id="lTotalPasses">Total tube passes in coil</label><input id="totalPasses" type="number" step="1" min="1" value="12"></div>
+      <div><label id="lPassesRead">Passes actually inspected</label><input id="passesRead" type="number" step="1" min="0" value="12"></div>
+      <div><label id="lTubeLen">Heated length per pass (<span class="uPass">m</span>)</label><input id="tubeLength" type="number" step="any" value="9.0"></div>
+      <div><label id="lTotalPts">Total UT readings taken</label><input id="totalReadings" type="number" step="1" min="1" value="60"></div>
+      <div class="field"><label id="labelSpacingVerified" for="spacingVerified">Does each pass meet the illustrated 1.8 m spacing plan?</label><select id="spacingVerified"><option value="no">No</option><option value="yes" selected>Yes</option></select></div>
+    </div>
+
+    <div class="subhead" id="sPtr">Wall Thickness Uniformity (API 579-1 Para. 4.3.3.2)</div>
+    <div class="grid2">
+      <div><label id="lTam">Average wall thickness t<sub>am</sub> (<span class="uWall">mm</span>)</label><input id="tAm" type="number" step="any" value="5.10"></div>
+      <div><label id="lTmm">Minimum wall thickness t<sub>mm</sub> (<span class="uWall">mm</span>)</label><input id="tMm" type="number" step="any" value="4.65"></div>
+      <div class="field"><label id="labelUniformLoss" for="uniformLoss">Uniform wall loss confirmed with no indication of local loss?</label><select id="uniformLoss"><option value="no">No</option><option value="yes" selected>Yes</option></select></div>
+      <div class="field"><label id="labelGeneralNde" for="generalNde">Does the examination justify fewer than 15 readings?</label><select id="generalNde"><option value="no">No</option><option value="yes">Yes</option></select></div>
+    </div>
+
+    <div class="subhead" id="sPrep">Surface Prep, Scale, and Scope Governance</div>
+    <div class="grid2">
+      <div><label id="lOxide">External oxide removed or compensated?</label>
+        <select id="oxideCleared">
+          <option value="yes" id="optOxYes">Yes (cleaned or compensated)</option>
+          <option value="no" id="optOxNo">No (uncorrected oxide)</option>
+        </select>
+      </div>
+      <div><label id="lScale">Internal deposits checked or absent?</label>
+        <select id="scaleChecked">
+          <option value="yes" id="optScYes">Yes (none or cause and extent investigated)</option>
+          <option value="no" id="optScNo">No (uninvestigated scale)</option>
+        </select>
+      </div>
+    </div>
+    <div style="margin-top: 8px;">
+      <label id="lBends">Return bends and attached structure included in assessment?</label>
+      <select id="bendsAssessed">
+        <option value="no" id="optBdNo">No (straight tubes and headers only)</option>
+        <option value="yes" id="optBdYes">Yes (full coil including bends and supports)</option>
+      </select>
+    </div>
+
+    <button class="go" id="go" type="button">Evaluate Coverage and PTR Readiness</button>
+    <p class="fine" id="fine" style="margin-top:10px;">Defaults reflect the worked 12-pass, 9.0 m radiant superheater after dismantling and cleaning (60 readings, 5.10 mm avg, 4.65 mm min). Try setting inspected passes to 3 with 30 readings to observe the accessible-row trap.</p>
+  </section>
+
+  <section>
+    <h3 id="hOut">Coverage Gate Results</h3>
+    <div id="out" class="fine">Calculating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Four Controls Before Any Calculation</strong>
+      <ul id="notesList">
+        <li><b>Cover every pass (API RP 573, Para. 9.3):</b> Put monitoring points on every tube pass, with at least 3 points per tube or 1 reading every 1.5 m to 1.8 m (5 ft to 6 ft).</li>
+        <li><b>Clean before you read (Para. 9.3 and 10.5):</b> Remove or compensate for external oxide, and investigate any internal superheater deposits before trusting UT wall values.</li>
+        <li><b>Prove uniform loss (API 579-1, Para. 4.3.3.2):</b> Confirm uniform loss with no local loss and t<sub>mm</sub> ≥ 0.90 × t<sub>am</sub>. Use at least 15 readings unless NDE confirms general loss. Use thickness profiles if the point-reading conditions are unmet.</li>
+        <li><b>State exclusions beside the result:</b> Clearly declare unassessed bends or attached structure next to the fitness verdict.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Screening aid only. Verify against API RP 573 and API 579-1/ASME FFS-1 (2021).</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.SuperheaterCoverageCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  function evaluateSuperheaterCoverage(inp) {
+    inp = inp || {};
+    function numeric(value) {
+      return typeof value === "number" || (typeof value === "string" && value.trim() !== "") ? Number(value) : NaN;
+    }
+    var totalPasses = numeric(inp.totalPasses);
+    var passesRead = numeric(inp.passesRead);
+    var tubeLengthM = numeric(inp.tubeLengthM);
+    var totalReadings = numeric(inp.totalReadings);
+    var tAmMm = numeric(inp.tAmMm);
+    var tMmMm = numeric(inp.tMmMm);
+    var oxideCleared = inp.oxideCleared === true || inp.oxideCleared === "yes";
+    var scaleChecked = inp.scaleChecked === true || inp.scaleChecked === "yes";
+    var bendsAssessed = inp.bendsAssessed === true || inp.bendsAssessed === "yes";
+
+    if (![totalPasses, passesRead, totalReadings].every(Number.isSafeInteger) || ![tubeLengthM, tAmMm, tMmMm].every(Number.isFinite) || !(totalPasses >= 1 && passesRead >= 0 && tubeLengthM > 0 && totalReadings >= 1 && tAmMm > 0 && tMmMm > 0)) {
+      return { ok: false, error: "Check whole pass and reading counts and positive length and wall readings." };
+    }
+    if (passesRead > totalPasses) {
+      return { ok: false, error: "Passes inspected cannot exceed total tube passes in the coil." };
+    }
+    if (passesRead === 0 || totalReadings < passesRead) {
+      return { ok: false, error: "Provide wall data for at least one pass and at least one reading per inspected pass." };
+    }
+    if (tMmMm > tAmMm) {
+      return { ok: false, error: "Minimum reading t_mm cannot exceed average thickness t_am." };
+    }
+
+    // API RP 573 Para. 9.3: every pass, at least 3 points per tube or 1 every 1.5 m to 1.8 m (5 ft to 6 ft)
+    var passCoveragePct = (passesRead / totalPasses) * 100.0;
+    var allPassesCovered = passesRead === totalPasses;
+    var minPointsPerPass18 = Math.max(3, Math.ceil(tubeLengthM / 1.8));
+    var minPointsPerPass15 = Math.max(3, Math.ceil(tubeLengthM / 1.5));
+    var reqTotalPoints18 = totalPasses * minPointsPerPass18;
+    var reqTotalPoints15 = totalPasses * minPointsPerPass15;
+    var avgPointsPerReadPass = passesRead > 0 ? (totalReadings / passesRead) : 0;
+    var densityPass = allPassesCovered && Number.isSafeInteger(reqTotalPoints15) && totalReadings >= reqTotalPoints18 && inp.spacingVerified === true;
+
+    // API RP 573 Para. 9.3 and 10.5: cleaning and scale control
+    var surfacePrepPass = oxideCleared && scaleChecked;
+
+    // API 579-1 Para. 4.3.3.2: PTR count >= 15 and t_mm >= 0.90 * t_am
+    var ptrCountPass = totalReadings >= 15 || inp.generalNde === true;
+    var ptrRatio = tMmMm / tAmMm;
+    var ptrUniformPass = inp.uniformLoss === true && ptrRatio >= 0.90 - 4 * Number.EPSILON;
+    var ptrAllowed = ptrCountPass && ptrUniformPass;
+
+    // Overall readiness for PTR calculation
+    var readyForPtrCalc = allPassesCovered && densityPass && surfacePrepPass && ptrAllowed;
+    var scopeStatementRequired = !bendsAssessed;
+
+    return {
+      ok: true,
+      totalPasses: totalPasses,
+      passesRead: passesRead,
+      tubeLengthM: tubeLengthM,
+      totalReadings: totalReadings,
+      passCoveragePct: passCoveragePct,
+      allPassesCovered: allPassesCovered,
+      minPointsPerPass18: minPointsPerPass18,
+      minPointsPerPass15: minPointsPerPass15,
+      reqTotalPoints18: reqTotalPoints18,
+      reqTotalPoints15: reqTotalPoints15,
+      avgPointsPerReadPass: avgPointsPerReadPass,
+      densityPass: densityPass,
+      oxideCleared: oxideCleared,
+      scaleChecked: scaleChecked,
+      surfacePrepPass: surfacePrepPass,
+      tAmMm: tAmMm,
+      tMmMm: tMmMm,
+      ptrCountPass: ptrCountPass,
+      ptrRatio: ptrRatio,
+      ptrUniformPass: ptrUniformPass,
+      ptrAllowed: ptrAllowed,
+      bendsAssessed: bendsAssessed,
+      scopeStatementRequired: scopeStatementRequired,
+      readyForPtrCalc: readyForPtrCalc
+    };
+  }
+  return { evaluateSuperheaterCoverage: evaluateSuperheaterCoverage };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+  var unitInputs = new Map();
+
+  function readNumber(id, factor) {
+    var value = document.getElementById(id).value;
+    if (value === "") return NaN;
+    var saved = unitInputs.get(id);
+    return saved && saved.unit === state.unit && saved.display === value ? saved.si : Number(value) * factor;
+  }
+
+  function convertNumber(id, factor, toUnit) {
+    var input = document.getElementById(id);
+    if (input.value === "") {
+      unitInputs.delete(id);
+      return;
+    }
+    var si = readNumber(id, state.unit === "SI" ? 1 : factor);
+    var display = String(Number((toUnit === "SI" ? si : si / factor).toPrecision(14)));
+    input.value = display;
+    unitInputs.set(id, { si: si, unit: toUnit, display: display });
+  }
+  var M_PER_FT = 0.3048;
+  var MM_PER_IN = 25.4;
+
+  var errorsAr = {
+    "Check whole pass and reading counts and positive length and wall readings.": "راجع الأعداد الصحيحة والأطوال وقراءات السماكة الموجبة.",
+    "Passes inspected cannot exceed total tube passes in the coil.": "لا يمكن أن يتجاوز عدد المسارات المفحوصة إجمالي المسارات.",
+    "Provide wall data for at least one pass and at least one reading per inspected pass.": "يلزم مسار مفحوص واحد على الأقل وقراءة واحدة لكل مسار مفحوص.",
+    "Minimum reading t_mm cannot exceed average thickness t_am.": "لا يجوز أن تتجاوز أقل قراءة متوسط السماكة."
+};
+
+  var i18n = {
+    en: {
+      review: "REVIEW",
+      of: "of",
+      readings: "readings",
+      average: "average per inspected pass",
+      plan: "Illustrative points per pass at",
+      total: "total",
+      countReview: "Collect at least 15 readings unless the examination justifies fewer.",
+
+      title: "Superheater Tube Coverage and PTR Qualification Calculator",
+      subtitle: "API RP 573 (Para. 9.3, 10.5) and API 579-1 (Para. 4.3.3.2) pre-calculation inspection coverage gate.",
+      hInputs: "Superheater Coil and UT Data Inputs",
+      sCoil: "Firebox Coil Geometry and Pass Coverage",
+      sPtr: "Wall Thickness Uniformity (API 579-1 Para. 4.3.3.2)",
+      sPrep: "Surface Prep, Scale, and Scope Governance",
+      lTotalPasses: "Total tube passes in coil",
+      lPassesRead: "Passes actually inspected",
+      lTotalPts: "Total UT readings taken",
+      lOxide: "External oxide removed or compensated?",
+      lScale: "Internal deposits checked or absent?",
+      lBends: "Return bends and attached structure included in assessment?",
+      optOxYes: "Yes (cleaned or compensated)",
+      optOxNo: "No (uncorrected oxide)",
+      optScYes: "Yes (none or cause and extent investigated)",
+      optScNo: "No (uninvestigated scale)",
+      optBdNo: "No (straight tubes and headers only)",
+      optBdYes: "Yes (full coil including bends and supports)",
+      go: "Evaluate Coverage and PTR Readiness",
+      fine: "Defaults reflect the worked 12-pass, 9.0 m radiant superheater after dismantling and cleaning (60 readings, 5.10 mm avg, 4.65 mm min). Try setting inspected passes to 3 with 30 readings to observe the accessible-row trap.",
+      hOut: "Coverage Gate Results",
+      notesTitle: "Four Controls Before Any Calculation",
+      notes: [
+        "<b>Cover every pass (API RP 573, Para. 9.3):</b> Put monitoring points on every tube pass, with at least 3 points per tube or 1 reading every 1.5 m to 1.8 m (5 ft to 6 ft).",
+        "<b>Clean before you read (Para. 9.3 and 10.5):</b> Remove or compensate for external oxide, and investigate any internal superheater deposits before trusting UT wall values.",
+        "<b>Prove uniform loss (API 579-1, Para. 4.3.3.2):</b> Confirm uniform loss with no local loss and t<sub>mm</sub> ≥ 0.90 × t<sub>am</sub>. Use at least 15 readings unless NDE confirms general loss. Use thickness profiles if the point-reading conditions are unmet.",
+        "<b>State exclusions beside the result:</b> Clearly declare unassessed bends or attached structure next to the fitness verdict."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Screening aid only. Verify against API RP 573 and API 579-1/ASME FFS-1 (2021).",
+      langBtn: "العربية",
+      pass: "PASS", fail: "FAIL", warn: "ACTION REQUIRED",
+      mPass: "1. Pass Coverage (API RP 573, Para. 9.3)",
+      mDens: "2. Reading Spacing and Total Count",
+      mPrep: "3. Surface Prep and Scale Control (Para. 9.3, 10.5)",
+      mPtr: "4. Uniformity Gate (API 579-1, Para. 4.3.3.2)",
+      mGate: "5. Overall Pre-Calculation Readiness",
+      passAllOk: "All tube passes in the coil are covered.",
+      passAllNo: "Incomplete pass coverage: reading only accessible rows samples access, not coil condition.",
+      prepOk: "External oxide and internal deposit checks are satisfied.",
+      prepNo: "Hold UT evaluation until external oxide is removed or compensated for and internal scale is investigated.",
+      ptrOk: "The uniformity and reading-count screens are satisfied.",
+      ptrNo: "Use thickness profiles if uniform loss is unconfirmed, local loss is indicated, or the ratio is below 0.90.",
+      gateOk: "Data qualifies for API 579-1 Part 4 PTR assessment.",
+      gateNo: "Hold calculation: resolve coverage, cleaning, or uniformity findings first.",
+      scopeWarn: "Scope Exclusion Note: Print beside the verdict that return bends and attached structure were not assessed.",
+      scopeFull: "Full coil scope (straight tubes, headers, bends, and attached structure) covered."
+    },
+    ar: {
+      review: "مراجعة",
+      of: "من",
+      readings: "قراءة",
+      average: "المتوسط لكل مسار مفحوص",
+      plan: "عدد النقاط التوضيحي لكل مسار عند",
+      total: "إجمالاً",
+      countReview: "خذ 15 قراءة على الأقل ما لم يكن الفحص كافياً لتبرير عدد أقل.",
+
+      title: "حاسبة تغطية أنابيب المحمص وتأهيل القراءات النقطية",
+      subtitle: "بوابة التحقق من التغطية قبل الحساب وفق API RP 573 (البند 9.3 و 10.5) و API 579-1 (البند 4.3.3.2).",
+      hInputs: "مدخلات ملف المحمص وبيانات السماكة بالموجات فوق الصوتية",
+      sCoil: "هندسة ملف صندوق النار وتغطية المسارات",
+      sPtr: "تجانس السماكة (API 579-1 البند 4.3.3.2)",
+      sPrep: "تنظيف السطح والترسبات وحدود النطاق",
+      lTotalPasses: "إجمالي مسارات الأنابيب في الملف",
+      lPassesRead: "عدد المسارات التي تم قياسها فعليا",
+      lTotalPts: "إجمالي قراءات السماكة المأخوذة",
+      lOxide: "هل تمت إزالة الأكسيد الخارجي أو تعويضه؟",
+      lScale: "هل تم فحص الترسبات الداخلية أو التأكد من خلوها؟",
+      lBends: "هل تشمل الدراسة الأكواع والهيكل الملحق؟",
+      optOxYes: "نعم (تم التنظيف أو التعويض)",
+      optOxNo: "لا (أكسيد غير معوض)",
+      optScYes: "نعم (لا توجد ترسبات أو تم التحقق من سببها وامتدادها)",
+      optScNo: "لا (ترسبات غير مفحوصة)",
+      optBdNo: "لا (الأنابيب المستقيمة والمجمعات فقط)",
+      optBdYes: "نعم (الملف بالكامل مع الأكواع والدعامات)",
+      go: "تقييم التغطية وجاهزية القراءات النقطية",
+      fine: "القيم الافتراضية تمثل ملف محمص إشعاعي من 12 مسارا بطول 9.0 م بعد الفك والتنظيف (60 قراءة، متوسط 5.10 مم، أدنى 4.65 مم). جرب تقليل المسارات المقاسة إلى 3 مع 30 قراءة لملاحظة فخ الصف المتاح.",
+      hOut: "نتائج بوابة التغطية",
+      notesTitle: "الضوابط الأربعة قبل أي حساب",
+      notes: [
+        "<b>غطِ كل مسار (API RP 573 البند 9.3):</b> ضع نقاط مراقبة على كل مسار أنبوبي بحد أدنى 3 نقاط لكل أنبوب أو قراءة كل 1.5 إلى 1.8 م (5 إلى 6 قدم).",
+        "<b>نظف قبل القياس (البند 9.3 و 10.5):</b> أزل الأكسيد الخارجي أو عوضه، وتحقق من سبب وامتداد أي ترسبات داخلية قبل اعتماد القراءات.",
+        "<b>أثبت التآكل المنتظم (API 579-1 البند 4.3.3.2):</b> تأكد من انتظام الفقد وعدم وجود فقد موضعي وأن أقل قراءة لا تقل عن 0.90 من المتوسط. استخدم 15 قراءة على الأقل ما لم يؤكد الفحص الفقد العام. استخدم مقاطع السماكة عند عدم تحقق شروط القراءات النقطية.",
+        "<b>اذكر المستثنى بجانب النتيجة:</b> نص بوضوح على الأكواع أو الهيكل غير المقيم بجانب حكم الصلاحية."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة فحص مبدئي فقط. راجع جميع الحسابات مقابل API RP 573 و API 579-1 (2021).",
+      langBtn: "English",
+      pass: "ناجح", fail: "راسب", warn: "مطلوب إجراء",
+      mPass: "1. تغطية المسارات (API RP 573 البند 9.3)",
+      mDens: "2. كثافة القراءات والحد الأدنى المطلوب",
+      mPrep: "3. التنظيف والترسبات (البند 9.3 و 10.5)",
+      mPtr: "4. بوابة التجانس (API 579-1 البند 4.3.3.2)",
+      mGate: "5. الجاهزية الكلية قبل الحساب",
+      passAllOk: "جميع مسارات الأنابيب في الملف مغطاة بالقياس.",
+      passAllNo: "تغطية ناقصة للمسارات: قياس الصفوف المتاحة فقط يقيس سهولة الوصول لا حالة الملف.",
+      prepOk: "ضوابط إزالة الأكسيد الخارجي وفحص الترسبات الداخلية مستوفاة.",
+      prepNo: "أوقف التقييم حتى يتم تنظيف أو تعويض الأكسيد الخارجي والتحقق من الترسبات الداخلية.",
+      ptrOk: "تحققت شروط انتظام الفقد وعدد القراءات.",
+      ptrNo: "استخدم مقاطع السماكة إذا لم يتأكد الفقد المنتظم أو ظهر فقد موضعي أو كانت النسبة أقل من 0.90.",
+      gateOk: "البيانات مؤهلة للدخول في تقييم API 579-1 الباب الرابع.",
+      gateNo: "أوقف الحساب: استوفِ التغطية أو التنظيف أو شرط التجانس أولا.",
+      scopeWarn: "ملاحظة استثناء النطاق: اكتب بجانب النتيجة أن الأكواع والهيكل الملحق لم يتم تقييمها.",
+      scopeFull: "النطاق الكامل للملف (الأنابيب المستقيمة والمجمعات والأكواع والدعامات) مشمول."
+    }
+  };
+
+  function getSiInputs() {
+    var pf = state.unit === "SI" ? 1 : M_PER_FT;
+    var wf = state.unit === "SI" ? 1 : MM_PER_IN;
+    function v(id, factor) { return readNumber(id, factor || 1); }
+    return {
+      spacingVerified: document.getElementById("spacingVerified").value === "yes",
+      generalNde: document.getElementById("generalNde").value === "yes",
+      uniformLoss: document.getElementById("uniformLoss").value === "yes",
+      totalPasses: v("totalPasses"),
+      passesRead: v("passesRead"),
+      tubeLengthM: v("tubeLength", pf),
+      totalReadings: v("totalReadings"),
+      tAmMm: v("tAm", wf),
+      tMmMm: v("tMm", wf),
+      oxideCleared: document.getElementById("oxideCleared").value,
+      scaleChecked: document.getElementById("scaleChecked").value,
+      bendsAssessed: document.getElementById("bendsAssessed").value
+    };
+  }
+
+  function convertInputs(toUnit) {
+    ["tubeLength"].forEach(function (id) { convertNumber(id, M_PER_FT, toUnit); });
+    ["tAm", "tMm"].forEach(function (id) { convertNumber(id, MM_PER_IN, toUnit); });
+  }
+
+  function fmtWall(mm) {
+    return state.unit === "SI" ? (mm.toFixed(2) + " mm") : ((mm / MM_PER_IN).toFixed(3) + " in.");
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    var r = window.SuperheaterCoverageCalc.evaluateSuperheaterCoverage(getSiInputs());
+    var out = document.getElementById("out");
+    if (!r.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + t.fail + '</span> ' + (state.lang === "ar" ? (errorsAr[r.error] || "راجع المدخلات.") : r.error) + '</div>';
+      return;
+    }
+
+    var passBadge = r.allPassesCovered ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var densBadge = r.densityPass ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill warn">' + t.warn + '</span>';
+    var prepBadge = r.surfacePrepPass ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var ptrBadge = r.ptrAllowed ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill warn">' + t.review + '</span>';
+    var gateBadge = r.readyForPtrCalc ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+
+    out.innerHTML =
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mPass + '</span>' + passBadge + '</div>' +
+        '<div><b>' + r.passesRead + ' ' + t.of + ' ' + r.totalPasses + ' (' + r.passCoveragePct.toFixed(1) + '%)</b></div>' +
+        '<div class="fine">' + (r.allPassesCovered ? t.passAllOk : t.passAllNo) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mDens + '</span>' + densBadge + '</div>' +
+        '<div><b>' + r.totalReadings + ' ' + t.readings + '</b> <span class="fine">(' + t.average + ' ' + r.avgPointsPerReadPass.toFixed(1) + ')</span></div>' +
+        '<table class="mini">' +
+          '<tr><th>' + t.plan + ' ' + (state.unit === 'SI' ? '1.8 m' : '5.91 ft') + '</th><td>' + r.minPointsPerPass18 + ' (' + r.reqTotalPoints18 + ' ' + t.total + ')</td></tr>' +
+          '<tr><th>' + t.plan + ' ' + (state.unit === 'SI' ? '1.5 m' : '4.92 ft') + '</th><td>' + r.minPointsPerPass15 + ' (' + r.reqTotalPoints15 + ' ' + t.total + ')</td></tr>' +
+        '</table>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mPrep + '</span>' + prepBadge + '</div>' +
+        '<div class="fine">' + (r.surfacePrepPass ? t.prepOk : t.prepNo) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mPtr + '</span>' + ptrBadge + '</div>' +
+        '<div><b>' + (r.ptrRatio * 100).toFixed(1) + '%</b> <span class="fine">(' + fmtWall(r.tMmMm) + ' / ' + fmtWall(r.tAmMm) + ', ≥ 90.0%, n = ' + r.totalReadings + ')</span></div>' +
+        '<div class="fine">' + (r.ptrAllowed ? t.ptrOk : (r.ptrUniformPass ? t.countReview : t.ptrNo)) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mGate + '</span>' + gateBadge + '</div>' +
+        '<div class="fine"><b>' + (r.readyForPtrCalc ? t.gateOk : t.gateNo) + '</b></div>' +
+        '<div class="fine" style="margin-top:4px;">' + (r.scopeStatementRequired ? t.scopeWarn : t.scopeFull) + '</div>' +
+      '</div>';
+  }
+
+  function applyLang() {
+    var t = i18n[state.lang];
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    document.getElementById("unitBtn").textContent = state.lang === "ar" ? (state.unit === "SI" ? "متري (SI)" : "أمريكي (USC)") : state.unit;
+    [
+      "title", "subtitle", "hInputs", "sCoil", "sPtr", "sPrep",
+      "lTotalPasses", "lPassesRead", "lTotalPts", "lOxide", "lScale", "lBends",
+      "optOxYes", "optOxNo", "optScYes", "optScNo", "optBdNo", "optBdYes",
+      "go", "fine", "hOut", "notesTitle", "footLeft", "footRight", "langBtn"
+    ].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    var passUnit = state.unit === "SI" ? "m" : "ft";
+    var wallUnit = state.unit === "SI" ? "mm" : "in.";
+    document.getElementById("lTubeLen").innerHTML = state.lang === "ar"
+      ? 'طول المسار المعرض للحرارة (<span class="uPass">' + passUnit + '</span>)'
+      : 'Heated length per pass (<span class="uPass">' + passUnit + '</span>)';
+    document.getElementById("lTam").innerHTML = state.lang === "ar"
+      ? 'متوسط السماكة t<sub>am</sub> (<span class="uWall">' + wallUnit + '</span>)'
+      : 'Average wall thickness t<sub>am</sub> (<span class="uWall">' + wallUnit + '</span>)';
+    document.getElementById("lTmm").innerHTML = state.lang === "ar"
+      ? 'أقل قراءة سماكة t<sub>mm</sub> (<span class="uWall">' + wallUnit + '</span>)'
+      : 'Minimum wall thickness t<sub>mm</sub> (<span class="uWall">' + wallUnit + '</span>)';
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    document.getElementById("labelUniformLoss").textContent = state.lang === "ar" ? "هل تأكد الفقد المنتظم للسماكة دون مؤشرات لفقد موضعي؟" : "Uniform wall loss confirmed with no indication of local loss?";
+    var choices = document.getElementById("uniformLoss").options;
+    choices[0].textContent = state.lang === "ar" ? "لا" : "No";
+    choices[1].textContent = state.lang === "ar" ? "نعم" : "Yes";
+    document.getElementById("labelGeneralNde").textContent = state.lang === "ar" ? "هل يبرر الفحص استخدام أقل من 15 قراءة؟" : "Does the examination justify fewer than 15 readings?";
+    var choices = document.getElementById("generalNde").options;
+    choices[0].textContent = state.lang === "ar" ? "لا" : "No";
+    choices[1].textContent = state.lang === "ar" ? "نعم" : "Yes";
+    document.getElementById("labelSpacingVerified").textContent = state.lang === "ar" ? "هل يحقق كل مسار خطة التباعد الموضحة البالغة 1.8 m؟" : "Does each pass meet the illustrated 1.8 m spacing plan?";
+    var choices = document.getElementById("spacingVerified").options;
+    choices[0].textContent = state.lang === "ar" ? "لا" : "No";
+    choices[1].textContent = state.lang === "ar" ? "نعم" : "Yes";
+    render();
+  }
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+
+    document.querySelectorAll(".uPass").forEach(function (el) { el.textContent = next === "SI" ? "m" : "ft"; });
+    document.querySelectorAll(".uWall").forEach(function (el) { el.textContent = next === "SI" ? "mm" : "in."; });
+    applyLang();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input, select").forEach(function (el) { el.addEventListener("change", render); });
+  applyLang();
+}
+</script>
+</body>
+</html>

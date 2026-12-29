@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API RP 573 and API RP 577 Boiler Tube Borescope Verification Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.28rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.1rem; color: var(--navy); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  table.mini { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+  table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  input[type="number"], .uLen, .uLong, .uStr, .uTemp { direction: ltr; unicode-bidi: isolate; }
+  [dir="rtl"] .mini th, [dir="rtl"] .mini td { text-align: start; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">Boiler Tube Borescope Verification and Cut-Gate Calculator</h1>
+      <p id="subtitle">API RP 573 (Sections 9.7, 9.8, 9.12, 10.6) and API RP 577 (Section 8.3) Inspection Verification Aid.</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (mm, m)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Tube Geometry, Camera Qualification, and Verification Inputs</h3>
+    <div class="subhead" id="sTube">Tube and Borescope Geometry (API RP 573 and API RP 577)</div>
+    <div class="grid2">
+      <div><label id="lTubeLen">Straight tube length (<span class="uLong">m</span>)</label><input id="tubeLen" type="number" step="any" value="8.5"></div>
+      <div><label id="lTnom">Nominal tube wall thickness (<span class="uLen">mm</span>)</label><input id="tNom" type="number" step="any" value="6.0"></div>
+      <div><label id="lViewDist">Equivalent viewing distance (<span class="uLen">mm</span>)</label><input id="viewDist" type="number" step="any" value="300"></div>
+      <div><label id="lViewAng">Viewing angle to bore surface (deg)</label><input id="viewAngle" type="number" step="1" min="1" max="90" value="45"></div>
+      <div><label id="lGeom">Indication location geometry</label>
+        <select id="tubeGeom">
+          <option value="straight" selected>Straight tube run</option>
+          <option value="bend">Tube bend or elbow</option>
+        </select>
+      </div>
+      <div><label id="lDual">Viewed from both ends with far-end light?</label>
+        <select id="dualEnd">
+          <option value="no" selected>No (single-side view only)</option>
+          <option value="yes">Yes (dual-end view with far-end light)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="subhead" id="sVerif">Qualification, Second NDE Method, and Cut Readiness</div>
+    <div class="grid2">
+      <div><label id="lCamQual">Bore cleaned, adequate light and equivalent resolution shown?</label>
+        <select id="camQualified">
+          <option value="no" selected>No (resolution not demonstrated)</option>
+          <option value="yes">Yes (cleaned + equivalent resolution)</option>
+        </select>
+      </div>
+      <div><label id="lDamage">Suspected damage mechanism</label>
+        <select id="damageType">
+          <option value="wall_loss" selected>Pit or wall loss</option>
+          <option value="crack">Possible planar crack</option>
+          <option value="unknown">Unidentified in-service anomaly</option>
+        </select>
+      </div>
+      <div><label id="lCoords">Distance and clock position logged?</label>
+        <select id="coordsLogged">
+          <option value="yes" selected>Yes (exact distance and clock recorded)</option>
+          <option value="no">No (approximate location only)</option>
+        </select>
+      </div>
+      <div><label id="lSecondNde">Matched second NDE still inconclusive at the same spot?</label>
+        <select id="secondNdeDone">
+          <option value="no" selected>No (pending or already conclusive)</option>
+          <option value="yes">Yes (completed, still inconclusive)</option>
+        </select>
+      </div>
+      <div><label id="lWeld">Can closing weld be made and examined in place?</label>
+        <select id="closingWeldOk">
+          <option value="yes" selected>Yes (weld and NDE access confirmed)</option>
+          <option value="no">No (restricted access for weld or NDE)</option>
+        </select>
+      </div>
+    </div>
+
+    <label for="codeUnit" id="codeUnitLabel">Code limit basis</label>
+    <select id="codeUnit" aria-labelledby="codeUnitLabel">
+      <option value="SI">SI code values</option>
+      <option value="USC">USC code values</option>
+    </select>
+    <button class="go" id="go" type="button">Evaluate Verification Gate and Tube Cut Readiness</button>
+    <p class="fine" id="fine" style="margin-top:10px;">Defaults mirror the superheater false-positive scenario: an 8.5 m straight tube (6.0 mm wall) inspected from one end only without demonstrated camera resolution or a second NDE method. Observe why the cut gate stays blocked until verification is complete.</p>
+  </section>
+
+  <section>
+    <h3 id="hOut">Verification Results</h3>
+    <div id="out" class="fine">Evaluating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Key API RP 573 and API RP 577 Boundaries</strong>
+      <ul id="notesList">
+        <li><b>Visual equivalence (API RP 577, 8.3):</b> Direct viewing requires 150 to 600 mm (6 to 24 in.) and ≥ 30° angle. A camera without demonstrated equivalent resolution yields a hint, not a finding.</li>
+        <li><b>Profile RT sensitivity (API RP 573, 9.7):</b> Under suitable conditions, profile RT can show changes near 2 percent of total thickness. Verify actual sensitivity for the setup.</li>
+        <li><b>Crack rule and cut gate (API RP 573, 9.12):</b> Never clear a suspected crack with a UT thickness reading. Cut a tube sample only when in-service methods cannot decide and closing weld access is confirmed.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Verification aid only. Apply site NDE procedures and API RP 573 and API RP 577 requirements.</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.TubeBorescopeCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  var VIEW_MIN_DEG = 30.0;
+  var RT_SENSITIVITY_FRAC = 0.02;
+
+  function numeric(value) {
+    return typeof value === "number" || (typeof value === "string" && value.trim() !== "")
+      ? Number(value)
+      : NaN;
+  }
+
+  function enabled(value) {
+    return value === true || value === "yes";
+  }
+
+  function evaluateTubeVerification(inp) {
+    if (!inp || typeof inp !== "object") {
+      return { ok: false, error: "Supply an input object." };
+    }
+    var usc = inp.codeUnit === "USC";
+    var tubeLenM = numeric(inp.tubeLenM);
+    var tNomMm = numeric(inp.tNomMm);
+    var viewDistMm = numeric(inp.viewDistMm);
+    var viewAngle = numeric(inp.viewAngle);
+    var tubeGeom = inp.tubeGeom === "bend" ? "bend" : "straight";
+    var dualEnd = enabled(inp.dualEnd);
+    var camQualified = enabled(inp.camQualified);
+    var damageType = String(inp.damageType || "wall_loss");
+    var coordsLogged = enabled(inp.coordsLogged);
+    var secondNdeDone = enabled(inp.secondNdeDone);
+    var closingWeldOk = enabled(inp.closingWeldOk);
+
+    if (![tubeLenM, tNomMm, viewDistMm, viewAngle].every(Number.isFinite) || !(tubeLenM > 0 && tNomMm > 0 && viewDistMm > 0 && viewAngle >= 1 && viewAngle <= 90)) {
+      return { ok: false, error: "Check positive inputs for tube length, wall thickness, viewing distance, and angle (1 to 90 degrees)." };
+    }
+
+    var maxStraightM = usc ? 30 * 0.3048 : 9;
+    var viewMinMm = usc ? 6 * 25.4 : 150;
+    var viewMaxMm = usc ? 24 * 25.4 : 600;
+    var within9m = tubeLenM <= maxStraightM;
+    var bendLimited = tubeGeom === "bend";
+    var dualEndOk = !bendLimited && within9m && dualEnd;
+
+    var distOk = viewDistMm >= viewMinMm && viewDistMm <= viewMaxMm;
+    var angleOk = viewAngle >= VIEW_MIN_DEG;
+    // Distance and angle are direct VT references. Remote VT is qualified by equivalence.
+    var visualQualified = camQualified;
+
+    var rtSingleWallMm = tNomMm * RT_SENSITIVITY_FRAC;
+    // API RP 573 gives no double-wall conversion for this tangential technique.
+    var rtDoubleWallMm = null;
+
+    var recommendedMethod = "PROFILE_RT_OR_UT_THICKNESS";
+    if (damageType === "crack") {
+      recommendedMethod = "QUALIFIED_ANGLE_BEAM_UT";
+    } else if (damageType === "unknown") {
+      recommendedMethod = "DUAL_END_VISUAL_PLUS_RT_AND_ANGLE_BEAM";
+    }
+
+    var disposition = "DO_NOT_CUT_VERIFY_VISUAL";
+    var cutAuthorized = false;
+
+    if ((!visualQualified || (!dualEndOk && within9m && !bendLimited)) && !secondNdeDone) {
+      disposition = "DO_NOT_CUT_VERIFY_VISUAL";
+    } else if (!coordsLogged || !secondNdeDone) {
+      disposition = "RUN_SECOND_NDE_AT_SPOT";
+    } else if (!closingWeldOk) {
+      disposition = "CUT_BLOCKED_WELD_ACCESS";
+    } else {
+      disposition = "CUT_AUTHORIZED_LAST_RESORT";
+      cutAuthorized = true;
+    }
+
+    return {
+      ok: true,
+      maxStraightM: maxStraightM,
+      viewMinMm: viewMinMm,
+      viewMaxMm: viewMaxMm,
+      viewMinDeg: VIEW_MIN_DEG,
+      tubeLenM: tubeLenM,
+      tNomMm: tNomMm,
+      viewDistMm: viewDistMm,
+      viewAngle: viewAngle,
+      within9m: within9m,
+      bendLimited: bendLimited,
+      dualEndOk: dualEndOk,
+      distOk: distOk,
+      angleOk: angleOk,
+      camQualified: camQualified,
+      visualQualified: visualQualified,
+      rtSingleWallMm: rtSingleWallMm,
+      rtDoubleWallMm: rtDoubleWallMm,
+      damageType: damageType,
+      recommendedMethod: recommendedMethod,
+      coordsLogged: coordsLogged,
+      secondNdeDone: secondNdeDone,
+      closingWeldOk: closingWeldOk,
+      cutAuthorized: cutAuthorized,
+      disposition: disposition
+    };
+  }
+
+  return { evaluateTubeVerification: evaluateTubeVerification };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+  var MM_PER_IN = 25.4;
+  var M_PER_FT = 0.3048;
+
+  var i18n = {
+    en: {
+      title: "Boiler Tube Borescope Verification and Cut-Gate Calculator",
+      subtitle: "API RP 573 (Sections 9.7, 9.8, 9.12, 10.6) and API RP 577 (Section 8.3) Inspection Verification Aid.",
+      hInputs: "Tube Geometry, Camera Qualification, and Verification Inputs",
+      sTube: "Tube and Borescope Geometry (API RP 573 and API RP 577)",
+      sVerif: "Qualification, Second NDE Method, and Cut Readiness",
+      lTubeLen: "Straight tube length",
+      lTnom: "Nominal tube wall thickness",
+      lViewDist: "Equivalent viewing distance",
+      lViewAng: "Viewing angle to bore surface (deg)",
+      lGeom: "Indication location geometry",
+      lDual: "Viewed from both ends with far-end light?",
+      lCamQual: "Bore cleaned, adequate light and equivalent resolution shown?",
+      lDamage: "Suspected damage mechanism",
+      lCoords: "Distance and clock position logged?",
+      lSecondNde: "Matched second NDE still inconclusive at the same spot?",
+      lWeld: "Can closing weld be made and examined in place?",
+      go: "Evaluate Verification Gate and Tube Cut Readiness",
+      fine: "Defaults mirror the superheater false-positive scenario: an 8.5 m straight tube (6.0 mm wall) inspected from one end only without demonstrated camera resolution or a second NDE method. Observe why the cut gate stays blocked until verification is complete.",
+      hOut: "Verification Results",
+      notesTitle: "Key API RP 573 and API RP 577 Boundaries",
+      notes: [
+        "<b>Visual equivalence (API RP 577, 8.3):</b> Direct viewing requires 150 to 600 mm (6 to 24 in.) and ≥ 30° angle. A camera without demonstrated equivalent resolution yields a hint, not a finding.",
+        "<b>Profile RT sensitivity (API RP 573, 9.7):</b> Under suitable conditions, profile RT can show changes near 2 percent of total thickness. Verify actual sensitivity for the setup.",
+        "<b>Crack rule and cut gate (API RP 573, 9.12):</b> Never clear a suspected crack with a UT thickness reading. Cut a tube sample only when in-service methods cannot decide and closing weld access is confirmed."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Verification aid only. Apply site NDE procedures and API RP 573 and API RP 577 requirements.",
+      langBtn: "العربية",
+      pass: "QUALIFIED", fail: "HOLD", warn: "HINT ONLY",
+      mCut: "Tube Cut Decision Gate (API RP 573, 9.12)",
+      mScope: "Borescope Geometry and Dual-End Check (API RP 573, 9.8 and 10.6)",
+      mVis: "Visual Qualification Screen (API RP 577, 8.3)",
+      mMethod: "Second NDE Method and 2% RT Sensitivity (API RP 573, 9.7)",
+      visOk: "Equivalent remote resolution and adequate illumination are confirmed. Distance and angle are direct-view references.",
+      visFail: "Treat the image as an indication. Clean the bore and demonstrate equivalent resolution with adequate illumination.",
+      dualOk: "Straight tube within 9 m (30 ft) verified from both ends with far-end light.",
+      dualBend: "Bend geometry limits borescope reliability; verify with targeted external NDE.",
+      dualFail: "Single-side view may show a shadow, deposit, or scratch. Inspect from both ends with a far-end light.",
+      mWall: "Deploy Profile Radiography or Ultrasonic Thickness at the logged distance and clock position.",
+      mCrack: "Deploy Qualified Angle Beam UT. A clean ultrasonic thickness reading does NOT clear a crack.",
+      mUnk: "Complete dual-end borescope, then run Profile RT or UT thickness and Angle Beam UT at logged coordinates.",
+      cutAuth: "The matched examination remains inconclusive and closing weld access is confirmed. Refer the sample decision for engineering review.",
+      cutWeldNo: "Cut BLOCKED: Confirm that the closing weld can be made and examined in that position before cutting.",
+      cutNeedNde: "Do NOT cut yet: Log exact distance and clock position and complete the matched second NDE method first.",
+      cutNeedVis: "Do NOT cut yet: Qualify the borescope view and perform dual-end confirmation before escalating."
+    },
+    ar: {
+      title: "حاسبة التحقق بالمنظار وبوابة قطع أنابيب الغلايات (API RP 573 و API RP 577)",
+      subtitle: "أداة تحقق ميداني وفق API RP 573 (البنود 9.7 و 9.8 و 9.12 و 10.6) و API RP 577 (البند 8.3).",
+      hInputs: "مدخلات الأنبوب وتأهيل الكاميرا والتحقق الميداني",
+      sTube: "هندسة الأنبوب والمنظار (API RP 573 و API RP 577)",
+      sVerif: "التأهيل والطريقة الثانية وجاهزية القطع",
+      lTubeLen: "طول الأنبوب المستقيم",
+      lTnom: "السماكة الاسمية لجدار الأنبوب",
+      lViewDist: "مسافة الرؤية المكافئة",
+      lViewAng: "زاوية الرؤية مع السطح الداخلي (درجة)",
+      lGeom: "شكل موقع الملاحظة",
+      lDual: "هل تم الفحص من الطرفين مع إضاءة بالطرف البعيد؟",
+      lCamQual: "هل نُظف التجويف وتوفرت إضاءة كافية وثبت تكافؤ الدقة؟",
+      lDamage: "آلية التلف المشتبه بها",
+      lCoords: "هل سُجلت المسافة وموضع الساعة بدقة؟",
+      lSecondNde: "هل بقي الفحص الثاني المطابق غير حاسم في الموضع نفسه؟",
+      lWeld: "هل يمكن تنفيذ وفحص لحام الإغلاق في هذا الموضع؟",
+      go: "تقييم بوابة التحقق وجاهزية قطع الأنبوب",
+      fine: "القيم الافتراضية تحاكي حالة الإنذار الكاذب في أنبوب المحمص: أنبوب مستقيم بطول 8.5 م (سماكة 6.0 مم) فُحص من طرف واحد دون إثبات دقة الكاميرا أو طريقة فحص ثانية.",
+      hOut: "نتائج التحقق الهندسي",
+      notesTitle: "حدود API RP 573 و API RP 577 الأساسية",
+      notes: [
+        "<b>تكافؤ الرؤية (API RP 577، البند 8.3):</b> الرؤية المباشرة تتطلب 150 إلى 600 مم (6 إلى 24 بوصة) وزاوية ≥ 30 درجة. الكاميرا غير المؤهلة تعطي مجرد مؤشر وليس نتيجة معتمدة.",
+        "<b>حساسية التصوير الإشعاعي الجانبي (API RP 573، البند 9.7):</b> يكشف التصوير تغيراً بنحو 2% من إجمالي السماكة، حسب هندسة الأنبوب وتقنية التصوير. تحقق من الحساسية الفعلية.",
+        "<b>قاعدة الشروخ وبوابة القطع (API RP 573، البند 9.12):</b> قراءة السماكة السليمة لا تنفي وجود شرخ. لا تقطع عينة إلا عند تعذر الحسم بالخدمة وبعد تأكيد إمكانية لحام الإغلاق وفحصه."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة تحقق مبدئي فقط. التزم بإجراءات الفحص بالموقع ومتطلبات API RP 573 و API RP 577.",
+      langBtn: "English",
+      pass: "مؤهل", fail: "إيقاف", warn: "مؤشر فقط",
+      mCut: "بوابة قرار قطع الأنبوب (API RP 573، 9.12)",
+      mScope: "نطاق المنظار والفحص من الطرفين (API RP 573، 9.8 و 10.6)",
+      mVis: "فحص تأهيل الرؤية البصرية (API RP 577، 8.3)",
+      mMethod: "الطريقة الثانية وحساسية التصوير 2% (API RP 573، 9.7)",
+      visOk: "تم تأكيد دقة الرؤية المكافئة والإضاءة الكافية. المسافة والزاوية مرجع للرؤية المباشرة.",
+      visFail: "تعامل مع الصورة كمؤشر. نظف التجويف وأثبت تكافؤ دقة الكاميرا مع إضاءة كافية.",
+      dualOk: "أنبوب مستقيم ضمن 9 م (30 قدماً) تم التحقق منه من الطرفين بإضاءة بعيدة.",
+      dualBend: "الانحناءات تحد من فعالية المنظار؛ تحقق بطريقة فحص خارجية مناسبة.",
+      dualFail: "الرؤية من جانب واحد قد تكون ظلاً أو ترسبات أو خدشاً. افحص من الطرفين مع إضاءة بالطرف البعيد.",
+      mWall: "استخدم التصوير الإشعاعي الجانبي أو قياس السماكة بالموجات فوق الصوتية عند نفس المسافة وموضع الساعة.",
+      mCrack: "استخدم فحص الموجات فوق الصوتية بزاوية (Angle Beam UT) مؤهل؛ قراءة السماكة السليمة لا تنفي وجود شرخ.",
+      mUnk: "أكمل الفحص من الطرفين ثم نفذ التصوير الجانبي وقياس السماكة وفحص الزاوية بنفس الإحداثيات.",
+      cutAuth: "الفحص المطابق غير حاسم ويمكن تنفيذ لحام الإغلاق وفحصه. أحل قرار أخذ العينة للمراجعة الهندسية.",
+      cutWeldNo: "القطع موقوف: يجب التأكد من إمكانية تنفيذ وفحص لحام الإغلاق في هذا الموضع قبل القطع.",
+      cutNeedNde: "لا تقطع الآن: سجل المسافة وموضع الساعة وأكمل طريقة الفحص الثانية المطابقة لآلية التلف أولاً.",
+      cutNeedVis: "لا تقطع الآن: أهل رؤية المنظار وأكمل الفحص من الطرفين قبل التصعيد."
+    }
+  };
+
+  function tr(en, ar) {
+    return state.lang === "ar" ? ar : en;
+  }
+
+  function fieldNumber(value) {
+    return value === "" ? NaN : Number(value);
+  }
+
+  function siInput(id, convert) {
+    var el = document.getElementById(id);
+    var previous = el.unitConversion;
+    if (state.unit === "USC" && previous && previous.to === el.value) {
+      return fieldNumber(previous.from);
+    }
+    return convert(fieldNumber(el.value));
+  }
+
+  function convertField(el, convert) {
+    if (el.value === "") return;
+    var previous = el.unitConversion;
+    var source = el.value;
+    el.value = previous && previous.to === source
+      ? previous.from
+      : String(Number(convert(Number(source)).toPrecision(15)));
+    el.unitConversion = { from: source, to: el.value };
+  }
+
+  function getSiInputs() {
+    var lf = state.unit === "SI" ? 1 : MM_PER_IN;
+    var mf = state.unit === "SI" ? 1 : M_PER_FT;
+    function v(id) { return fieldNumber(document.getElementById(id).value); }
+    return {
+      codeUnit: document.getElementById("codeUnit").value,
+      tubeLenM: siInput("tubeLen", function (value) { return value * mf; }),
+      tNomMm: siInput("tNom", function (value) { return value * lf; }),
+      viewDistMm: siInput("viewDist", function (value) { return value * lf; }),
+      viewAngle: v("viewAngle"),
+      tubeGeom: document.getElementById("tubeGeom").value,
+      dualEnd: document.getElementById("dualEnd").value === "yes",
+      camQualified: document.getElementById("camQualified").value === "yes",
+      damageType: document.getElementById("damageType").value,
+      coordsLogged: document.getElementById("coordsLogged").value === "yes",
+      secondNdeDone: document.getElementById("secondNdeDone").value === "yes",
+      closingWeldOk: document.getElementById("closingWeldOk").value === "yes"
+    };
+  }
+
+  function convertInputs(toUnit) {
+    var lf = toUnit === "USC" ? (1 / MM_PER_IN) : MM_PER_IN;
+    var mf = toUnit === "USC" ? (1 / M_PER_FT) : M_PER_FT;
+    var tl = document.getElementById("tubeLen");
+    convertField(tl, function (value) { return value * mf; });
+    ["tNom", "viewDist"].forEach(function (id) {
+      var el = document.getElementById(id);
+      convertField(el, function (value) { return value * lf; });
+    });
+  }
+
+  function fmtLen(mm, dec) {
+    if (state.unit === "SI") return mm.toFixed(dec) + " mm";
+    return (mm / MM_PER_IN).toFixed(dec + 1) + " in.";
+  }
+
+  function fmtLong(m) {
+    if (state.unit === "SI") return m.toFixed(1) + " m";
+    return (m / M_PER_FT).toFixed(1) + " ft";
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    var r = window.TubeBorescopeCalc.evaluateTubeVerification(getSiInputs());
+    var out = document.getElementById("out");
+    if (!r.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + t.fail + '</span> ' + tr(r.error, 'تحقق من القيم المدخلة والحدود المسموح بها.') + '</div>';
+      return;
+    }
+
+    var cutBadge = r.cutAuthorized ? '<span class="pill ok">' + tr("SAMPLING CANDIDATE", "يمكن النظر في أخذ عينة") + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var visBadge = r.visualQualified ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill warn">' + t.warn + '</span>';
+    var scopeBadge = r.dualEndOk ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill warn">' + t.warn + '</span>';
+
+    var cutMsg = t.cutNeedVis;
+    if (r.disposition === "CUT_AUTHORIZED_LAST_RESORT") cutMsg = t.cutAuth;
+    else if (r.disposition === "CUT_BLOCKED_WELD_ACCESS") cutMsg = t.cutWeldNo;
+    else if (r.disposition === "RUN_SECOND_NDE_AT_SPOT") cutMsg = t.cutNeedNde;
+
+    var dualMsg = r.dualEndOk ? t.dualOk : (r.bendLimited ? t.dualBend : (!r.within9m ? tr("Beyond the approximate dual-end coverage guideline. Verify coverage separately.", "الطول يتجاوز إرشاد التغطية التقريبي. تحقق من التغطية بشكل مستقل.") : t.dualFail));
+    var methMsg = r.damageType === "crack" ? t.mCrack : (r.damageType === "unknown" ? t.mUnk : t.mWall);
+
+    out.innerHTML =
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mCut + '</span>' + cutBadge + '</div>' +
+        '<div><b>' + tr(r.disposition.replace(/_/g, " "), {"CUT_AUTHORIZED_LAST_RESORT": "يمكن النظر في أخذ عينة", "CUT_BLOCKED_WELD_ACCESS": "يلزم تأكيد إمكانية اللحام والفحص", "RUN_SECOND_NDE_AT_SPOT": "أكمل التحقق بطريقة الفحص الثانية", "DO_NOT_CUT_VERIFY_VISUAL": "تحقق من الفحص البصري أولاً"}[r.disposition]) + '</b></div>' +
+        '<div class="fine" style="margin-top:4px;">' + cutMsg + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mScope + '</span>' + scopeBadge + '</div>' +
+        '<div><b>' + fmtLong(r.tubeLenM) + '</b> <span class="fine">(' + tr("dual-end guideline ≤ ", "إرشاد الرؤية من الطرفين ≤ ") + fmtLong(r.maxStraightM) + ')</span></div>' +
+        '<div class="fine">' + dualMsg + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mVis + '</span>' + visBadge + '</div>' +
+        '<div><b>' + fmtLen(r.viewDistMm, 0) + ' | ' + r.viewAngle.toFixed(0) + '°</b> <span class="fine">(' + tr("target ", "مرجع الرؤية المباشرة ") + fmtLen(r.viewMinMm, 0) + tr(" to ", " إلى ") + fmtLen(r.viewMaxMm, 0) + ', ≥ 30°)</span></div>' +
+        '<div class="fine">' + (r.visualQualified ? t.visOk : t.visFail) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mMethod + '</span><span class="pill ok">' + tr("RT SENSITIVITY GUIDE", "مرجع تقريبي للتصوير الإشعاعي") + '</span></div>' +
+        '<table class="mini">' +
+          '<tr><th>' + tr("2% Single-Wall Change", "تغير بنسبة 2% من سماكة جدار واحد") + '</th><td>' + fmtLen(r.rtSingleWallMm, 2) + '</td></tr>' +
+        '</table>' +
+        '<div class="fine" style="margin-top:6px;">' + methMsg + '</div>' +
+      '</div>';
+  }
+
+  var arabicOptions = {
+  "tubeGeom": [
+    "جزء مستقيم",
+    "انحناء أو كوع"
+  ],
+  "dualEnd": [
+    "لا، فحص من جانب واحد",
+    "نعم، من الطرفين مع إضاءة الطرف البعيد"
+  ],
+  "camQualified": [
+    "لا، لم يُثبت التكافؤ",
+    "نعم، تنظيف وإضاءة كافية ودقة مكافئة"
+  ],
+  "damageType": [
+    "تنقر أو فقد في السماكة",
+    "شرخ محتمل",
+    "تلف غير محدد أثناء الخدمة"
+  ],
+  "coordsLogged": [
+    "نعم، سُجلت المسافة وموضع الساعة",
+    "لا، الموقع تقريبي"
+  ],
+  "secondNdeDone": [
+    "لا، الفحص الثاني لم يُجر أو حسم النتيجة",
+    "نعم، الفحص الثاني مكتمل والنتيجة غير حاسمة"
+  ],
+  "closingWeldOk": [
+    "نعم، يمكن تنفيذ اللحام وفحصه",
+    "لا، وصول محدود للحام أو الفحص"
+  ]
+};
+  var englishOptions = {};
+  Object.keys(arabicOptions).forEach(function (id) {
+    englishOptions[id] = Array.from(document.getElementById(id).options, function (option) { return option.textContent; });
+  });
+
+  function applyLang() {
+    var options = state.lang === "ar" ? arabicOptions : englishOptions;
+    Object.keys(options).forEach(function (id) {
+      Array.from(document.getElementById(id).options).forEach(function (option, index) {
+        option.textContent = options[id][index];
+      });
+    });
+    var t = i18n[state.lang];
+    document.getElementById("codeUnitLabel").textContent = tr("Code limit basis", "نظام وحدات حدود المعيار");
+    document.getElementById("codeUnit").options[0].textContent = tr("SI code values", "قيم المعيار بالنظام الدولي");
+    document.getElementById("codeUnit").options[1].textContent = tr("USC code values", "قيم المعيار بالوحدات الأمريكية");
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    ["title", "subtitle", "hInputs", "sTube", "sVerif", "lViewAng", "lGeom", "lDual", "lCamQual", "lDamage", "lCoords", "lSecondNde", "lWeld", "go", "fine", "hOut", "notesTitle", "footLeft", "footRight", "langBtn"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    var u = state.unit === "SI" ? "mm" : "in.";
+    var ul = state.unit === "SI" ? "m" : "ft";
+    document.getElementById("lTubeLen").innerHTML = t.lTubeLen + ' (<span class="uLong">' + ul + '</span>)';
+    document.getElementById("lTnom").innerHTML = t.lTnom + ' (<span class="uLen">' + u + '</span>)';
+    document.getElementById("lViewDist").innerHTML = t.lViewDist + ' (<span class="uLen">' + u + '</span>)';
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    render();
+  }
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+    this.textContent = next === "SI" ? "SI (mm, m)" : "USC (in., ft)";
+    document.querySelectorAll(".uLen").forEach(function (el) { el.textContent = next === "SI" ? "mm" : "in."; });
+    document.querySelectorAll(".uLong").forEach(function (el) { el.textContent = next === "SI" ? "m" : "ft"; });
+    render();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input, select").forEach(function (el) { el.addEventListener("change", render); });
+  applyLang();
+}
+</script>
+</body>
+</html>

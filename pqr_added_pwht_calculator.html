@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASME Section IX PQR and Added PWHT Qualification Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.28rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.15rem; color: var(--navy); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  table.mini { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+  table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  input[type="number"] { direction: ltr; text-align: start; }
+  .mini td { unicode-bidi: isolate; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">ASME IX PQR and Added PWHT Qualification Checker</h1>
+      <p id="subtitle">ASME Section IX QW-407.1, QW-407.2, QW-200.1, NACE SP0472 Para. 2.3.5.1.2, 2.3.5.5.7, and API 653 Para. 11.3.</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (°C, hr)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">PQR Coupon and Production Repair Inputs</h3>
+    <div class="subhead" id="sCond">PWHT Condition and Repair Scope (P-No. 1 SMAW)</div>
+    <div class="grid2">
+      <div><label id="lPqrCond" for="pqrCondition">PQR test coupon PWHT condition</label>
+        <select id="pqrCondition">
+          <option value="as_welded">No PWHT (As-welded coupon)</option>
+          <option value="pwht_below_trans">PWHT below lower transformation temp</option>
+        </select>
+      </div>
+      <div><label id="lProdCond" for="prodCondition">Production repair PWHT condition</label>
+        <select id="prodCondition">
+          <option value="pwht_below_trans">PWHT below lower transformation temp</option>
+          <option value="as_welded">No PWHT (As-welded production)</option>
+        </select>
+      </div>
+      <div><label id="lScope" for="repairScope">Repair component scope</label>
+        <select id="repairScope">
+          <option value="tank_bottom">Tank bottom plate repair</option>
+          <option value="existing_nozzle">Existing nozzle repair (API 653 Para. 11.3)</option>
+        </select>
+      </div>
+      <div><label id="lTough" for="toughnessReq">Toughness testing required?</label>
+        <select id="toughnessReq">
+          <option value="yes">Yes (QW-407.2 80% rule applies)</option>
+          <option value="no">No</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="subhead" id="sService">Service and PWHT Cycle Parameters</div>
+    <div class="grid2">
+      <div><label id="lWetH2s" for="wetH2s">Wet H<sub>2</sub>S service (NACE SP0472)?</label>
+        <select id="wetH2s">
+          <option value="yes">Yes (SP0472 controls apply)</option>
+          <option value="no">No</option>
+        </select>
+      </div>
+      <div><label id="lCycles" for="cycles">Planned production + repair cycles</label><input id="cycles" type="number" step="1" min="1" value="1"></div>
+      <div><label id="lPqrTemp" for="pqrTemp">PQR coupon PWHT temp (<span class="uTemp">°C</span>)</label><input id="pqrTemp" type="number" step="any" value="620"></div>
+      <div><label id="lPqrHr" for="pqrHours">PQR coupon hold time (hr)</label><input id="pqrHours" type="number" step="any" min="0" value="1.6"></div>
+      <div><label id="lProdTemp" for="prodTemp">Production PWHT temp (<span class="uTemp">°C</span>)</label><input id="prodTemp" type="number" step="any" value="620"></div>
+      <div><label id="lProdHr" for="prodCycleHours">Production hold per cycle (hr)</label><input id="prodCycleHours" type="number" step="any" min="0" value="2.0"></div>
+    </div>
+
+    <button class="go" id="go" type="button">Check PQR Qualification and PWHT Bounds</button>
+    <p class="fine" id="fine" style="margin-top:10px;">Defaults match the core trap: an as-welded PQR used for a tank bottom repair plan that adds PWHT (one 2.0 hr hold at 620 °C). Switch PQR Condition to PWHT to test the 1.6 hr coupon time window.</p>
+  </section>
+
+  <section>
+    <h3 id="hOut">Qualification Screening Results</h3>
+    <div id="out" class="fine">Calculating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Key Code Boundaries</strong>
+      <ul id="notesList">
+        <li><b>Both directions are essential:</b> Adding PWHT needs a PWHT PQR; deleting PWHT needs an as-welded PQR and, in wet H<sub>2</sub>S service, replacement hardness controls.</li>
+        <li><b>Two-sided hold time:</b> Toughness requires coupon hold ≥ 80 percent of total production hold (QW-407.2); NACE SP0472 requires production temp and hold not less than the coupon (Para. 2.3.5.5.7).</li>
+        <li><b>API 653 Para. 11.3:</b> The preheat alternative is written for repairs to existing nozzles, not tank bottom repairs.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Screening aid only. Verify all qualifications against ASME IX, NACE SP0472, and API 653.</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.PqrPwhtCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  function inputNumber(value) {
+    return typeof value === "number" || (typeof value === "string" && value.trim() !== "") ? Number(value) : NaN;
+  }
+
+  function evaluatePqrPwht(inp) {
+    inp = inp || {};
+    var pqrCondition = inp.pqrCondition;
+    var conditions = ["as_welded", "pwht_below_trans"];
+    if (!conditions.includes(pqrCondition) || !conditions.includes(inp.prodCondition)) {
+      return { ok: false, error: "Select a valid PQR and production heat-treatment condition." };
+    }
+    var prodCondition = inp.prodCondition === "pwht_below_trans" ? "pwht_below_trans" : "as_welded";
+    var repairScope = inp.repairScope === "existing_nozzle" ? "existing_nozzle" : "tank_bottom";
+    var toughnessReq = inp.toughnessReq === true || inp.toughnessReq === "yes";
+    var wetH2s = inp.wetH2s === true || inp.wetH2s === "yes";
+
+    var pqrTempC = inputNumber(inp.pqrTempC);
+    var pqrHours = inputNumber(inp.pqrHours);
+    var prodTempC = inputNumber(inp.prodTempC);
+    var prodCycleHours = inputNumber(inp.prodCycleHours);
+    var cycles = inputNumber(inp.cycles);
+
+    if (prodCondition === "pwht_below_trans" && !(Number.isSafeInteger(cycles) && cycles >= 1)) {
+      return { ok: false, error: "Number of cycles must be a positive whole integer." };
+    }
+    if (pqrCondition === "pwht_below_trans" && !(Number.isFinite(pqrTempC) && Number.isFinite(pqrHours) && pqrTempC > 0 && pqrHours > 0)) {
+      return { ok: false, error: "PQR PWHT temperature and hold time must be positive when PQR includes PWHT." };
+    }
+    if (prodCondition === "pwht_below_trans" && !(Number.isFinite(prodTempC) && Number.isFinite(prodCycleHours) && prodTempC > 0 && prodCycleHours > 0)) {
+      return { ok: false, error: "Production PWHT temperature and hold time per cycle must be positive when production includes PWHT." };
+    }
+
+    var condMatch = pqrCondition === prodCondition;
+    var direction = "MATCH";
+    if (!condMatch) {
+      direction = (pqrCondition === "as_welded" && prodCondition === "pwht_below_trans") ? "PWHT_ADDED" : "PWHT_DELETED";
+    }
+
+    var totalProdHours = prodCondition === "pwht_below_trans" ? prodCycleHours * cycles : 0;
+    if (!Number.isFinite(totalProdHours) || (pqrCondition === "pwht_below_trans" && !Number.isFinite(pqrHours / 0.80))) {
+      return { ok: false, error: "The calculated PWHT hold exceeds the numeric range." };
+    }
+    var bothPwht = pqrCondition === "pwht_below_trans" && prodCondition === "pwht_below_trans";
+
+    var couponTimeRatio = bothPwht && totalProdHours > 0 ? (pqrHours / totalProdHours) : null;
+    var maxProdHoursQw4072 = pqrCondition === "pwht_below_trans" ? (pqrHours / 0.80) : 0;
+
+    var qw4072Applicable = bothPwht && toughnessReq;
+    var qw4072Pass = !qw4072Applicable || (pqrHours + 1e-9 >= 0.80 * totalProdHours);
+
+    var sp0472TempHoldApplicable = bothPwht && wetH2s;
+    var sp0472TempNotLessPass = !sp0472TempHoldApplicable || (prodTempC + 1e-9 >= pqrTempC);
+    var sp0472HoldNotLessPass = !sp0472TempHoldApplicable || (prodCycleHours + 1e-9 >= pqrHours);
+
+    var minWetH2sTempC = 620.0;
+    var minWetH2sHours = 1.0;
+    var sp0472FloorApplicable = wetH2s && prodCondition === "pwht_below_trans";
+    var sp0472MinTempFloorPass = !sp0472FloorApplicable || (prodTempC + 1e-9 >= minWetH2sTempC);
+    var sp0472MinHoldFloorPass = !sp0472FloorApplicable || (prodCycleHours + 1e-9 >= minWetH2sHours);
+
+    var sp0472HardnessControlNote = wetH2s && prodCondition === "as_welded";
+    var api653PreheatAllowed = repairScope === "existing_nozzle";
+
+    var overallPass = condMatch && qw4072Pass && sp0472TempNotLessPass && sp0472HoldNotLessPass && sp0472MinTempFloorPass && sp0472MinHoldFloorPass;
+
+    return {
+      ok: true,
+      overallPass: overallPass,
+      condMatch: condMatch,
+      direction: direction,
+      totalProdHours: totalProdHours,
+      couponTimeRatio: couponTimeRatio,
+      maxProdHoursQw4072: maxProdHoursQw4072,
+      qw4072Applicable: qw4072Applicable,
+      qw4072Pass: qw4072Pass,
+      sp0472TempHoldApplicable: sp0472TempHoldApplicable,
+      sp0472TempNotLessPass: sp0472TempNotLessPass,
+      sp0472HoldNotLessPass: sp0472HoldNotLessPass,
+      sp0472FloorApplicable: sp0472FloorApplicable,
+      sp0472MinTempFloorPass: sp0472MinTempFloorPass,
+      sp0472MinHoldFloorPass: sp0472MinHoldFloorPass,
+      sp0472HardnessControlNote: sp0472HardnessControlNote,
+      api653PreheatAllowed: api653PreheatAllowed,
+      minWetH2sTempC: minWetH2sTempC,
+      minWetH2sHours: minWetH2sHours,
+      pqrTempC: pqrTempC,
+      pqrHours: pqrHours,
+      prodTempC: prodTempC,
+      prodCycleHours: prodCycleHours,
+      cycles: cycles
+    };
+  }
+
+  return { evaluatePqrPwht: evaluatePqrPwht };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+  var unitValues = Object.create(null);
+  function readQuantity(id, toSi) {
+    var value = document.getElementById(id).value;
+    if (value === "") return NaN;
+    var cached = unitValues[id];
+    if (cached && cached.unit === state.unit && cached.display === value) return cached.si;
+    return state.unit === "SI" ? Number(value) : toSi(Number(value));
+  }
+  function toggleQuantity(id, toUnit, toSi, fromSi) {
+    var el = document.getElementById(id);
+    if (el.value === "") {
+      delete unitValues[id];
+      return;
+    }
+    var si = readQuantity(id, toSi);
+    var display = toUnit === "SI" ? si : fromSi(si);
+    el.value = String(Number(display.toPrecision(12)));
+    unitValues[id] = { unit: toUnit, display: el.value, si: si };
+  }
+  function tr(en, ar) { return state.lang === "ar" ? ar : en; }
+  var errorsAr = {
+    "Select a valid PQR and production heat-treatment condition.": "اختر حالة معالجة حرارية صالحة للعينة والإنتاج.",
+    "Number of cycles must be a positive whole integer.": "أدخل عدداً صحيحاً موجباً من دورات المعالجة.",
+    "PQR PWHT temperature and hold time must be positive when PQR includes PWHT.": "أدخل حرارة وزمن مكوث موجبين للعينة المعالجة حرارياً.",
+    "Production PWHT temperature and hold time per cycle must be positive when production includes PWHT.": "أدخل حرارة وزمن مكوث موجبين لكل دورة إنتاج.",
+    "The calculated PWHT hold exceeds the numeric range.": "يتجاوز زمن المعالجة المحسوب النطاق العددي."
+  };
+
+
+  var i18n = {
+    en: {
+      title: "ASME IX PQR and Added PWHT Qualification Checker",
+      subtitle: "ASME Section IX QW-407.1, QW-407.2, QW-200.1, NACE SP0472 Para. 2.3.5.1.2, 2.3.5.5.7, and API 653 Para. 11.3.",
+      hInputs: "PQR Coupon and Production Repair Inputs",
+      sCond: "PWHT Condition and Repair Scope (P-No. 1 SMAW)",
+      sService: "Service and PWHT Cycle Parameters",
+      lPqrCond: "PQR test coupon PWHT condition",
+      lProdCond: "Production repair PWHT condition",
+      lScope: "Repair component scope",
+      lTough: "Toughness testing required?",
+      lWetH2s: "Wet H<sub>2</sub>S service (NACE SP0472)?",
+      lCycles: "Planned production + repair cycles",
+      lPqrTemp: "PQR coupon PWHT temp",
+      lPqrHr: "PQR coupon hold time (hr)",
+      lProdTemp: "Production PWHT temp",
+      lProdHr: "Production hold per cycle (hr)",
+      optAsWeldedPqr: "No PWHT (As-welded coupon)",
+      optPwhtPqr: "PWHT below lower transformation temp",
+      optPwhtProd: "PWHT below lower transformation temp",
+      optAsWeldedProd: "No PWHT (As-welded production)",
+      optBottom: "Tank bottom plate repair",
+      optNozzle: "Existing nozzle repair (API 653 Para. 11.3)",
+      optToughYes: "Yes (QW-407.2 80% rule applies)",
+      optToughNo: "No",
+      optH2sYes: "Yes (SP0472 controls apply)",
+      optH2sNo: "No",
+      go: "Check PQR Qualification and PWHT Bounds",
+      fine: "Defaults match the core trap: an as-welded PQR used for a tank bottom repair plan that adds PWHT (one 2.0 hr hold at 620 °C). Switch PQR Condition to PWHT to test the 1.6 hr coupon time window.",
+      hOut: "Qualification Screening Results",
+      notesTitle: "Key Code Boundaries",
+      notes: [
+        "<b>Both directions are essential:</b> Adding PWHT needs a PWHT PQR; deleting PWHT needs an as-welded PQR and, in wet H<sub>2</sub>S service, replacement hardness controls.",
+        "<b>Two-sided hold time:</b> Toughness requires coupon hold ≥ 80 percent of total production hold (QW-407.2); NACE SP0472 requires production temp and hold not less than the coupon (Para. 2.3.5.5.7).",
+        "<b>API 653 Para. 11.3:</b> The preheat alternative is written for repairs to existing nozzles, not tank bottom repairs."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Screening aid only. Verify all qualifications against ASME IX, NACE SP0472, and API 653.",
+      langBtn: "العربية",
+      pass: "PASS", fail: "ACTION REQUIRED", na: "Unavailable",
+      mOverall: "Overall Procedure Qualification Verdict",
+      mCond: "ASME IX QW-407.1 and QW-200.1 Essential Variable",
+      mTime: "ASME IX QW-407.2 Hold-Time Ratio (≥ 80%)",
+      mSp: "NACE SP0472 Para. 2.3.5.1.2 and 2.3.5.5.7",
+      mApi: "API 653 Para. 11.3 Preheat Alternative Scope",
+      condMatchMsg: "PQR coupon PWHT condition matches production repair plan.",
+      condAddedMsg: "PWHT added to an as-welded PQR: procedure is INVALID. Qualify a new PQR with PWHT.",
+      condDeletedMsg: "PWHT deleted from a PWHT-qualified PQR: procedure is INVALID. Qualify an as-welded PQR (and apply wet H₂S hardness controls if required).",
+      apiBottomMsg: "Not applicable to tank bottom repairs. API 653 Para. 11.3 preheat alternative is written for repairs to existing nozzles.",
+      apiNozzleMsg: "Repair scope is an existing nozzle; API 653 Para. 11.3 preheat alternative may be evaluated if all code conditions are met.",
+      hardnessNote: "Wet H₂S without PWHT requires the applicable hardness controls. Check whether SP0472 Para. 3.1 requires PWHT for alkaline stress corrosion cracking."
+    },
+    ar: {
+      title: "فاحص تأهيل سجل PQR عند إضافة المعالجة الحرارية PWHT",
+      subtitle: "ASME Section IX QW-407.1 وQW-407.2 وQW-200.1 وNACE SP0472 البندان 2.3.5.1.2 و2.3.5.5.7 وAPI 653 البند 11.3.",
+      hInputs: "مدخلات عينة التأهيل PQR وخطة الإصلاح الإنتاجي",
+      sCond: "حالة المعالجة الحرارية ونطاق الإصلاح (P-No. 1 SMAW)",
+      sService: "الخدمة ومعاملات دورات المعالجة الحرارية",
+      lPqrCond: "حالة المعالجة الحرارية لعينة التأهيل PQR",
+      lProdCond: "حالة المعالجة الحرارية للإصلاح الإنتاجي",
+      lScope: "نطاق مكون الإصلاح",
+      lTough: "هل اختبارات الصدم (المتانة) مطلوبة؟",
+      lWetH2s: "هل الخدمة تحتوي على H<sub>2</sub>S رطب (NACE SP0472)؟",
+      lCycles: "عدد دورات الإنتاج والإصلاح المخططة",
+      lPqrTemp: "حرارة المعالجة الحرارية لعينة PQR",
+      lPqrHr: "زمن تثبيت عينة PQR (ساعة)",
+      lProdTemp: "حرارة المعالجة الحرارية للإنتاج",
+      lProdHr: "زمن تثبيت الإنتاج لكل دورة (ساعة)",
+      optAsWeldedPqr: "بدون معالجة حرارية (عينة ملحومة فقط)",
+      optPwhtPqr: "معالجة حرارية أقل من درجة التحول السفلى",
+      optPwhtProd: "معالجة حرارية أقل من درجة التحول السفلى",
+      optAsWeldedProd: "بدون معالجة حرارية (إنتاج ملحوم فقط)",
+      optBottom: "إصلاح قاع خزان",
+      optNozzle: "إصلاح فتحة قائمة (API 653 البند 11.3)",
+      optToughYes: "نعم (تنطبق قاعدة 80% في QW-407.2)",
+      optToughNo: "لا",
+      optH2sYes: "نعم (تنطبق ضوابط NACE SP0472)",
+      optH2sNo: "لا",
+      go: "فحص تأهيل PQR وحدود المعالجة الحرارية",
+      fine: "القيم الافتراضية تمثل الفخ الشائع: استخدام سجل PQR بدون معالجة حرارية لخطة إصلاح قاع خزان تضيف PWHT (مكوث واحد لمدة ساعتين عند 620 °C). بدّل حالة PQR إلى PWHT لاختبار نافذة 1.6 ساعة.",
+      hOut: "نتائج فحص التأهيل الهندسي",
+      notesTitle: "حدود الكود الأساسية",
+      notes: [
+        "<b>متغير أساسي في الاتجاهين:</b> إضافة PWHT تتطلب PQR مع معالجة حرارية؛ وحذف PWHT يتطلب PQR بدون معالجة حرارية مع ضوابط الصلادة في خدمة H<sub>2</sub>S الرطب.",
+        "<b>حد زمني من الجانبين:</b> المتانة تتطلب زمن العينة ≥ 80% من إجمالي زمن الإنتاج (QW-407.2)؛ وNACE SP0472 يتطلب ألا تقل حرارة وزمن الإنتاج عن العينة (البند 2.3.5.5.7).",
+        "<b>API 653 البند 11.3:</b> بديل التسخين المسبق مكتوب لإصلاح الفتحات القائمة وليس اختصاراً لإصلاح قاع الخزان."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة فحص مبدئي فقط. راجع جميع التأهيلات مقابل ASME IX وNACE SP0472 وAPI 653.",
+      langBtn: "English",
+      pass: "مستوفى", fail: "يلزم إجراء", na: "غير منطبق",
+      mOverall: "الحكم العام لتأهيل إجراء اللحام",
+      mCond: "المتغير الأساسي (ASME IX QW-407.1 و QW-200.1)",
+      mTime: "نسبة زمن التثبيت (ASME IX QW-407.2 ≥ 80%)",
+      mSp: "ضوابط NACE SP0472 البندان 2.3.5.1.2 و2.3.5.5.7",
+      mApi: "نطاق بديل التسخين المسبق (API 653 البند 11.3)",
+      condMatchMsg: "حالة المعالجة الحرارية لعينة PQR تطابق خطة الإصلاح الإنتاجي.",
+      condAddedMsg: "تمت إضافة PWHT على سجل PQR بدون معالجة حرارية: الإجراء غير صالح. يلزم تأهيل PQR جديد مع PWHT.",
+      condDeletedMsg: "تم حذف PWHT من سجل PQR مؤهل بمعالجة حرارية: الإجراء غير صالح. يلزم تأهيل PQR بدون PWHT مع ضوابط الصلادة لخدمة H₂S الرطب.",
+      apiBottomMsg: "لا ينطبق على إصلاح قاع الخزان. بديل التسخين المسبق في API 653 البند 11.3 مخصص لإصلاح الفتحات القائمة فقط.",
+      apiNozzleMsg: "نطاق الإصلاح فتحة قائمة؛ يمكن تقييم بديل التسخين المسبق في API 653 البند 11.3 عند استيفاء شروط الكود.",
+      hardnessNote: "خدمة H₂S الرطب بدون PWHT تتطلب ضوابط الصلادة المناسبة. راجع متطلب المعالجة الحرارية للحد من التشقق الإجهادي القلوي وفق البند 3.1 من NACE SP0472."
+    }
+  };
+
+  function cToF(c) { return c * 9 / 5 + 32; }
+  function fToC(f) { return (f - 32) * 5 / 9; }
+
+  function getSiInputs() {
+    function v(id) { var value = document.getElementById(id).value; return value === "" ? NaN : Number(value); }
+    return {
+      pqrCondition: document.getElementById("pqrCondition").value,
+      prodCondition: document.getElementById("prodCondition").value,
+      repairScope: document.getElementById("repairScope").value,
+      toughnessReq: document.getElementById("toughnessReq").value === "yes",
+      wetH2s: document.getElementById("wetH2s").value === "yes",
+      cycles: v("cycles"),
+      pqrTempC: readQuantity("pqrTemp", fToC),
+      pqrHours: v("pqrHours"),
+      prodTempC: readQuantity("prodTemp", fToC),
+      prodCycleHours: v("prodCycleHours")
+    };
+  }
+
+  function convertInputs(toUnit) {
+    ["pqrTemp", "prodTemp"].forEach(function (id) { toggleQuantity(id, toUnit, fToC, cToF); });
+  }
+
+  function fmtTemp(c) {
+    if (state.unit === "SI") return c.toFixed(1) + " °C";
+    return cToF(c).toFixed(1) + " °F";
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    var r = window.PqrPwhtCalc.evaluatePqrPwht(getSiInputs());
+    var out = document.getElementById("out");
+    if (!r.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + tr("ERROR", "خطأ") + '</span> ' + tr(r.error, errorsAr[r.error]) + '</div>';
+      return;
+    }
+
+    var overallBadge = r.overallPass ? '<span class="pill ok">' + tr("SCREEN PASSED", "اجتاز الفحص المبدئي") + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var condBadge = r.condMatch ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>';
+    var condMsg = r.direction === "MATCH" ? t.condMatchMsg : (r.direction === "PWHT_ADDED" ? t.condAddedMsg : t.condDeletedMsg);
+
+    var timeBadge = !r.qw4072Applicable ? '<span class="pill warn">' + tr("NOT APPLICABLE", "غير منطبق") + '</span>' : (r.qw4072Pass ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>');
+    var timeBody = r.couponTimeRatio !== null
+      ? '<b>' + (r.couponTimeRatio * 100).toFixed(1) + '%</b> <span class="fine">' +
+        tr("Coupon ", "العينة ") + r.pqrHours.toFixed(2) + tr(" hr of ", " ساعة من ") +
+        r.totalProdHours.toFixed(2) + tr(" hr aggregate production hold", " ساعة إجمالي المكوث في الإنتاج") +
+        (r.qw4072Applicable ? tr(". Aggregate time ceiling: ", ". الحد الأعلى للزمن: ") +
+          r.maxProdHoursQw4072.toFixed(2) + tr(" hr", " ساعة") : "") + '</span>'
+      : '<span class="fine">' + (r.condMatch ? tr("No PWHT hold applies.", "لا توجد مدة مكوث للمعالجة الحرارية.") :
+        tr("Verify a matching PWHT condition first.", "تحقق أولاً من تطابق حالة المعالجة الحرارية.")) + '</span>';
+
+    var spAllPass = r.sp0472TempNotLessPass && r.sp0472HoldNotLessPass && r.sp0472MinTempFloorPass && r.sp0472MinHoldFloorPass;
+    var spBadge = (!r.sp0472FloorApplicable && !r.sp0472HardnessControlNote)
+      ? '<span class="pill warn">' + t.na + '</span>'
+      : (r.sp0472HardnessControlNote ? '<span class="pill warn">' + tr("HARDNESS REVIEW", "مراجعة الصلادة") + '</span>' : (spAllPass ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>'));
+
+    var spRows = "";
+    if (r.sp0472FloorApplicable) {
+      spRows +=
+        '<table class="mini">' +
+          '<tr><th>' + tr("Wet H₂S temperature floor", "الحد الأدنى لدرجة الحرارة في خدمة كبريتيد الهيدروجين الرطب") + ' (≥ ' + fmtTemp(r.minWetH2sTempC) + ')</th><td><b>' + fmtTemp(r.prodTempC) + '</b> (' + (r.sp0472MinTempFloorPass ? tr('OK', 'مستوفى') : tr('BELOW FLOOR', 'أقل من الحد الأدنى')) + ')</td></tr>' +
+          '<tr><th>' + tr('Min Hold per Cycle (≥ 1.0 hr)', 'الحد الأدنى لكل دورة (≥ ساعة واحدة)') + '</th><td><b>' + r.prodCycleHours.toFixed(2) + ' hr</b> (' + (r.sp0472MinHoldFloorPass ? tr('OK', 'مستوفى') : tr('BELOW 1 HR', 'أقل من ساعة')) + ')</td></tr>';
+      if (r.sp0472TempHoldApplicable) {
+        spRows +=
+          '<tr><th>' + tr('Prod Temp ≥ Coupon Temp', 'حرارة الإنتاج ≥ حرارة العينة') + '</th><td>' + fmtTemp(r.prodTempC) + tr(' vs. ', ' مقابل ') + fmtTemp(r.pqrTempC) + ' (' + (r.sp0472TempNotLessPass ? tr('OK', 'مستوفى') : tr('FAIL', 'غير مستوفى')) + ')</td></tr>' +
+          '<tr><th>' + tr('Prod Hold ≥ Coupon Hold', 'المكوث المحدد لكل دورة ≥ مكوث العينة') + '</th><td>' + r.prodCycleHours.toFixed(2) + tr(" hr vs. ", " ساعة مقابل ") + r.pqrHours.toFixed(2) + ' hr (' + (r.sp0472HoldNotLessPass ? tr('OK', 'مستوفى') : tr('FAIL', 'غير مستوفى')) + ')</td></tr>';
+      }
+      spRows += '</table><div class="fine">' + tr(
+        "Use the specified production minimum hold for the thickness in the SP0472 check. This example screens identical cycles and does not credit repeat cycles toward that minimum. Lower temperature or shorter time for strength or toughness requires user agreement.",
+        "استخدم الحد الأدنى المحدد للإنتاج بحسب السماكة عند التحقق من SP0472. المثال يفحص دورات متطابقة ولا يجمع الدورات لتحقيق ذلك الحد. يلزم اتفاق المستخدم على خفض الحرارة أو الزمن لدواعي المقاومة أو المتانة."
+      ) + '</div>';
+    } else if (r.sp0472HardnessControlNote) {
+      spRows = '<div class="fine" style="margin-top:4px;">' + t.hardnessNote + '</div>';
+    } else {
+      spRows = '<div class="fine" style="margin-top:4px;">' + tr("Wet H₂S service not selected.", "لم تُحدّد خدمة كبريتيد الهيدروجين الرطب.") + '</div>';
+    }
+
+    var apiBadge = r.api653PreheatAllowed ? '<span class="pill warn">' + tr("NOZZLE SCOPE", "نطاق الفوهات") + '</span>' : '<span class="pill warn">' + tr("BOTTOM EXCLUDED", "قاع الخزان خارج النطاق") + '</span>';
+
+    out.innerHTML =
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mOverall + '</span>' + overallBadge + '</div>' +
+        '<div><b>' + (r.overallPass ? tr("Numeric screen passed. Verify the qualified temperature range and essentially equivalent PWHT when toughness applies. Confirm the governing hold for thickness and all other variables.", "اجتاز الفحص العددي. تحقق من نطاق درجات الحرارة المؤهل وتكافؤ المعالجة عند اشتراط المتانة ومن زمن المكوث حسب السماكة وباقي المتغيرات.") : t.fail) + '</b></div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mCond + '</span>' + condBadge + '</div>' +
+        '<div class="fine" style="margin-top:4px;">' + condMsg + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mTime + '</span>' + timeBadge + '</div>' +
+        '<div style="margin-top:4px;">' + timeBody + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mSp + '</span>' + spBadge + '</div>' +
+        spRows +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mApi + '</span>' + apiBadge + '</div>' +
+        '<div class="fine" style="margin-top:4px;">' + (r.api653PreheatAllowed ? t.apiNozzleMsg : t.apiBottomMsg) + '</div>' +
+      '</div>';
+  }
+
+  function applyLang() {
+    var t = i18n[state.lang];
+    var uT = state.unit === "SI" ? "°C" : "°F";
+    document.getElementById("unitBtn").textContent = state.unit === "SI" ? "SI (°C, hr)" : "USC (°F, hr)";
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    ["title", "subtitle", "hInputs", "sCond", "sService", "lPqrCond", "lProdCond", "lScope", "lTough", "lCycles", "lPqrHr", "lProdHr", "go", "fine", "hOut", "notesTitle", "footLeft", "footRight", "langBtn"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    document.getElementById("lWetH2s").innerHTML = t.lWetH2s;
+    document.getElementById("lPqrTemp").innerHTML = t.lPqrTemp + ' (<span class="uTemp">' + uT + '</span>)';
+    document.getElementById("lProdTemp").innerHTML = t.lProdTemp + ' (<span class="uTemp">' + uT + '</span>)';
+
+    document.getElementById("pqrCondition").options[0].text = t.optAsWeldedPqr;
+    document.getElementById("pqrCondition").options[1].text = t.optPwhtPqr;
+    document.getElementById("prodCondition").options[0].text = t.optPwhtProd;
+    document.getElementById("prodCondition").options[1].text = t.optAsWeldedProd;
+    document.getElementById("repairScope").options[0].text = t.optBottom;
+    document.getElementById("repairScope").options[1].text = t.optNozzle;
+    document.getElementById("toughnessReq").options[0].text = t.optToughYes;
+    document.getElementById("toughnessReq").options[1].text = t.optToughNo;
+    document.getElementById("wetH2s").options[0].text = t.optH2sYes;
+    document.getElementById("wetH2s").options[1].text = t.optH2sNo;
+
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    render();
+  }
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+    document.querySelectorAll(".uTemp").forEach(function (el) { el.textContent = next === "SI" ? "°C" : "°F"; });
+    applyLang();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input, select").forEach(function (el) { el.addEventListener("change", render); });
+  document.querySelectorAll('input[type="number"]').forEach(function (el) {
+    el.addEventListener("input", function () { delete unitValues[el.id]; });
+  });
+  applyLang();
+}
+</script>
+</body>
+</html>

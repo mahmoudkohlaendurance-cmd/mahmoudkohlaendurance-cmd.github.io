@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hydrogen Bake-Out and Joint Classification Calculator</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --navy: #102C47;
+    --steel: #1e3a5f;
+    --copper: #B45309;
+    --text: #1e293b;
+    --muted: #52637a;
+    --border: #d5e0ec;
+    --pass: #166534;
+    --pass-bg: #dcfce7;
+    --fail: #991b1b;
+    --fail-bg: #fee2e2;
+    --warn: #92400e;
+    --warn-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--navy); color: #fff; border-bottom: 3px solid var(--copper); }
+  .bar { max-width: 1160px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  header h1 { font-size: 1.28rem; margin: 0; letter-spacing: -0.01em; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: 0.85rem; }
+  .controls { display: flex; gap: 8px; }
+  button.ctrl { background: transparent; color: #fff; border: 1px solid #475569; border-radius: 8px; padding: 7px 14px; font-weight: 600; cursor: pointer; font-size: 0.85rem; }
+  button.ctrl:hover, button.ctrl.active { background: var(--copper); border-color: var(--copper); }
+  main { max-width: 1160px; margin: 0 auto; padding: 20px; display: grid; grid-template-columns: 1.02fr 0.98fr; gap: 18px; }
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+  h3 { margin: 0 0 12px; color: var(--navy); font-size: 1.08rem; border-bottom: 2px solid #eef2f7; padding-bottom: 8px; }
+  .subhead { margin: 14px 0 6px; font-size: 0.82rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--copper); }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 8px 0 4px; font-weight: 600; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; background: #fff; color: var(--text); }
+  input:focus, select:focus { outline: 2px solid var(--navy); border-color: var(--navy); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .go { margin-top: 16px; background: var(--navy); color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 700; cursor: pointer; width: 100%; font-size: 0.95rem; border-bottom: 3px solid var(--copper); }
+  .go:hover { background: var(--steel); }
+  .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: 0.8rem; }
+  .ok { background: var(--pass-bg); color: var(--pass); }
+  .bad { background: var(--fail-bg); color: var(--fail); }
+  .warn { background: var(--warn-bg); color: var(--warn); }
+  .metric { margin: 10px 0; padding: 10px 12px; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; }
+  .metric-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .metric b { font-size: 1.12rem; color: var(--navy); }
+  .fine { color: var(--muted); font-size: 0.82rem; line-height: 1.45; }
+  .callout { margin-top: 14px; background: #fffbeb; border: 1px solid #f59e0b; border-left: 4px solid var(--copper); border-radius: 8px; padding: 12px 14px; font-size: 0.84rem; color: var(--text); }
+  html[dir="rtl"] .callout { border-left: 1px solid #f59e0b; border-right: 4px solid var(--copper); }
+  .callout strong { color: var(--navy); display: block; margin-bottom: 4px; }
+  .callout ul { margin: 6px 0 0; padding-inline-start: 18px; }
+  .callout li { margin: 4px 0; }
+  table.mini { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.84rem; }
+  table.mini th, table.mini td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; text-align: start; }
+  table.mini th { color: var(--muted); font-weight: 600; }
+  footer { max-width: 1160px; margin: 0 auto 24px; padding: 0 20px; font-size: 0.8rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } .grid2 { grid-template-columns: 1fr; } }
+  input[type="number"], .uLen, .uLong, .uStr, .uTemp { direction: ltr; unicode-bidi: isolate; }
+  [dir="rtl"] .mini th, [dir="rtl"] .mini td { text-align: start; }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <div>
+      <h1 id="title">Hydrogen Bake-Out and Joint Screening Calculator</h1>
+      <p id="subtitle">API RP 571 Para. 3.40.6, API RP 577 Para. 11.5, and ASME PCC-2 Para. 210-4.1.1.10 (Pre-Weld vs. Post-Weld Bake-Out).</p>
+    </div>
+    <div class="controls">
+      <button class="ctrl active" id="unitBtn" type="button">SI (°C)</button>
+      <button class="ctrl" id="langBtn" type="button">العربية</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section>
+    <h3 id="hInputs">Joint Classification and Thermal Cycle Inputs</h3>
+    <div class="subhead" id="sJoint">Joint Sides and Service Exposure</div>
+    <div class="grid2">
+      <div><label id="lJoint">Weld joint sides</label>
+        <select id="jointType">
+          <option value="new_to_old" id="optNewOld">New Pipe to Old In-Service Pipe (Tie-In)</option>
+          <option value="old_to_old" id="optOldOld">Old In-Service Pipe to Old In-Service Pipe</option>
+          <option value="new_to_new" id="optNewNew">New Pipe to New Pipe (Virgin Spool)</option>
+        </select>
+      </div>
+      <div><label id="lService">Hydrogen-charging service expected?</label>
+        <select id="hydrogenService">
+          <option value="yes" id="optSvcYes">Yes (e.g., sulphur degassing pit or sour service)</option>
+          <option value="no" id="optSvcNo">No hydrogen charging expected</option>
+        </select>
+      </div>
+      <div><label id="lPreT">Planned pre-weld bake-out temperature (<span class="uTemp">°C</span>)</label><input id="preBakeTemp" type="number" step="any" value="315"></div>
+      <div><label id="lChange">Change to the approved bake-out cycle?</label>
+        <select id="procedureChanged">
+          <option value="no" id="optChgNo">No (matches approved repair procedure)</option>
+          <option value="yes" id="optChgYes">Yes (deviates from approved cycle)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="subhead" id="sPost">Post-Weld Arc Hydrogen Bake-Out (Controlled Deposition SMAW)</div>
+    <div class="grid2">
+      <div><label id="lPostReq">Post-weld DHT required for arc hydrogen?</label>
+        <select id="postDhtRequired">
+          <option value="yes" id="optPostYes">Yes (API RP 577 Para. 11.5)</option>
+          <option value="no" id="optPostNo">No</option>
+        </select>
+      </div>
+      <div><label id="lPostT">Planned post-weld DHT temp (<span class="uTemp">°C</span>)</label><input id="postDhtTemp" type="number" step="any" value="260"></div>
+      <div><label id="lPostH">Planned post-weld hold time (hours)</label><input id="postDhtHours" type="number" step="0.1" min="0" value="2.0"></div>
+      <div><label id="lMinPre">Minimum weld preheat temp (<span class="uTemp">°C</span>)</label><input id="minPreheat" type="number" step="any" value="100"></div>
+      <div><label id="lLowInt">Lowest temp between welding and DHT (<span class="uTemp">°C</span>)</label><input id="lowestInterTemp" type="number" step="any" value="120"></div>
+    </div>
+
+    <label for="codeUnit" id="codeUnitLabel">Code limit basis</label>
+    <select id="codeUnit" aria-labelledby="codeUnitLabel">
+      <option value="SI">SI code values</option>
+      <option value="USC">USC code values</option>
+    </select>
+    <button class="go" id="go" type="button">Evaluate Bake-Out Requirements and Thermal Windows</button>
+    <p class="fine" id="fine" style="margin-top:10px;">Defaults match a single-row tie-in weld (new pipe to old in-service pipe) with 315 °C pre-weld bake-out and 260 °C for 2 hours post-weld DHT. Switch joint type to New-to-New to see how pre-weld bake-out drops off.</p>
+  </section>
+
+  <section>
+    <h3 id="hOut">Bake-Out Screening Results</h3>
+    <div id="out" class="fine">Calculating...</div>
+    <div class="callout" id="codeNotes">
+      <strong id="notesTitle">Separate Service Hydrogen from Arc Hydrogen</strong>
+      <ul id="notesList">
+        <li><b>API RP 571, Para. 3.40.6:</b> When the approved procedure specifies service-hydrogen bake-out, API RP 571 describes ≥ 205 °C (400 °F) and typically about 315 °C (600 °F). It does not heal existing cracks, so inspect old pipe ends.</li>
+        <li><b>API RP 577, Para. 11.5:</b> Post-weld hydrogen bake-out for controlled deposition SMAW is 260 °C ± 30 °C (500 °F ± 50 °F) for ≥ 2 hours with no cooling below minimum preheat.</li>
+        <li><b>ASME PCC-2, Para. 210-4.1.1.10:</b> Applies to welding on in-service equipment and requires requalification if bake-out changes; borrow this change-control gate for out-of-service repairs.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+<footer>
+  <span id="footLeft">Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service</span>
+  <span id="footRight">Screening aid only. Verify all heat-treatment cycles against site WPS and applicable codes.</span>
+</footer>
+
+<script>
+(function (root, factory) {
+  var api = factory();
+  if (typeof module === "object" && module.exports) {
+    module.exports = api;
+  } else {
+    root.HydrogenBakeoutCalc = api;
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  function numeric(value) {
+    return typeof value === "number" || (typeof value === "string" && value.trim() !== "")
+      ? Number(value)
+      : NaN;
+  }
+
+  function evaluateHydrogenBakeout(inp) {
+    if (!inp || typeof inp !== "object") {
+      return { ok: false, error: "Supply an input object." };
+    }
+    var usc = inp.codeUnit === "USC";
+    var jointType = inp.jointType;
+    if (!["new_to_new", "new_to_old", "old_to_old"].includes(jointType)) {
+      return { ok: false, error: "Choose a valid joint type." };
+    }
+    var hydrogenService = inp.hydrogenService === true || inp.hydrogenService === "yes";
+    var preBakeTemp = numeric(inp.preBakeTemp);
+    var postDhtRequired = inp.postDhtRequired === true || inp.postDhtRequired === "yes";
+    var postDhtTemp = numeric(inp.postDhtTemp);
+    var postDhtHours = numeric(inp.postDhtHours);
+    var minPreheat = numeric(inp.minPreheat);
+    var lowestInterTemp = numeric(inp.lowestInterTemp);
+    var procedureChanged = inp.procedureChanged === true || inp.procedureChanged === "yes";
+
+    var hasOldSteel = jointType !== "new_to_new";
+    // Screen the proposed cycle when retained steel may contain service hydrogen.
+    var preBakeRequired = hasOldSteel && hydrogenService;
+    if ((preBakeRequired && (!Number.isFinite(preBakeTemp) || preBakeTemp < -273.15)) ||
+        (postDhtRequired && (![postDhtTemp, postDhtHours, minPreheat, lowestInterTemp].every(Number.isFinite) ||
+          Math.min(postDhtTemp, minPreheat, lowestInterTemp) < -273.15 || postDhtHours < 0))) {
+      return { ok: false, error: "Check inputs: temperatures must be valid numbers and hold time must be zero or positive." };
+    }
+
+    var oldEndNdeRequired = hasOldSteel;
+
+    var preBakeMinC = usc ? (400 - 32) / 1.8 : 205;
+    var preBakeTypicalC = usc ? (600 - 32) / 1.8 : 315;
+    var preBakeTempPass = !preBakeRequired || (preBakeTemp >= preBakeMinC);
+    var preBakeNearTypical = !preBakeRequired || (preBakeTemp >= preBakeTypicalC);
+
+    var postDhtMinC = usc ? (450 - 32) / 1.8 : 230;
+    var postDhtMaxC = usc ? (550 - 32) / 1.8 : 290;
+    var postDhtMinHours = 2.0;
+    var postDhtTempPass = !postDhtRequired || (postDhtTemp >= postDhtMinC && postDhtTemp <= postDhtMaxC);
+    var postDhtTimePass = !postDhtRequired || (postDhtHours >= postDhtMinHours);
+    var preheatContinuityPass = !postDhtRequired || (lowestInterTemp >= minPreheat && postDhtTemp >= minPreheat);
+    var postDhtOverallPass = postDhtTempPass && postDhtTimePass && preheatContinuityPass;
+
+    var changeControlHold = procedureChanged;
+    var overallPass = preBakeTempPass && postDhtOverallPass && !changeControlHold;
+
+    return {
+      ok: true,
+      jointType: jointType,
+      hasOldSteel: hasOldSteel,
+      hydrogenService: hydrogenService,
+      preBakeRequired: preBakeRequired,
+            oldEndNdeRequired: oldEndNdeRequired,
+      preBakeTemp: preBakeTemp,
+      preBakeMinC: preBakeMinC,
+      preBakeTypicalC: preBakeTypicalC,
+      preBakeTempPass: preBakeTempPass,
+      preBakeNearTypical: preBakeNearTypical,
+      postDhtRequired: postDhtRequired,
+      postDhtTemp: postDhtTemp,
+      postDhtMinC: postDhtMinC,
+      postDhtMaxC: postDhtMaxC,
+      postDhtHours: postDhtHours,
+      postDhtMinHours: postDhtMinHours,
+      minPreheat: minPreheat,
+      lowestInterTemp: lowestInterTemp,
+      postDhtTempPass: postDhtTempPass,
+      postDhtTimePass: postDhtTimePass,
+      preheatContinuityPass: preheatContinuityPass,
+      postDhtOverallPass: postDhtOverallPass,
+      changeControlHold: changeControlHold,
+      overallPass: overallPass
+    };
+  }
+  return { evaluateHydrogenBakeout: evaluateHydrogenBakeout };
+});
+
+if (typeof document !== "undefined") {
+  var state = { lang: "en", unit: "SI" };
+
+  function cToF(c) { return c * 9 / 5 + 32; }
+  function fToC(f) { return (f - 32) * 5 / 9; }
+
+  var i18n = {
+    en: {
+      title: "Hydrogen Bake-Out and Joint Screening Calculator",
+      subtitle: "API RP 571 Para. 3.40.6, API RP 577 Para. 11.5, and ASME PCC-2 Para. 210-4.1.1.10 (Pre-Weld vs. Post-Weld Bake-Out).",
+      hInputs: "Joint Classification and Thermal Cycle Inputs",
+      sJoint: "Joint Sides and Service Exposure",
+      sPost: "Post-Weld Arc Hydrogen Bake-Out (Controlled Deposition SMAW)",
+      lJoint: "Weld joint sides",
+      lService: "Hydrogen-charging service expected?",
+      lPreT: "Planned pre-weld bake-out temperature",
+      lChange: "Change to the approved bake-out cycle?",
+      lPostReq: "Post-weld DHT required for arc hydrogen?",
+      lPostT: "Planned post-weld DHT temp",
+      lPostH: "Planned post-weld hold time (hours)",
+      lMinPre: "Minimum weld preheat temp",
+      lLowInt: "Lowest temp between welding and DHT",
+      optNewOld: "New Pipe to Old In-Service Pipe (Tie-In)",
+      optOldOld: "Old In-Service Pipe to Old In-Service Pipe",
+      optNewNew: "New Pipe to New Pipe (Virgin Spool)",
+      optSvcYes: "Yes (e.g., sulphur degassing pit or sour service)",
+      optSvcNo: "No hydrogen charging expected",
+      optChgNo: "No (matches approved repair procedure)",
+      optChgYes: "Yes (deviates from approved cycle)",
+      optPostYes: "Yes (API RP 577 Para. 11.5)",
+      optPostNo: "No",
+      go: "Evaluate Bake-Out Requirements and Thermal Windows",
+      fine: "Defaults match a single-row tie-in weld (new pipe to old in-service pipe) with 315 °C pre-weld bake-out and 260 °C for 2 hours post-weld DHT. Switch joint type to New-to-New to see how pre-weld bake-out drops off.",
+      hOut: "Bake-Out Screening Results",
+      notesTitle: "Separate Service Hydrogen from Arc Hydrogen",
+      notes: [
+        "<b>API RP 571, Para. 3.40.6:</b> When the approved procedure specifies service-hydrogen bake-out, API RP 571 describes ≥ 205 °C (400 °F) and typically about 315 °C (600 °F). It does not heal existing cracks, so inspect old pipe ends.",
+        "<b>API RP 577, Para. 11.5:</b> Post-weld hydrogen bake-out for controlled deposition SMAW is 260 °C ± 30 °C (500 °F ± 50 °F) for ≥ 2 hours with no cooling below minimum preheat.",
+        "<b>ASME PCC-2, Para. 210-4.1.1.10:</b> Applies to welding on in-service equipment and requires requalification if bake-out changes; borrow this change-control gate for out-of-service repairs."
+      ],
+      footLeft: "Eng. Mahmoud Kohla | Asset Integrity and Fitness-for-Service",
+      footRight: "Screening aid only. Verify all heat-treatment cycles against site WPS and applicable codes.",
+      langBtn: "العربية",
+      pass: "PASS", fail: "ACTION REQUIRED", warn: "REQUIRED", info: "NOT REQUIRED",
+      mPre: "Control 1 and 2: Pre-Weld Service Hydrogen Bake-Out",
+      mNde: "Old Pipe End Crack Inspection",
+      mPost: "Control 3: Post-Weld Arc Hydrogen Bake-Out (API RP 577)",
+      mChg: "Control 4: Procedure Change Control",
+      preNone: "New-to-new joint or non-charging service: no service hydrogen bake-out required.",
+      preOkTyp: "Meets ≥ 205 °C (400 °F) minimum and is near the typical 315 °C (600 °F) target.",
+      preOkMin: "Meets ≥ 205 °C (400 °F) minimum, though below the typical 315 °C (600 °F) practice. Confirm soak time with welding engineer.",
+      preLow: "Below 205 °C (400 °F) minimum for service hydrogen bake-out (API RP 571 Para. 3.40.6).",
+      ndeReq: "Old in-service steel is present on at least one side. Examine prepared old pipe end(s) for existing cracks; bake-out does not heal cracks.",
+      ndeNone: "Virgin new steel on both sides; standard fit-up inspection applies.",
+      postNone: "Post-weld DHT not selected. Verify WPS preheat and low-hydrogen consumable controls.",
+      postOk: "Within 260 °C ± 30 °C (500 °F ± 50 °F), hold ≥ 2.0 hours, and joint stayed at or above minimum preheat.",
+      postFail: "One or more API RP 577 Para. 11.5 limits failed (check temperature band, ≥ 2.0 h hold, and no cooling below minimum preheat).",
+      chgOk: "Matches approved repair procedure. Keep temperature and hold time recorded on the weld map.",
+      chgHold: "Cycle deviates from approved procedure. Stop and route back to the welding engineer (note ASME PCC-2 Para. 210-4.1.1.10 requalification rule for in-service welding)."
+    },
+    ar: {
+      title: "حاسبة تقييم المعالجة حرارية لطرد الهيدروجين الحراري للهيدروجين وتصنيف اللحامات",
+      subtitle: "API RP 571 البند 3.40.6، و API RP 577 البند 11.5، و ASME PCC-2 البند 210-4.1.1.10 (المعالجة حرارية لطرد الهيدروجين قبل اللحام مقابل بعد اللحام).",
+      hInputs: "مدخلات تصنيف الوصلة والدورة الحرارية",
+      sJoint: "جانبا الوصلة والتعرض للخدمة",
+      sPost: "معالجة حرارية لطرد الهيدروجين هيدروجين اللحام بعد اللحام (الترسيب المتحكم SMAW)",
+      lJoint: "جانبا وصلة اللحام",
+      lService: "هل الخدمة معرضة لشحن الهيدروجين؟",
+      lPreT: "درجة حرارة المعالجة حرارية لطرد الهيدروجين المخططة قبل اللحام",
+      lChange: "هل يوجد تعديل ميداني على دورة المعالجة حرارية لطرد الهيدروجين المعتمدة؟",
+      lPostReq: "هل يلزم معالجة حرارية لطرد الهيدروجين بعد اللحام لهيدروجين القوس؟",
+      lPostT: "درجة حرارة المعالجة حرارية لطرد الهيدروجين بعد اللحام (DHT)",
+      lPostH: "زمن التثبيت بعد اللحام (ساعات)",
+      lMinPre: "أدنى درجة تسخين مسبق للحام",
+      lLowInt: "أدنى درجة وصلت إليها الوصلة قبل DHT",
+      optNewOld: "أنبوب جديد مع أنبوب قديم من الخدمة (وصلة ربط)",
+      optOldOld: "أنبوب قديم مع أنبوب قديم من الخدمة",
+      optNewNew: "أنبوب جديد مع أنبوب جديد",
+      optSvcYes: "نعم (مثل حفرة نزع الغاز بالكبريت أو خدمة حامضية)",
+      optSvcNo: "لا يوجد شحن هيدروجين متوقع",
+      optChgNo: "لا (مطابق لإجراء الإصلاح المعتمد)",
+      optChgYes: "نعم (يختلف عن الدورة المعتمدة)",
+      optPostYes: "نعم (API RP 577 البند 11.5)",
+      optPostNo: "لا",
+      go: "تقييم متطلبات المعالجة حرارية لطرد الهيدروجين والنوافذ الحرارية",
+      fine: "القيم الافتراضية تمثل وصلة ربط صف واحد (جديد مع قديم) بمعالجة حرارية لطرد الهيدروجين 315 مئوية قبل اللحام و 260 مئوية لمدة ساعتين بعد اللحام. غير الوصلة إلى جديد مع جديد لملاحظة النتيجة.",
+      hOut: "نتائج فحص المعالجة حرارية لطرد الهيدروجين الحراري",
+      notesTitle: "افصل هيدروجين الخدمة عن هيدروجين اللحام",
+      notes: [
+        "<b>API RP 571 البند 3.40.6:</b> المعالجة حرارية لطرد الهيدروجين قبل اللحام لهيدروجين الخدمة يكون ≥ 205 مئوية (400 فهرنهايت) وعادة قرب 315 مئوية (600 فهرنهايت)، ولا يعالج الشروخ القائمة.",
+        "<b>API RP 577 البند 11.5:</b> المعالجة حرارية لطرد الهيدروجين بعد اللحام لهيدروجين القوس في SMAW المتحكم يكون 260 ± 30 مئوية (500 ± 50 فهرنهايت) لمدة ≥ ساعتين دون تبريد أسفل أدنى تسخين مسبق.",
+        "<b>ASME PCC-2 البند 210-4.1.1.10:</b> ينطبق على اللحام أثناء الخدمة ويستلزم إعادة التأهيل عند التغيير؛ ويستحسن تطبيق نفس الانضباط في الإصلاحات المتوقفة."
+      ],
+      footLeft: "م. محمود كحلة | سلامة الأصول وتقييم الصلاحية للخدمة (FFS)",
+      footRight: "أداة فحص مبدئي فقط. راجع جميع الدورات الحرارية مقابل WPS والأكواد المعتمدة.",
+      langBtn: "English",
+      pass: "ناجح", fail: "يلزم إجراء", warn: "إلزامي", info: "غير مطلوب",
+      mPre: "الضابط 1 و 2: المعالجة حرارية لطرد الهيدروجين قبل اللحام لهيدروجين الخدمة",
+      mNde: "فحص الشروخ في طرف الأنبوب القديم",
+      mPost: "الضابط 3: المعالجة حرارية لطرد الهيدروجين بعد اللحام لهيدروجين القوس (API RP 577)",
+      mChg: "الضابط 4: التحكم في تعديل الإجراء",
+      preNone: "وصلة جديد مع جديد أو خدمة غير شاحنة: لا يلزم معالجة حرارية لطرد الهيدروجين هيدروجين خدمة.",
+      preOkTyp: "يستوفي الحد الأدنى ≥ 205 مئوية (400 فهرنهايت) وقريب من القيمة النموذجية 315 مئوية (600 فهرنهايت).",
+      preOkMin: "يستوفي الحد الأدنى ≥ 205 مئوية لكنه أقل من 315 مئوية النموذجية. راجع زمن التثبيت مع مهندس اللحام.",
+      preLow: "أقل من الحد الأدنى 205 مئوية (400 فهرنهايت) لمعالجة حرارية لطرد الهيدروجين هيدروجين الخدمة (API RP 571 البند 3.40.6).",
+      ndeReq: "يوجد صلب قديم من الخدمة في أحد الجانبين على الأقل. افحص طرف الأنبوب القديم للشروخ؛ المعالجة حرارية لطرد الهيدروجين لا يعالج الشروخ.",
+      ndeNone: "صلب جديد في كلا الجانبين؛ يطبق الفحص القياسي للتجهيز.",
+      postNone: "لم يتم تفعيل المعالجة حرارية لطرد الهيدروجين بعد اللحام. راجع متطلبات WPS والتسخين المسبق.",
+      postOk: "ضمن نطاق 260 ± 30 مئوية (500 ± 50 فهرنهايت) ولمدة ≥ ساعتين ودون هبوط أسفل أدنى تسخين مسبق.",
+      postFail: "فشل أحد حدود API RP 577 البند 11.5 (راجع نطاق الحرارة أو مدة الساعتين أو عدم الهبوط أسفل التسخين المسبق).",
+      chgOk: "مطابق لإجراء الإصلاح المعتمد. وثق درجة الحرارة والزمن على خريطة اللحام.",
+      chgHold: "الدورة تختلف عن الإجراء المعتمد. توقف وأعد التعديل إلى مهندس اللحام (انظر قاعدة إعادة التأهيل في ASME PCC-2 البند 210-4.1.1.10)."
+    }
+  };
+
+  function tr(en, ar) {
+    return state.lang === "ar" ? ar : en;
+  }
+
+  function fieldNumber(value) {
+    return value === "" ? NaN : Number(value);
+  }
+
+  function siInput(id, convert) {
+    var el = document.getElementById(id);
+    var previous = el.unitConversion;
+    if (state.unit === "USC" && previous && previous.to === el.value) {
+      return fieldNumber(previous.from);
+    }
+    return convert(fieldNumber(el.value));
+  }
+
+  function convertField(el, convert) {
+    if (el.value === "") return;
+    var previous = el.unitConversion;
+    var source = el.value;
+    el.value = previous && previous.to === source
+      ? previous.from
+      : String(Number(convert(Number(source)).toPrecision(15)));
+    el.unitConversion = { from: source, to: el.value };
+  }
+
+  function getSiInputs() {
+    function tC(id) {
+      return siInput(id, state.unit === "SI" ? Number : fToC);
+    }
+    return {
+      codeUnit: document.getElementById("codeUnit").value,
+      jointType: document.getElementById("jointType").value,
+      hydrogenService: document.getElementById("hydrogenService").value,
+      preBakeTemp: tC("preBakeTemp"),
+      postDhtRequired: document.getElementById("postDhtRequired").value,
+      postDhtTemp: tC("postDhtTemp"),
+      postDhtHours: fieldNumber(document.getElementById("postDhtHours").value),
+      minPreheat: tC("minPreheat"),
+      lowestInterTemp: tC("lowestInterTemp"),
+      procedureChanged: document.getElementById("procedureChanged").value
+    };
+  }
+
+  function convertInputs(toUnit) {
+    ["preBakeTemp", "postDhtTemp", "minPreheat", "lowestInterTemp"].forEach(function (id) {
+      var el = document.getElementById(id);
+      convertField(el, toUnit === "USC" ? cToF : fToC);
+    });
+  }
+
+  function fmtTemp(c) {
+    if (state.unit === "SI") return c.toFixed(1) + " °C";
+    return cToF(c).toFixed(1) + " °F";
+  }
+
+  function render() {
+    var t = i18n[state.lang];
+    var r = window.HydrogenBakeoutCalc.evaluateHydrogenBakeout(getSiInputs());
+    var out = document.getElementById("out");
+    if (!r.ok) {
+      out.innerHTML = '<div class="metric"><span class="pill bad">' + t.fail + '</span> ' + tr(r.error, 'تحقق من القيم المدخلة والحدود المسموح بها.') + '</div>';
+      return;
+    }
+
+    var preBadge = !r.preBakeRequired ? '<span class="pill ok">' + t.info + '</span>' : (r.preBakeTempPass ? '<span class="pill warn">' + tr("TEMPERATURE SCREEN", "فحص الحرارة") + '</span>' : '<span class="pill bad">' + t.fail + '</span>');
+    var preMsg = !r.preBakeRequired ? t.preNone : (!r.preBakeTempPass ? t.preLow : (tr("Temperature meets the screening minimum. Confirm the approved hold time and cycle.", "تبلغ الحرارة الحد الأدنى للفحص الأولي. تحقق من زمن التثبيت والدورة المعتمدين.")));
+
+    var ndeBadge = r.oldEndNdeRequired ? '<span class="pill warn">' + t.warn + '</span>' : '<span class="pill ok">' + t.info + '</span>';
+
+    var postBadge = !r.postDhtRequired ? '<span class="pill ok">' + t.info + '</span>' : (r.postDhtOverallPass ? '<span class="pill ok">' + t.pass + '</span>' : '<span class="pill bad">' + t.fail + '</span>');
+    var postMsg = !r.postDhtRequired ? t.postNone : (r.postDhtOverallPass ? t.postOk : t.postFail);
+
+    var chgBadge = r.changeControlHold ? '<span class="pill bad">' + t.fail + '</span>' : '<span class="pill ok">' + t.pass + '</span>';
+
+    out.innerHTML =
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mPre + '</span>' + preBadge + '</div>' +
+        '<div><b>' + (r.preBakeRequired ? fmtTemp(r.preBakeTemp) : t.info) + '</b> <span class="fine">(' + tr("min ≥ ", "الحد الأدنى ≥ ") + fmtTemp(r.preBakeMinC) + ', ' + tr("typical ~", "القيمة المعتادة نحو ") + fmtTemp(r.preBakeTypicalC) + ')</span></div>' +
+        '<div class="fine">' + preMsg + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mNde + '</span>' + ndeBadge + '</div>' +
+        '<div class="fine">' + (r.oldEndNdeRequired ? t.ndeReq : t.ndeNone) + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mPost + '</span>' + postBadge + '</div>' +
+        '<div><b>' + (r.postDhtRequired ? (fmtTemp(r.postDhtTemp) + ', ' + r.postDhtHours.toFixed(1) + ' h') : t.info) + '</b></div>' +
+        (r.postDhtRequired ? '<table class="mini">' +
+          '<tr><th>' + tr("Temp Window", "نطاق الحرارة") + '</th><td>' + fmtTemp(r.postDhtMinC) + tr(" to ", " إلى ") + fmtTemp(r.postDhtMaxC) + '</td></tr>' +
+          '<tr><th>' + tr("Hold Time", "زمن التثبيت") + '</th><td>≥ ' + r.postDhtMinHours.toFixed(1) + ' h</td></tr>' +
+          '<tr><th>' + tr("Preheat Continuity", "استمرار التسخين المسبق") + '</th><td>' + fmtTemp(r.lowestInterTemp) + ' ' + tr("vs. min ", "مقابل الحد الأدنى ") + fmtTemp(r.minPreheat) + '</td></tr>' +
+        '</table>' : '') +
+        '<div class="fine" style="margin-top:6px;">' + postMsg + '</div>' +
+      '</div>' +
+      '<div class="metric">' +
+        '<div class="metric-top"><span>' + t.mChg + '</span>' + chgBadge + '</div>' +
+        '<div class="fine">' + (r.changeControlHold ? t.chgHold : t.chgOk) + '</div>' +
+      '</div>';
+  }
+
+  function applyLang() {
+    var t = i18n[state.lang];
+    document.getElementById("codeUnitLabel").textContent = tr("Code limit basis", "نظام وحدات حدود المعيار");
+    document.getElementById("codeUnit").options[0].textContent = tr("SI code values", "قيم المعيار بالنظام الدولي");
+    document.getElementById("codeUnit").options[1].textContent = tr("USC code values", "قيم المعيار بالوحدات الأمريكية");
+    document.documentElement.lang = state.lang;
+    document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+    var uTxt = state.unit === "SI" ? "°C" : "°F";
+    ["title", "subtitle", "hInputs", "sJoint", "sPost", "lJoint", "lService", "lChange", "lPostReq", "lPostH", "optNewOld", "optOldOld", "optNewNew", "optSvcYes", "optSvcNo", "optChgNo", "optChgYes", "optPostYes", "optPostNo", "go", "fine", "hOut", "notesTitle", "footLeft", "footRight", "langBtn"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = t[id];
+    });
+    document.getElementById("lPreT").innerHTML = t.lPreT + ' (<span class="uTemp">' + uTxt + '</span>)';
+    document.getElementById("lPostT").innerHTML = t.lPostT + ' (<span class="uTemp">' + uTxt + '</span>)';
+    document.getElementById("lMinPre").innerHTML = t.lMinPre + ' (<span class="uTemp">' + uTxt + '</span>)';
+    document.getElementById("lLowInt").innerHTML = t.lLowInt + ' (<span class="uTemp">' + uTxt + '</span>)';
+    document.getElementById("notesList").innerHTML = t.notes.map(function (n) { return "<li>" + n + "</li>"; }).join("");
+    render();
+  }
+
+  document.getElementById("unitBtn").addEventListener("click", function () {
+    var next = state.unit === "SI" ? "USC" : "SI";
+    convertInputs(next);
+    state.unit = next;
+    this.textContent = next === "SI" ? "SI (°C)" : "USC (°F)";
+    document.querySelectorAll(".uTemp").forEach(function (el) { el.textContent = next === "SI" ? "°C" : "°F"; });
+    render();
+  });
+
+  document.getElementById("langBtn").addEventListener("click", function () {
+    state.lang = state.lang === "en" ? "ar" : "en";
+    applyLang();
+  });
+
+  document.getElementById("go").addEventListener("click", render);
+  document.querySelectorAll("input, select").forEach(function (el) { el.addEventListener("change", render); });
+  applyLang();
+}
+</script>
+</body>
+</html>
